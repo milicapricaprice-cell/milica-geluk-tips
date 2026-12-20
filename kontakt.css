@@ -26,6 +26,25 @@
 .pill-pending { background: rgba(242, 193, 78, 0.14); color: var(--gold); border: 1px solid rgba(242, 193, 78, 0.35); }
 .pill-rejected { background: rgba(255, 107, 107, 0.12); color: #ffa6a6; border: 1px solid rgba(255, 107, 107, 0.3); }
 
+/* ---------- UPUTSTVO ZA UPLATU ---------- */
+.payment-info {
+  margin-top: 20px; padding: 16px 18px; border-radius: var(--radius-sm);
+  background: rgba(242, 193, 78, 0.08); border: 1px solid rgba(242, 193, 78, 0.35);
+  color: #e9efe9; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.payment-info strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 6px; }
+.payment-info p { margin: 0; }
+.payment-info a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.payment-info:empty { display: none; }
+.payment-box {
+  padding: 16px 18px; border-radius: var(--radius-sm);
+  background: rgba(242, 193, 78, 0.08); border: 1px solid rgba(242, 193, 78, 0.35);
+  color: #e9efe9; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.payment-box strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 6px; }
+.payment-box p { margin: 0; }
+.payment-box a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- ADMIN: PORUKE I ZAHTEVI ---------- */
 .admin-panel { display: grid; gap: 18px; }
 .admin-panel[hidden] { display: none !important; }
