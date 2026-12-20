@@ -7,8 +7,6 @@
  *
  * Ako su obe vrednosti prazne, sajt automatski radi u lokalnom demo režimu
  * i sve podatke čuva u pregledaču (localStorage).
- *
- * Analiza utakmica je u analiza.js (podaci: Open Matchday i OpenFootball).
  */
 window.APP_CONFIG = {
   SUPABASE_URL: "https://tcpgwvnaaetpmffghhpe.supabase.co",
@@ -16,6 +14,9 @@ window.APP_CONFIG = {
 
   /* Javni kontakt email (prikazuje se u kontakt sekciji). */
   CONTACT_EMAIL: "milicapricaprice@gmail.com",
+
+  /* PayPal email za uplatu članstva (prikazuje se u uputstvu za uplatu). */
+  PAYPAL_EMAIL: "milicapricaprice@gmail.com",
 
   /* Planovi članstva (prikazuju se na sajtu i u admin panelu). */
   PLANS: [
