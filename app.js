@@ -439,8 +439,8 @@
     const tips = [
       {
         id: 'demo-tip-1', title: 'Derbi kola bez iznenađenja', competition: 'Premier League',
-        match: 'Arsenal – Chelsea', selection: 'Arsenal pobeda ili nerešeno (1X)', odds: 1.55,
-        analysis: 'Arsenal je u odličnoj formi kod kuće i retko gubi u velikim utakmicama. Chelsea ima problema u odbrani, ali ima kvalitet za gol. Zato je najsigurnija opcija 1X uz solidnu kvotu.',
+        match: 'Tim A – Tim B', selection: 'Tim A pobeda ili nerešeno (1X)', odds: 1.55,
+        analysis: 'Tim A je u dobroj formi kod kuće i retko gubi u velikim utakmicama. Tim B ima problema u odbrani, ali ima kvalitet za gol. Zato je najsigurnija opcija 1X uz solidnu kvotu.',
         access: 'free', status: 'published', kickoff_at: iso(26), created_by: 'demo-admin',
         created_at: iso(-20), updated_at: iso(-20)
       },
