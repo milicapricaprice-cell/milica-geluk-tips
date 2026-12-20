@@ -51,6 +51,12 @@
 .req-card.is-done { opacity: .78; }
 .admin-panel .an-empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
 
+/* ---------- BESPLATNI TIPOVI I VIP ---------- */
+#tipovi { scroll-margin-top: 90px; }
+
+/* VIP: kad je zaključano, prikazuje se samo jedna zaključana kartica. */
+#vipArea .vip-locked ~ .vip-locked { display: none !important; }
+
 @media (max-width: 720px) {
   .msg-head, .req-card-head { flex-direction: column; gap: 6px; }
   .req-actions { width: 100%; }
