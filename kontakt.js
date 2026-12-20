@@ -184,10 +184,13 @@
     const mailLink = '<a href="mailto:' + esc(paypal) + '">' + esc(paypal) + '</a>';
     return (
       '<div class="payment-box">' +
-        '<strong>Uputstvo za uplatu</strong>' +
-        '<p>Uplatu izvrši na PayPal: ' + mailLink + ' (pošalji kao Friends and family). ' +
-        'U poruci napiši svoje ime i plan (nedeljna ili mesečna). ' +
-        'Posle uplate pošalji nam potvrdu na isti email ili kroz kontakt formu, pa ćemo odobriti članstvo.</p>' +
+        '<strong>Uplata članarine:</strong>' +
+        '<ol class="payment-steps">' +
+          '<li>Nedeljna (7 dana): 1.000 RSD. Mesečna (30 dana): 3.000 RSD.</li>' +
+          '<li>Iz inostranstva: uplata na PayPal ' + mailLink + ', pošalji kao Friends and family. U napomenu napiši svoje ime i plan.</li>' +
+          '<li class="payment-rs"><strong>Iz Srbije:</strong> uplata preko PayPal-a nije moguća, pa nas kontaktiraj za uplatu (email ' + mailLink + ' ili kontakt forma ispod). Javićemo ti kako da uplatiš.</li>' +
+          '<li>Posle uplate pošalji potvrdu na ' + mailLink + ' ili kroz kontakt formu, pa ćemo odobriti članstvo. Članstvo traje od dana odobrenja.</li>' +
+        '</ol>' +
       '</div>'
     );
   }
