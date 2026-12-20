@@ -1,0 +1,58 @@
+/* MILICA GELUK | Football Tips — stilovi za kontakt, zahteve za članstvo i admin poruke */
+
+/* ---------- KONTAKT ---------- */
+.contact-wrap { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 720px; }
+.contact-status {
+  margin-top: 14px; padding: 11px 14px; border-radius: var(--radius-sm);
+  font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere;
+}
+.contact-status.is-success { color: #b9f5df; background: rgba(31, 201, 138, 0.12); border: 1px solid rgba(31, 201, 138, 0.35); }
+.contact-status.is-error { color: #ffb3b3; background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.32); }
+.contact-alt { color: var(--muted); font-size: 14.5px; margin-top: 16px; overflow-wrap: anywhere; }
+.contact-alt a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.contact-alt a:hover { color: #ffd97a; }
+
+/* ---------- MOJI ZAHTEVI (korisnik) ---------- */
+.my-requests { display: grid; gap: 12px; margin-top: 20px; }
+.my-requests:empty { display: none; }
+.req-item {
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+}
+.req-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.req-item-head strong { font-size: 15px; }
+.req-item-sub { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+
+.pill-pending { background: rgba(242, 193, 78, 0.14); color: var(--gold); border: 1px solid rgba(242, 193, 78, 0.35); }
+.pill-rejected { background: rgba(255, 107, 107, 0.12); color: #ffa6a6; border: 1px solid rgba(255, 107, 107, 0.3); }
+
+/* ---------- ADMIN: PORUKE I ZAHTEVI ---------- */
+.admin-panel { display: grid; gap: 18px; }
+.admin-panel[hidden] { display: none !important; }
+.msg-list, .req-list { display: grid; gap: 14px; }
+.msg-card, .req-card {
+  background: linear-gradient(170deg, var(--card-2), var(--card)); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 16px 18px; min-width: 0;
+}
+.msg-card:not(.is-read) { border-color: rgba(242, 193, 78, 0.35); }
+.msg-card.is-read { opacity: .82; }
+.msg-head, .req-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.msg-head strong, .req-card-head strong { font-size: 15.5px; overflow-wrap: anywhere; }
+.msg-email { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.msg-email a { color: var(--gold); }
+.msg-date, .req-meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; overflow-wrap: anywhere; }
+.msg-text {
+  margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+  color: #dbe7e1; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.msg-card .btn, .req-card .btn { margin-top: 12px; }
+.req-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+.req-actions .btn { margin-top: 0; }
+.req-card.is-done { opacity: .78; }
+.admin-panel .an-empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+
+@media (max-width: 720px) {
+  .msg-head, .req-card-head { flex-direction: column; gap: 6px; }
+  .req-actions { width: 100%; }
+  .req-actions .btn { flex: 1 1 120px; }
+}
