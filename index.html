@@ -8,6 +8,7 @@
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css?v=1">
+  <link rel="stylesheet" href="./analiza.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#pocetna">Preskoči na sadržaj</a>
@@ -34,6 +35,7 @@
       <nav class="main-nav" id="mainNav" aria-label="Glavna navigacija">
         <a href="#pocetna">Početna</a>
         <a href="#tipovi">Besplatni tipovi</a>
+        <a href="#analiza">Analiza</a>
         <a href="#vip">VIP</a>
         <a href="#clanstvo">Članstvo</a>
         <a href="#admin" id="adminNavLink" hidden>Admin</a>
@@ -65,22 +67,6 @@
             <div><dt>Fudbal</dt><dd>Evropa &amp; svet</dd></div>
           </dl>
         </div>
-        <div class="hero-card" aria-hidden="true">
-          <div class="hero-card-top">
-            <span class="pill pill-free">BESPLATNO</span>
-            <span class="hero-card-comp">Premier League</span>
-          </div>
-          <p class="hero-card-match">Arsenal <span>vs</span> Chelsea</p>
-          <div class="hero-card-row">
-            <span>Tip</span>
-            <strong>Arsenal pobeda ili nerešeno (1X)</strong>
-          </div>
-          <div class="hero-card-row">
-            <span>Kvota</span>
-            <strong class="gold">1.55</strong>
-          </div>
-          <div class="hero-card-foot">Analiza Milice Geluk • 18+ • Igrajte odgovorno</div>
-        </div>
       </div>
     </section>
 
@@ -98,6 +84,70 @@
           <span class="badge-soft" id="freeCount"></span>
         </div>
         <div class="tips-grid" id="freeTipsGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ANALIZA UTAKMICA -->
+    <section class="section" id="analiza">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Besplatan alat</p>
+            <h2>Analiza utakmica</h2>
+            <p class="section-sub">Izaberi datum i pokreni analizu. Dobijaš utakmice sa 3+ gola, GG, GG u prvom poluvremenu, međusobne susrete i proračun za svaki meč.</p>
+          </div>
+        </div>
+
+        <div class="an-toolbar">
+          <label class="field an-date-field">
+            <span>Datum utakmica</span>
+            <input type="date" id="anDate">
+          </label>
+          <button class="btn btn-gold" type="button" id="anRun">Pokreni analizu</button>
+        </div>
+        <p class="an-status" id="anStatus" aria-live="polite">Izaberi datum i klikni „Pokreni analizu“.</p>
+
+        <div class="an-grid">
+          <article class="an-card">
+            <h3>Rezultati – 3+ gola</h3>
+            <p class="an-hint">Parovi koji su u ranijim međusobnim susretima dali 3 ili više golova.</p>
+            <div id="anThree" class="an-list an-list-scroll" aria-live="polite">Ovde će se prikazati parovi sa 3+ gola.</div>
+          </article>
+          <article class="an-card">
+            <h3>Rezultati – GG (oba tima daju gol)</h3>
+            <p class="an-hint">Parovi koji su u ranijim susretima imali gol na obe strane.</p>
+            <div id="anGg" class="an-list an-list-scroll" aria-live="polite">Ovde će se prikazati GG parovi.</div>
+          </article>
+          <article class="an-card">
+            <h3>Rezultati – GG prvo poluvreme</h3>
+            <p class="an-hint">Parovi koji su u ranijim susretima imali gol za oba tima do poluvremena.</p>
+            <div id="anHtgg" class="an-list an-list-scroll" aria-live="polite">Ovde će se prikazati H1 GG parovi.</div>
+          </article>
+        </div>
+
+        <div class="an-grid an-grid-wide">
+          <article class="an-card">
+            <h3>Sve utakmice za izabrani datum</h3>
+            <p class="an-hint">Klikni na utakmicu za detalje, formulu i H2H.</p>
+            <div id="anFixtures" class="an-list an-list-scroll" aria-live="polite">Ovde će se prikazati utakmice za izabrani datum.</div>
+          </article>
+          <article class="an-card">
+            <h3>Međusobni susreti – H2H</h3>
+            <p class="an-hint">Rezultati ranijih susreta za parove koji igraju izabranog datuma.</p>
+            <div id="anH2h" class="an-list an-list-scroll" aria-live="polite">H2H susreti se prikazuju uz utakmice.</div>
+          </article>
+        </div>
+
+        <article class="an-card" id="anDetailCard" hidden>
+          <h3>Detalji i proračun</h3>
+          <div id="anDetail" aria-live="polite"></div>
+        </article>
+
+        <div class="an-note">
+          <strong>O podacima:</strong> raspored i rezultati se učitavaju iz javnih baza Open Matchday i OpenFootball (GitHub).
+          Arhiva pokriva pet glavnih evropskih liga od sezone 2010/11. za H2H; ostale lige koriste dostupne rezultate tekuće sezone.
+          Arhiva nije potpuna. Nedostajući podatak ne znači da meč nije postojao. Podaci su informativni.
+        </div>
       </div>
     </section>
 
@@ -169,11 +219,11 @@
               </label>
               <label class="field">
                 <span>Par / meč</span>
-                <input type="text" id="tipMatch" name="match" maxlength="120" placeholder="npr. Arsenal – Chelsea" required>
+                <input type="text" id="tipMatch" name="match" maxlength="120" placeholder="npr. Tim A – Tim B" required>
               </label>
               <label class="field">
                 <span>Tip (opcija)</span>
-                <input type="text" id="tipSelection" name="selection" maxlength="120" placeholder="npr. Arsenal pobeda" required>
+                <input type="text" id="tipSelection" name="selection" maxlength="120" placeholder="npr. Tim A pobeda" required>
               </label>
               <label class="field">
                 <span>Kvota</span>
@@ -301,6 +351,7 @@
       </div>
       <div class="footer-links">
         <a href="#tipovi">Besplatni tipovi</a>
+        <a href="#analiza">Analiza</a>
         <a href="#vip">VIP tipovi</a>
         <a href="#clanstvo">Članstvo</a>
       </div>
@@ -342,6 +393,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./config.js?v=2"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
+  <script src="./analiza.js?v=1"></script>
 </body>
 </html>
