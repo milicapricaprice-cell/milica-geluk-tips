@@ -17,9 +17,9 @@
   const ARCHIVE_LEAGUES = [
     { code: 'en.1', name: 'Engleska – Premier League' },
     { code: 'de.1', name: 'Nemačka – Bundesliga' },
-    { code: 'es.1', name: 'Španija – La Liga' },
-    { code: 'it.1', name: 'Italija – Serie A' },
-    { code: 'fr.1', name: 'Francuska – Ligue 1' }
+    { code: 'es.1', name: 'Španija – La Liga', from: 2012 },
+    { code: 'it.1', name: 'Italija – Serie A', from: 2013 },
+    { code: 'fr.1', name: 'Francuska – Ligue 1', from: 2014 }
   ];
   const CONCURRENCY = 14;
   const fetchCache = new Map();
@@ -406,7 +406,8 @@
       const seasons = archiveSeasons();
       const archiveTasks = [];
       ARCHIVE_LEAGUES.forEach((league) => {
-        seasons.forEach((s) => archiveTasks.push({
+        // Neke starije sezone ne postoje u arhivi, pa ih preskačemo unapred.
+        seasons.filter((s) => Number(s.slice(0, 4)) >= (league.from || 2010)).forEach((s) => archiveTasks.push({
           url: ARCHIVE_BASE + s + '/' + league.code + '.json',
           league: league.name
         }));
