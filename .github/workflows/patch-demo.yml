@@ -1,0 +1,50 @@
+name: Patch demo tip
+
+on:
+  push:
+    paths:
+      - .github/workflows/patch-demo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Replace sample demo tip in app.js
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path('app.js')
+          text = path.read_text(encoding='utf-8')
+          replacements = [
+              (
+                  "match: 'Arsenal – Chelsea', selection: 'Arsenal pobeda ili nerešeno (1X)', odds: 1.55,",
+                  "match: 'Tim A – Tim B', selection: 'Tim A pobeda ili nerešeno (1X)', odds: 1.55,",
+              ),
+              (
+                  "analysis: 'Arsenal je u odličnoj formi kod kuće i retko gubi u velikim utakmicama. Chelsea ima problema u odbrani, ali ima kvalitet za gol. Zato je najsigurnija opcija 1X uz solidnu kvotu.',",
+                  "analysis: 'Tim A je u dobroj formi kod kuće i retko gubi u velikim utakmicama. Tim B ima problema u odbrani, ali ima kvalitet za gol. Zato je najsigurnija opcija 1X uz solidnu kvotu.',",
+              ),
+          ]
+          for old, new in replacements:
+              if old not in text:
+                  sys.exit('Pattern nije pronadjen: ' + old[:40])
+              text = text.replace(old, new)
+          if 'Arsenal' in text or 'Chelsea' in text:
+              sys.exit('Ostao je pomen Arsenala ili Chelsea')
+          path.write_text(text, encoding='utf-8')
+          PY
+          rm -f .github/workflows/patch-demo.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app.js .github/workflows/patch-demo.yml
+          git commit -m "Demo podaci: neutralan primer umesto Arsenal – Chelsea [skip ci]"
+          git push
