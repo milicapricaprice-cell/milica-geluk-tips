@@ -176,6 +176,30 @@
     });
   }
 
+  /* ---------- Uputstvo za uplatu ---------- */
+
+  function paymentInfoHtml() {
+    const paypal = String(CFG.PAYPAL_EMAIL || CFG.CONTACT_EMAIL || '').trim();
+    if (!EMAIL_RE.test(paypal)) return '';
+    const mailLink = '<a href="mailto:' + esc(paypal) + '">' + esc(paypal) + '</a>';
+    return (
+      '<div class="payment-box">' +
+        '<strong>Uputstvo za uplatu</strong>' +
+        '<p>Uplatu izvrši na PayPal: ' + mailLink + ' (pošalji kao Friends and family). ' +
+        'U poruci napiši svoje ime i plan (nedeljna ili mesečna). ' +
+        'Posle uplate pošalji nam potvrdu na isti email ili kroz kontakt formu, pa ćemo odobriti članstvo.</p>' +
+      '</div>'
+    );
+  }
+
+  function renderPaymentInfo() {
+    const el = $('#paymentInfo');
+    if (!el) return;
+    const html = paymentInfoHtml();
+    el.innerHTML = html;
+    el.hidden = !html;
+  }
+
   /* ---------- Zahtev za članstvo (korisnik) ---------- */
 
   async function refreshMyRequests() {
@@ -208,7 +232,7 @@
             '<div class="req-item-sub">Poslat: ' + esc(fmtDateTime(r.created_at)) + '</div>' +
           '</div>'
         );
-      }).join('');
+      }).join('') + (list.some((r) => r.status === 'na cekanju') ? paymentInfoHtml() : '');
     } catch (err) {
       /* Bez prikaza greške da ne smeta ostatku sajta. */
     }
@@ -453,6 +477,7 @@
 
   function init() {
     initContactForm();
+    renderPaymentInfo();
     initPlanRequests();
     initAdminTabs();
     initAdminActions();
