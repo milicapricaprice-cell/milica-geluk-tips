@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css?v=1">
   <link rel="stylesheet" href="./analiza.css?v=1">
-  <link rel="stylesheet" href="./kontakt.css?v=2">
+  <link rel="stylesheet" href="./kontakt.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#pocetna">Preskoči na sadržaj</a>
@@ -63,11 +63,6 @@
             <a class="btn btn-primary" href="#tipovi">Besplatni tipovi</a>
             <a class="btn btn-ghost" href="#vip">VIP pristup</a>
           </div>
-          <dl class="hero-stats">
-            <div><dt>Besplatni tipovi</dt><dd>Svaki dan</dd></div>
-            <div><dt>VIP analize</dt><dd>Detaljno</dd></div>
-            <div><dt>Fudbal</dt><dd>Evropa &amp; svet</dd></div>
-          </dl>
         </div>
       </div>
     </section>
@@ -181,6 +176,7 @@
 
         <div class="account-box" id="accountBox" aria-live="polite"></div>
         <div class="plans-grid" id="membershipPlans"></div>
+        <div class="payment-info" id="paymentInfo" aria-live="polite" hidden></div>
         <div class="my-requests" id="myRequestsBox" aria-live="polite" hidden></div>
         <p class="fine-print">
           Članstvo je lično i važi za jedan nalog. Administrator vodi evidenciju svih aktivnih članarina.
@@ -457,10 +453,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./config.js?v=3"></script>
+  <script src="./config.js?v=4"></script>
   <script src="./app.js?v=5"></script>
   <script src="./analiza.js?v=1"></script>
-  <script src="./kontakt.js?v=1"></script>
+  <script src="./kontakt.js?v=2"></script>
   <script>
     /* Besplatni tipovi se ne vide odmah: prikažu se kad posetilac klikne „Besplatni tipovi“. */
     (function () {
