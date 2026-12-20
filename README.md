@@ -89,7 +89,7 @@ Posle izmene fajlova: `git add . && git commit -m "opis izmene" && git push`. Gi
 ## 4. Podaci i pravila
 
 - `tips`: `access` = `free` ili `vip`; `status` = `published` ili `draft`. Nacrti su vidljivi samo adminu.
-- `memberships`: `plan` = `weekly`, `monthly`, `season`; `status` = `active` ili `cancelled`. Članarina važi ako je `active` i ako je današnji datum između `starts_at` i `expires_at`.
+- `memberships`: `plan` = `weekly`, `monthly`; `status` = `active` ili `cancelled`. Članarina važi ako je `active` i ako je današnji datum između `starts_at` i `expires_at`.
 - Aktivaciju članarine radi admin u panelu (nema online plaćanja).
 - Cene i opisi planova se menjaju u `config.js` (`PLANS`).
 - Lozinke i lični podaci se ne popunjavaju unapred u formama.
