@@ -1011,12 +1011,13 @@
           '<tr>' +
             '<td><span class="cell-title">' + esc(p.full_name || '—') + '</span></td>' +
             '<td>' + esc(p.email || '—') + '</td>' +
+            '<td>' + esc(p.phone || '—') + '</td>' +
             '<td><span class="pill ' + (p.role === 'admin' ? 'pill-vip' : 'pill-draft') + '">' + (p.role === 'admin' ? 'Admin' : 'Korisnik') + '</span></td>' +
             '<td>' + membershipStatusText(p.id) + '</td>' +
             '<td>' + esc(fmtDate(p.created_at)) + '</td>' +
           '</tr>'
         )).join('')
-        : '<tr><td colspan="5" class="table-empty">Nema registrovanih korisnika.</td></tr>';
+        : '<tr><td colspan="6" class="table-empty">Nema registrovanih korisnika.</td></tr>';
     }
 
     // Tabela članarina
