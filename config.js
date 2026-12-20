@@ -7,6 +7,8 @@
  *
  * Ako su obe vrednosti prazne, sajt automatski radi u lokalnom demo režimu
  * i sve podatke čuva u pregledaču (localStorage).
+ *
+ * Analiza utakmica je u analiza.js (podaci: Open Matchday i OpenFootball).
  */
 window.APP_CONFIG = {
   SUPABASE_URL: "https://tcpgwvnaaetpmffghhpe.supabase.co",
