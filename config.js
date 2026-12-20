@@ -28,13 +28,6 @@ window.APP_CONFIG = {
       price: "3.000 RSD",
       featured: true,
       perks: ["Svi VIP tipovi 30 dana", "Detaljna analiza svakog tipa", "Prioritetna podrška", "Najbolja vrednost"]
-    },
-    {
-      id: "season",
-      name: "Sezonska",
-      duration: "do kraja sezone",
-      price: "8.000 RSD",
-      perks: ["Svi VIP tipovi do kraja sezone", "Detaljna analiza svakog tipa", "Prioritetna podrška", "Ekskluzivni VIP tipovi"]
     }
   ]
 };
