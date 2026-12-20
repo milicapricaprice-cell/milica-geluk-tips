@@ -27,23 +27,24 @@
 .pill-rejected { background: rgba(255, 107, 107, 0.12); color: #ffa6a6; border: 1px solid rgba(255, 107, 107, 0.3); }
 
 /* ---------- UPUTSTVO ZA UPLATU ---------- */
-.payment-info {
-  margin-top: 20px; padding: 16px 18px; border-radius: var(--radius-sm);
-  background: rgba(242, 193, 78, 0.08); border: 1px solid rgba(242, 193, 78, 0.35);
-  color: #e9efe9; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere;
-}
-.payment-info strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 6px; }
-.payment-info p { margin: 0; }
-.payment-info a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.payment-info { margin-top: 20px; }
 .payment-info:empty { display: none; }
 .payment-box {
   padding: 16px 18px; border-radius: var(--radius-sm);
   background: rgba(242, 193, 78, 0.08); border: 1px solid rgba(242, 193, 78, 0.35);
   color: #e9efe9; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere;
 }
-.payment-box strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 6px; }
-.payment-box p { margin: 0; }
+.payment-box > strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 8px; }
 .payment-box a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.payment-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.payment-steps li { padding-left: 2px; }
+.payment-steps .payment-rs {
+  list-style-position: inside; margin-left: -14px; padding: 10px 12px;
+  background: rgba(242, 193, 78, 0.16); border: 1px solid rgba(242, 193, 78, 0.55);
+  border-left: 4px solid var(--gold); border-radius: var(--radius-sm);
+  color: #fff3d1; font-weight: 600;
+}
+.payment-steps .payment-rs strong { color: var(--gold); font-weight: 800; }
 
 /* ---------- ADMIN: PORUKE I ZAHTEVI ---------- */
 .admin-panel { display: grid; gap: 18px; }
@@ -80,4 +81,7 @@
   .msg-head, .req-card-head { flex-direction: column; gap: 6px; }
   .req-actions { width: 100%; }
   .req-actions .btn { flex: 1 1 120px; }
+  .payment-box { padding: 14px 14px; }
+  .payment-steps { padding-left: 18px; }
+  .payment-steps .payment-rs { margin-left: -12px; padding: 10px 11px; }
 }
