@@ -9,6 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css?v=1">
   <link rel="stylesheet" href="./analiza.css?v=1">
+  <link rel="stylesheet" href="./kontakt.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#pocetna">Preskoči na sadržaj</a>
@@ -38,6 +39,7 @@
         <a href="#analiza">Analiza</a>
         <a href="#vip">VIP</a>
         <a href="#clanstvo">Članstvo</a>
+        <a href="#kontakt">Kontakt</a>
         <a href="#admin" id="adminNavLink" hidden>Admin</a>
       </nav>
 
@@ -179,10 +181,48 @@
 
         <div class="account-box" id="accountBox" aria-live="polite"></div>
         <div class="plans-grid" id="membershipPlans"></div>
+        <div class="my-requests" id="myRequestsBox" aria-live="polite" hidden></div>
         <p class="fine-print">
           Članstvo je lično i važi za jedan nalog. Administrator vodi evidenciju svih aktivnih članarina.
           Za aktivaciju ili produženje obrati se administratoru preko kontakt forme ili društvenih mreža.
         </p>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section" id="kontakt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker gold">Javi se</p>
+            <h2>Kontakt</h2>
+            <p class="section-sub">Pošalji pitanje, predlog ili prijavu za članstvo. Odgovor stiže na email koji ostaviš.</p>
+          </div>
+        </div>
+
+        <div class="contact-wrap">
+          <form class="form-card" id="contactForm" novalidate>
+            <div class="form-grid">
+              <label class="field">
+                <span>Ime</span>
+                <input type="text" id="contactName" name="name" maxlength="120" autocomplete="name" placeholder="Tvoje ime" required>
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" id="contactEmail" name="email" maxlength="160" autocomplete="email" placeholder="tvoj@email.com" required>
+              </label>
+              <label class="field field-wide">
+                <span>Poruka</span>
+                <textarea id="contactMessage" name="message" rows="5" maxlength="4000" placeholder="Napiši poruku…" required></textarea>
+              </label>
+            </div>
+            <p class="contact-status" id="contactStatus" role="status" aria-live="polite" hidden></p>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="contactSubmit">Pošalji poruku</button>
+            </div>
+          </form>
+          <p class="contact-alt" id="contactAlt" hidden></p>
+        </div>
       </div>
     </section>
 
@@ -201,6 +241,8 @@
           <button type="button" class="admin-tab is-active" data-tab="tips" role="tab" aria-selected="true">Tipovi</button>
           <button type="button" class="admin-tab" data-tab="users" role="tab" aria-selected="false">Korisnici</button>
           <button type="button" class="admin-tab" data-tab="members" role="tab" aria-selected="false">Članarine</button>
+          <button type="button" class="admin-tab" data-tab="messages" role="tab" aria-selected="false">Poruke</button>
+          <button type="button" class="admin-tab" data-tab="requests" role="tab" aria-selected="false">Zahtevi</button>
         </div>
 
         <!-- TABS: TIPOVI -->
@@ -338,6 +380,28 @@
             </table>
           </div>
         </div>
+
+        <!-- TABS: PORUKE -->
+        <div class="admin-panel" id="adminMessagesPanel" hidden>
+          <div class="admin-list-head">
+            <h3>Poruke sa kontakt forme</h3>
+            <span class="badge-soft" id="adminMessagesCount"></span>
+          </div>
+          <div class="msg-list" id="adminMessagesList">
+            <p class="an-empty">Otvori ovu sekciju da učitaš poruke.</p>
+          </div>
+        </div>
+
+        <!-- TABS: ZAHTEVI ZA ČLANSTVO -->
+        <div class="admin-panel" id="adminRequestsPanel" hidden>
+          <div class="admin-list-head">
+            <h3>Zahtevi za članstvo</h3>
+            <span class="badge-soft" id="adminRequestsCount"></span>
+          </div>
+          <div class="req-list" id="adminRequestsList">
+            <p class="an-empty">Otvori ovu sekciju da učitaš zahteve.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -354,6 +418,7 @@
         <a href="#analiza">Analiza</a>
         <a href="#vip">VIP tipovi</a>
         <a href="#clanstvo">Članstvo</a>
+        <a href="#kontakt">Kontakt</a>
       </div>
       <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
     </div>
@@ -392,8 +457,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./config.js?v=2"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./config.js?v=3"></script>
+  <script src="./app.js?v=5"></script>
   <script src="./analiza.js?v=1"></script>
+  <script src="./kontakt.js?v=1"></script>
 </body>
 </html>
