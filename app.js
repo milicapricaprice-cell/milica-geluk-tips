@@ -1502,6 +1502,13 @@
   /* =========================================================
    * 9. POKRETANJE
    * ========================================================= */
+  // Javni hook za dodatne module (kontakt i zahtevi za članstvo).
+  window.MGApp = {
+    showToast: showToast,
+    openAuth: openAuth,
+    reloadData: reloadData
+  };
+
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
