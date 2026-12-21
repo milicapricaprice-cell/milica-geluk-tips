@@ -127,3 +127,26 @@ window.APP_CONFIG = {
   else run();
 })();
 
+
+/* Ukloni uspesnost free tipova sa vrha; preimenuj besplatne tipove u istoriju free tipova. */
+(function () {
+  function run() {
+    /* Ukloni karticu uspesnosti besplatnih tipova sa vrha. */
+    var freeTop = document.getElementById('freeStatsTop');
+    if (freeTop) {
+      var topCard = freeTop.closest ? freeTop.closest('.stat-card') : null;
+      if (topCard) topCard.remove();
+    }
+
+    /* Preimenuj sekciju besplatnih tipova u istoriju free tipova. */
+    var freeSection = document.getElementById('tipovi');
+    if (freeSection) {
+      var h2 = freeSection.querySelector('h2');
+      if (h2) h2.textContent = 'Istorija free tipova';
+      var sub = freeSection.querySelector('.section-sub');
+      if (sub) sub.textContent = 'Pregled resenih besplatnih tipova i uspesnost.';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
