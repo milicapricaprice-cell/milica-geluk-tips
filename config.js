@@ -70,3 +70,55 @@ window.APP_CONFIG = {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();
 })();
+
+
+/* Preuredi VIP sekciju: ukloni VIP statistiku sa vrha, dodaj dve kartice, prikaži VIP statistiku u klubu, ukloni sekciju članstva. */
+(function () {
+  function run() {
+    /* Ukloni karticu VIP statistike sa vrha. */
+    var vipTop = document.getElementById('vipStatsTop');
+    if (vipTop) {
+      var topCard = vipTop.closest ? vipTop.closest('.stat-card') : null;
+      if (topCard) topCard.remove();
+    }
+
+    /* Dodaj dve VIP kartice u sekciju VIP klub. */
+    var vipSection = document.getElementById('vipklub');
+    if (vipSection) {
+      var container = vipSection.querySelector('.container');
+      var statsEl = document.getElementById('vipStats');
+      if (container) {
+        var wrap = document.createElement('div');
+        wrap.className = 'plans-grid';
+        wrap.style.marginBottom = '24px';
+        wrap.innerHTML =
+          '<article class="plan-card">' +
+            '<h3 class="plan-name">VIP nedeljno</h3>' +
+            '<p class="plan-duration">7 dana</p>' +
+            '<p class="plan-price">1.000 RSD</p>' +
+            '<ul class="plan-perks"><li>Svi VIP tipovi 7 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li></ul>' +
+            '<button class="btn btn-ghost" type="button" data-plan-cta="weekly">Zatraži članstvo</button>' +
+          '</article>' +
+          '<article class="plan-card is-featured">' +
+            '<span class="plan-flag">Najpopularnije</span>' +
+            '<h3 class="plan-name">VIP mesečno</h3>' +
+            '<p class="plan-duration">30 dana</p>' +
+            '<p class="plan-price">3.000 RSD</p>' +
+            '<ul class="plan-perks"><li>Svi VIP tipovi 30 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li><li>Najbolja vrednost</li></ul>' +
+            '<button class="btn btn-gold" type="button" data-plan-cta="monthly">Zatraži članstvo</button>' +
+          '</article>';
+        if (statsEl && statsEl.parentNode === container) {
+          container.insertBefore(wrap, statsEl);
+        } else {
+          container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
+        }
+      }
+    }
+
+    /* Ukloni sekciju članstva. */
+    var membership = document.getElementById('clanstvo');
+    if (membership) membership.remove();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
