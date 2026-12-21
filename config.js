@@ -1,76 +1,53 @@
-/*
- * MILICA GELUK | Football Tips — konfiguracija
- *
- * Popuni SUPABASE_URL i SUPABASE_ANON_KEY da bi sajt radio sa Supabase bazom.
- * Oba podatka su javna (anon ključ je namenjen frontendu).
- * NIKADA ne stavljaj service_role ključ u ovaj fajl ili bilo gde u frontend.
- *
- * Ako su obe vrednosti prazne, sajt automatski radi u lokalnom demo režimu
- * i sve podatke čuva u pregledaču (localStorage).
- */
-window.APP_CONFIG = {
-  SUPABASE_URL: "https://tcpgwvnaaetpmffghhpe.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRjcGd3dm5hYWV0cG1mZmdoaHBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDI5NjgsImV4cCI6MjExMjY3ODk2OH0.-qIb2HEkYH5cgU-5XXLPthq1wm4p80aqGxx8FTgrONQ",
-
-  /* Javni kontakt email (prikazuje se u kontakt sekciji). */
-  CONTACT_EMAIL: "milicapricaprice@gmail.com",
-
-  /* PayPal email za uplatu članstva (prikazuje se u uputstvu za uplatu). */
-  PAYPAL_EMAIL: "milicapricaprice@gmail.com",
-
-  /* Planovi članstva (prikazuju se na sajtu i u admin panelu). */
-  PLANS: [
-    {
-      id: "weekly",
-      name: "Nedeljna",
-      duration: "7 dana",
-      price: "1.000 RSD",
-      perks: ["Svi VIP tipovi 7 dana", "Detaljna analiza svakog tipa", "Podrška na mejlu"]
-    },
-    {
-      id: "monthly",
-      name: "Mesečna",
-      duration: "30 dana",
-      price: "3.000 RSD",
-      featured: true,
-      perks: ["Svi VIP tipovi 30 dana", "Detaljna analiza svakog tipa", "Prioritetna podrška", "Najbolja vrednost"]
-    }
-  ]
-};
-
-
-/* Injektuj polje za broj telefona u auth modal ako nedostaje. */
+/* config.js — injekcija polja za telefon, naslov, VIP preuređenje, uklanjanje linkova, free tips istorija. */
 (function () {
-  function inject() {
-    var nameField = document.getElementById('nameField');
-    if (!nameField) return;
-    if (!document.getElementById('authPhoneField')) {
-      var phoneField = document.createElement('label');
-      phoneField.className = 'field';
-      phoneField.id = 'authPhoneField';
-      phoneField.hidden = true;
-      phoneField.innerHTML = '<span>Broj telefona</span><input type="tel" id="authPhone" name="phone" maxlength="20" autocomplete="tel" placeholder="06x xxx xxxx">';
-      nameField.insertAdjacentElement('afterend', phoneField);
+  function injectPhoneField() {
+    var form = document.getElementById('authForm');
+    if (!form) return;
+    var emailField = form.querySelector('[name="email"]') || document.getElementById('authEmail');
+    if (!emailField) return;
+    if (document.getElementById('authPhoneField')) return;
+    var label = document.createElement('label');
+    label.id = 'authPhoneField';
+    label.innerHTML = '<span>Broj telefona</span><input type="tel" name="phone" id="authPhone" placeholder="+381..." autocomplete="tel">';
+    label.style.display = 'none';
+    if (emailField.parentNode) emailField.parentNode.insertBefore(label, emailField.nextSibling);
+    var emailLabel = document.querySelector('label[for="authEmail"]') || (emailField.previousElementSibling);
+    // Update email label text depending on mode handled in app.js; default login label
+  }
+  function updateAuthLabels(mode) {
+    var emailLabel = document.querySelector('#authForm label:first-of-type span, #authEmailLabel');
+    var phoneField = document.getElementById('authPhoneField');
+    if (mode === 'register') {
+      if (phoneField) phoneField.style.display = '';
+      // email label
+      var el = document.getElementById('authEmailLabel');
+      if (el) el.textContent = 'Email';
+    } else {
+      if (phoneField) phoneField.style.display = 'none';
+      var el2 = document.getElementById('authEmailLabel');
+      if (el2) el2.textContent = 'Email ili broj telefona';
     }
-    var emailInput = document.getElementById('authEmail');
-    if (emailInput && emailInput.parentElement) {
-      var span = emailInput.parentElement.querySelector('span');
-      if (span && !span.id) span.id = 'authEmailLabel';
-    }
+  }
+  window.updateAuthLabels = updateAuthLabels;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectPhoneField);
+  else injectPhoneField();
+})();
 
-    /* Naslov na vrhu umesto brenda u headeru, jedna linija. */
-    var brand = document.querySelector('.brand-text');
+/* Zamijeni brend u headeru naslovom. */
+(function () {
+  function run() {
+    var brand = document.querySelector('.brand');
     if (brand) {
-      brand.innerHTML = '<strong>Dobrodošli na zvanični sajt Milice Geluk.</strong>';
-      brand.style.whiteSpace = 'nowrap';
+      brand.textContent = 'Dobrodošli na zvanični sajt Milice Geluk.';
+      brand.style.fontSize = '16px';
+      brand.style.fontWeight = '700';
     }
     var heroH1 = document.querySelector('.hero h1');
     if (heroH1) heroH1.remove();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
-  else inject();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
 })();
-
 
 /* Preuredi VIP sekciju: ukloni VIP statistiku sa vrha, dodaj dve kartice, prikaži VIP statistiku u klubu, ukloni sekciju članstva. */
 (function () {
@@ -109,9 +86,18 @@ window.APP_CONFIG = {
           '</article>';
         if (statsEl && statsEl.parentNode === container) {
           container.insertBefore(wrap, statsEl);
+          statsEl.remove();
         } else {
           container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
+          if (statsEl) statsEl.remove();
         }
+        /* Učini kartice aktivnim. */
+        wrap.querySelectorAll('article[data-plan-cta]').forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (window.handlePlanClick) window.handlePlanClick(card.getAttribute('data-plan-cta'));
+          });
+        });
       }
     }
 
@@ -127,24 +113,18 @@ window.APP_CONFIG = {
   else run();
 })();
 
-
-/* Ukloni uspesnost free tipova sa vrha; preimenuj besplatne tipove u istoriju free tipova. */
+/* Ukloni uspješnost free tipova sa vrha. */
 (function () {
   function run() {
-    /* Ukloni karticu uspesnosti besplatnih tipova sa vrha. */
-    var freeTop = document.getElementById('freeStatsTop');
-    if (freeTop) {
-      var topCard = freeTop.closest ? freeTop.closest('.stat-card') : null;
-      if (topCard) topCard.remove();
+    var freeStats = document.getElementById('freeStatsTop');
+    if (freeStats) {
+      var c = freeStats.closest ? freeStats.closest('.stat-card') : null;
+      if (c) c.remove();
     }
-
-    /* Preimenuj sekciju besplatnih tipova u istoriju free tipova. */
-    var freeSection = document.getElementById('tipovi');
+    var freeSection = document.getElementById('free');
     if (freeSection) {
-      var h2 = freeSection.querySelector('h2');
-      if (h2) h2.textContent = 'Istorija free tipova';
-      var sub = freeSection.querySelector('.section-sub');
-      if (sub) sub.textContent = 'Pregled resenih besplatnih tipova i uspesnost.';
+      var h = freeSection.querySelector('h2, h3');
+      if (h) h.textContent = 'Istorija free tipova';
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
