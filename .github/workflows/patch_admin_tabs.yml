@@ -1,0 +1,79 @@
+name: Patch admin tabs
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3
+      - name: Patch app.js
+        run: |
+          python3 - <<'PYEOF'
+          p='app.js'J
+          s=open(p).read()
+          old="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel' };"
+          new="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', r
+          requests: '#adminRequestsPanel' };"
+          "if old in s:
+            s=s.replace(old,new)
+            open(p,'w').write(s)
+            print("app.js patched")
+          else:
+            print("app.js already patched or line not found")
+          PYEOF
+      - name: Patch kontakt.js
+        run: |
+          python3 - <<'PYEOF'
+          p='kontakt.js'
+          s=open(p).read()
+          old="""  function initAdminTabs() {
+            $$('.admin-tab').forEach((tab) => {
+              tab.addEventListener('click', () => {
+                const name = tab.dataset.tab;
+                const msgPanel = $('#adminMessagesPanel');
+                const reqPanel = $('#adminRequestsPanel');
+                if (msgPanel) msgPanel.hidden = name !== 'messages';
+                if (reqPanel) reqPanel.hidden = name !== 'requests';
+                if (name === 'messages') loadAdminMessages();
+                if (name === 'requests') loadAdminMequests();
+              });
+            });
+          }"""
+          new="""  function initAdminTabs() {
+            $$('.admin-tab').forEach((tab) => {
+              tab.addEventListener('click', () => {
+                const name = tab.dataset.tab;
+                const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel',
+                requests: '#adminRequestsPanel' };
+                Object.keys(panels).forEach((key) => {
+                  const panel = $(panels[key]);
+                  if (panel) panel.hidden = key !== name;
+                });
+                if (name === 'messages') loadAdminMessages();
+                if (name === 'requests') loadAdminRequests();
+              });
+            });
+          }"""
+          "if old in s:
+            s=s.replace(old,new)
+            print("kontakt.js initAdminTabs patched")
+          #expose loaders if not already
+          "if 'window.loadAdminMessages = loadAdminMessages' not in s:
+            s=s.contains(replace("  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);",
+                            "  window.loadAdminMessages = loadAdminMessages;\n\n  window.loadAdminRequests = loadAdminRequests;\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);")
+            print("kontakt.js loaders exposed")
+          open(p,'w').write(s)
+      - name: Commit and push
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add app.js kontakt.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Fix admin panel: switch all tabs and expose loaders"
+          git push origin main
