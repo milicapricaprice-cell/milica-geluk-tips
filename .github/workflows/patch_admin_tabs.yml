@@ -11,16 +11,15 @@ jobs:
   patch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3
+      - uses: actions/checkout@v4
       - name: Patch app.js
         run: |
           python3 - <<'PYEOF'
-          p='app.js'J
+          p='app.js'
           s=open(p).read()
           old="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel' };"
-          new="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', r
-          requests: '#adminRequestsPanel' };"
-          "if old in s:
+          new="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };"
+          if old in s:
             s=s.replace(old,new)
             open(p,'w').write(s)
             print("app.js patched")
@@ -32,43 +31,26 @@ jobs:
           python3 - <<'PYEOF'
           p='kontakt.js'
           s=open(p).read()
-          old="""  function initAdminTabs() {
-            $$('.admin-tab').forEach((tab) => {
-              tab.addEventListener('click', () => {
-                const name = tab.dataset.tab;
-                const msgPanel = $('#adminMessagesPanel');
-                const reqPanel = $('#adminRequestsPanel');
-                if (msgPanel) msgPanel.hidden = name !== 'messages';
-                if (reqPanel) reqPanel.hidden = name !== 'requests';
-                if (name === 'messages') loadAdminMessages();
-                if (name === 'requests') loadAdminMequests();
-              });
-            });
-          }"""
-          new="""  function initAdminTabs() {
-            $$('.admin-tab').forEach((tab) => {
-              tab.addEventListener('click', () => {
-                const name = tab.dataset.tab;
-                const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel',
-                requests: '#adminRequestsPanel' };
-                Object.keys(panels).forEach((key) => {
-                  const panel = $(panels[key]);
-                  if (panel) panel.hidden = key !== name;
-                });
-                if (name === 'messages') loadAdminMessages();
-                if (name === 'requests') loadAdminRequests();
-              });
-            });
-          }"""
-          "if old in s:
+          old="""        const msgPanel = $('#adminMessagesPanel');
+        const reqPanel = $('#adminRequestsPanel');
+        if (msgPanel) msgPanel.hidden = name !== 'messages';
+        if (reqPanel) reqPanel.hidden = name !== 'requests';"""
+          new="""        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
+        Object.keys(panels).forEach((key) => {
+          const panel = $(panels[key]);
+          if (panel) panel.hidden = key !== name;
+        });"""
+          if old in s:
             s=s.replace(old,new)
-            print("kontakt.js initAdminTabs patched")
-          #expose loaders if not already
-          "if 'window.loadAdminMessages = loadAdminMessages' not in s:
-            s=s.contains(replace("  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);",
-                            "  window.loadAdminMessages = loadAdminMessages;\n\n  window.loadAdminRequests = loadAdminRequests;\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);")
-            print("kontakt.js loaders exposed")
+            print("kontakt.js panels patched")
+          if "window.loadAdminMessages = loadAdminMessages;" not in s:
+            anchor="  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
+            repl="  window.loadAdminMessages = loadAdminMessages;\n  window.loadAdminRequests = loadAdminRequests;\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
+            if anchor in s:
+              s=s.replace(anchor,repl)
+              print("kontakt.js loaders exposed")
           open(p,'w').write(s)
+          PYEOF
       - name: Commit and push
         run: |
           git config user.name "Freebuff"
