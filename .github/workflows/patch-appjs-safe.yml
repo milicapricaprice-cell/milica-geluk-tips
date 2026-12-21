@@ -1,0 +1,24 @@
+name: patch-appjs-safe
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-appjs-safe.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch app.js
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCgpwID0gUGF0aCgnYXBwLmpzJykKZGF0YSA9IGJ5dGVhcnJheShwLnJlYWRfYnl0ZXMoKSkKCnN0YXJ0ID0gZGF0YS5maW5kKGInICBmdW5jdGlvbiByZXNldE1lbWJlcnNoaXBGb3JtKCkgeycpCmVuZCA9IGRhdGEuZmluZChiJyAgZnVuY3Rpb24gc3RhcnRFZGl0TWVtYmVyc2hpcChpZCkgeycpCmFzc2VydCBzdGFydCAhPSAtMSBhbmQgZW5kICE9IC0xLCAnZnVuY3Rpb24gYm91bmRzIG5vdCBmb3VuZCcKCm5ld19mdW5jID0gYiIiIiAgZnVuY3Rpb24gcmVzZXRNZW1iZXJzaGlwRm9ybSgpIHsKICAgIGNvbnN0IGZvcm0gPSAkKCcjbWVtYmVyc2hpcEZvcm0nKTsKICAgIGlmICghZm9ybSkgcmV0dXJuOwogICAgZm9ybS5yZXNldCgpOwogICAgY29uc3QgaWRFbCA9ICQoJyNtZW1iZXJzaGlwSWQnKTsgaWYgKGlkRWwpIGlkRWwudmFsdWUgPSAnJzsKICAgIGNvbnN0IHRpdGxlRWwgPSAkKCcjbWVtYmVyc2hpcEZvcm1UaXRsZScpOyBpZiAodGl0bGVFbCkgdGl0bGVFbC50ZXh0Q29udGVudCA9ICdOb3ZhIFx4YzRceDhkbGFuYXJpbmEnOwogICAgY29uc3Qgc3RhcnRFbCA9ICQoJyNtZW1iZXJzaGlwU3RhcnQnKTsgaWYgKHN0YXJ0RWwpIHN0YXJ0RWwudmFsdWUgPSB0b2RheVN0cigpOwogICAgY29uc3QgZW5kRWwgPSAkKCcjbWVtYmVyc2hpcEVuZCcpOyBpZiAoZW5kRWwpIGVuZEVsLnZhbHVlID0gYWRkRGF5c1N0cih0b2RheVN0cigpLCAzMCk7CiAgICBjb25zdCBwbGFuRWwgPSAkKCcjbWVtYmVyc2hpcFBsYW4nKTsgaWYgKHBsYW5FbCkgcGxhbkVsLnZhbHVlID0gJ21vbnRobHknOwogICAgY29uc3Qgc3RhdHVzRWwgPSAkKCcjbWVtYmVyc2hpcFN0YXR1cycpOyBpZiAoc3RhdHVzRWwpIHN0YXR1c0VsLnZhbHVlID0gJ2FjdGl2ZSc7CiAgICBjb25zdCBjYW5jZWxFbCA9ICQoJyNtZW1iZXJzaGlwQ2FuY2VsQnRuJyk7IGlmIChjYW5jZWxFbCkgY2FuY2VsRWwuaGlkZGVuID0gdHJ1ZTsKICAgIHNob3dGb3JtRXJyb3IoJyNtZW1iZXJzaGlwRm9ybUVycm9yJywgJycpOwogIH0KCiIiIgpkYXRhW3N0YXJ0OmVuZF0gPSBuZXdfZnVuYwoKb2xkMiA9IGIiICAgICAgaWYgKCQoJyNtZW1iZXJzaGlwSWQnKS52YWx1ZSA9PT0gaWQpIHJlc2V0TWVtYmVyc2hpcEZvcm0oKTsiCm5ldzIgPSBiIiAgICAgIGlmICgkKCcjbWVtYmVyc2hpcElkJykgJiYgJCgnI21lbWJlcnNoaXBJZCcpLnZhbHVlID09PSBpZCkgcmVzZXRNZW1iZXJzaGlwRm9ybSgpOyIKYXNzZXJ0IG9sZDIgaW4gZGF0YSwgJ29sZDIgbm90IGZvdW5kJwpkYXRhID0gZGF0YS5yZXBsYWNlKG9sZDIsIG5ldzIpCgpwLndyaXRlX2J5dGVzKGRhdGEpCnByaW50KCdwYXRjaGVkIGFwcC5qcycpCg=='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch_appjs.py
+          python3 /tmp/patch_appjs.py
+          node --check app.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "Make resetMembershipForm safe" || true
+          git push
