@@ -210,6 +210,41 @@
     el.innerHTML = '';
   }
 
+  /* ---------- Ishodi VIP tipova (javna statistika i znakovi ishoda) ---------- */
+
+  function outcomeBadgeHtml(outcome) {
+    const key = String(outcome || 'na cekanju');
+    const map = {
+      dobitak: ['outcome-win', 'Dobitak'],
+      gubitak: ['outcome-loss', 'Gubitak'],
+      vraceno: ['outcome-void', 'Vraćeno'],
+      'na cekanju': ['outcome-pending', 'Na čekanju']
+    };
+    const item = map[key] || map['na cekanju'];
+    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+  }
+
+  async function refreshVipStats() {
+    const el = $('#vipStats');
+    if (!el || !IS_SUPABASE) return;
+    try {
+      const rows = await rest('rpc/public_vip_outcomes', { method: 'POST', body: {} });
+      const list = Array.isArray(rows) ? rows : [];
+      const wins = list.filter((r) => r.outcome === 'dobitak').length;
+      const losses = list.filter((r) => r.outcome === 'gubitak').length;
+      const resolved = wins + losses;
+      const pct = resolved ? Math.round((wins / resolved) * 100) : null;
+      el.innerHTML =
+        '<div class="vip-stats-line"><strong>Uspešnost VIP tipova:</strong> ' +
+          (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
+        '</div>' +
+        (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
+      el.hidden = false;
+    } catch (err) {
+      el.hidden = true;
+    }
+  }
+
   /* ---------- Zahtev za članstvo (korisnik) ---------- */
 
   async function refreshMyRequests() {
@@ -325,6 +360,7 @@
     if (header && typeof MutationObserver !== 'undefined') {
       const observer = new MutationObserver(() => {
         if (!getSession()) hidePaymentInfo();
+        refreshVipStats();
         refreshMyRequests();
       });
       observer.observe(header, { childList: true, subtree: true, characterData: true });
@@ -332,6 +368,7 @@
     window.addEventListener('storage', (event) => {
       if (!event || event.key === SESSION_KEY) {
         if (!getSession()) hidePaymentInfo();
+        refreshVipStats();
         refreshMyRequests();
       }
     });
@@ -392,21 +429,21 @@
 
   async function loadAdminRequests() {
     const list = $('#adminRequestsList');
+    const doneList = $('#adminDoneList');
     const count = $('#adminRequestsCount');
+    const doneCount = $('#adminDoneCount');
     if (!list) return;
     const session = getSession();
     if (!session) return;
     list.innerHTML = '<p class="an-empty">Učitavanje…</p>';
+    if (doneList) doneList.innerHTML = '<p class="an-empty">Učitavanje…</p>';
     try {
       const rows = await rest('membership_requests?select=*&order=created_at.desc');
       const all = Array.isArray(rows) ? rows : [];
       const pending = all.filter((r) => r.status === 'na cekanju');
       const done = all.filter((r) => r.status !== 'na cekanju');
       if (count) count.textContent = srPlural(pending.length, 'zahtev na čekanju', 'zahteva na čekanju', 'zahteva na čekanju');
-      if (!all.length) {
-        list.innerHTML = '<p class="an-empty">Nema zahteva za članstvo.</p>';
-        return;
-      }
+      if (doneCount) doneCount.textContent = srPlural(done.length, 'rešen zahtev', 'rešena zahteva', 'rešenih zahteva');
       const cardHtml = (r, isPending) => {
         const status = r.status === 'odobren' ? 'Odobren' : r.status === 'odbijen' ? 'Odbijen' : 'Na čekanju';
         const cls = r.status === 'odobren' ? 'pill-active' : r.status === 'odbijen' ? 'pill-rejected' : 'pill-pending';
@@ -423,14 +460,45 @@
                   '<button class="btn btn-primary btn-sm" type="button" data-approve-request="' + esc(r.id) + '">Odobri</button>' +
                   '<button class="btn btn-danger btn-sm" type="button" data-reject-request="' + esc(r.id) + '">Odbij</button>' +
                 '</div>'
-              : '') +
+              : '<div class="req-meta req-done-date">Rešeno: ' + esc(fmtDateTime(r.updated_at || r.created_at)) + '</div>') +
           '</article>'
         );
       };
-      list.innerHTML = pending.map((r) => cardHtml(r, true)).join('') + done.map((r) => cardHtml(r, false)).join('');
+      list.innerHTML = pending.length
+        ? pending.map((r) => cardHtml(r, true)).join('')
+        : '<p class="an-empty">Nema zahteva na čekanju.</p>';
+      if (doneList) {
+        doneList.innerHTML = done.length
+          ? done.map((r) => cardHtml(r, false)).join('')
+          : '<p class="an-empty">Još nema rešenih zahteva.</p>';
+      }
     } catch (err) {
       const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
       list.innerHTML = '<p class="an-empty">Zahteve nije moguće učitati. ' + esc(reason) + '</p>';
+      if (doneList) doneList.innerHTML = '<p class="an-empty">Zahteve nije moguće učitati.</p>';
+    }
+  }
+
+  async function saveTipOutcome(id, button) {
+    const select = document.querySelector('[data-outcome-select="' + id + '"]');
+    if (!select) return;
+    const outcome = select.value;
+    const label = button ? button.textContent : '';
+    if (button) { button.disabled = true; button.textContent = 'Čuvam…'; }
+    try {
+      await rest('tips?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        body: { outcome: outcome, outcome_at: outcome === 'na cekanju' ? null : new Date().toISOString() }
+      });
+      toast('Ishod tipa je sačuvan.');
+      if (window.MGApp && typeof window.MGApp.reloadData === 'function') {
+        try { await window.MGApp.reloadData(); } catch (e) { /* nije obavezno */ }
+      }
+      await refreshVipStats();
+    } catch (err) {
+      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
+      toast('Ishod nije sačuvan. ' + reason, true);
+      if (button) { button.disabled = false; button.textContent = label || 'Sačuvaj'; }
     }
   }
 
@@ -491,6 +559,8 @@
       if (approveBtn) { approveRequest(approveBtn.dataset.approveRequest, approveBtn); return; }
       const rejectBtn = event.target.closest('[data-reject-request]');
       if (rejectBtn) { rejectRequest(rejectBtn.dataset.rejectRequest, rejectBtn); return; }
+      const saveOutcomeBtn = event.target.closest('[data-save-outcome]');
+      if (saveOutcomeBtn) { saveTipOutcome(saveOutcomeBtn.dataset.saveOutcome, saveOutcomeBtn); return; }
     });
   }
 
@@ -501,6 +571,7 @@
     initAdminTabs();
     initAdminActions();
     watchSession();
+    refreshVipStats();
     refreshMyRequests();
   }
 
