@@ -1,0 +1,51 @@
+name: Patch contact and tip save
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          start=s.index('    <!-- KONTAKT -->')
+          end=s.index('    </section>\n', start)+len('    </section>\n')
+          block=s[start:end]
+          s=s.replace(block,'',1)
+          marker='  </main>\n'
+          assert marker in s
+          s=s.replace(marker, block+'\n'+marker,1)
+          p.write_text(s,encoding='utf-8')
+
+          p=Path('app.js')
+          s=p.read_text(encoding='utf-8')
+          reps = [
+           ("    const id = $('#tipId').value || null;",
+            "    const tipIdEl = $('#tipId');\n    const id = tipIdEl ? (tipIdEl.value || null) : null;"),
+           ("      title: $('#tipTitle').value.trim(),\n      competition: (($('#tipCompetition') || {}).value || '').trim(),",
+            "      title: ((($('#tipTitle') || {}).value || '').trim()) || (($('#tipMatch') || {}).value || '').trim(),\n      competition: (($('#tipCompetition') || {}).value || '').trim(),"),
+           ("    $('#tipId').value = tip.id;\n    $('#tipTitle').value = tip.title || '';\n    $('#tipMatch').value = tip.match || '';",
+            "    const editTipIdEl = $('#tipId'); if (editTipIdEl) editTipIdEl.value = tip.id;\n    const editTipTitleEl = $('#tipTitle'); if (editTipTitleEl) editTipTitleEl.value = tip.title || '';\n    $('#tipMatch').value = tip.match || '';",),
+           ("    $('#tipFormTitle').textContent = 'Izmena tipa';\n    $('#tipSubmitBtn').textContent = 'Sačuvaj izmene';\n    $('#tipCancelBtn').hidden = false;",
+            "    const editFormTitleEl = $('#tipFormTitle'); if (editFormTitleEl) editFormTitleEl.textContent = 'Izmena tipa';\n    const editSubmitBtnEl = $('#tipSubmitBtn'); if (editSubmitBtnEl) editSubmitBtnEl.textContent = 'Sačuvaj izmene';\n    const editCancelBtnEl = $('#tipCancelBtn'); if (editCancelBtnEl) editCancelBtnEl.hidden = false;"),
+           ("    if ($('#tipId').value === id) resetTipForm();",
+            "    const delTipIdEl = $('#tipId'); if (delTipIdEl && delTipIdEl.value === id) resetTipForm();"),
+          ]
+          for old,new in reps:
+            assert old in s, old
+            s=s.replace(old,new,1)
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html app.js
+          git commit -m "fix: move contact form to bottom and make tip save null-safe" || echo "no changes"
+          git push origin HEAD:main
