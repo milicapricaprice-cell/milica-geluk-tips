@@ -1,0 +1,35 @@
+name: patch-logout-reset
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-logout-reset.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch resetTipForm
+        env:
+          OLD_B64: 'ICAgIGZ1bmN0aW9uIHJlc2V0VGlwRm9ybSgpIHsKICAgICAgY29uc3QgZm9ybSA9ICQoJyN0aXBGb3JtJyk7CiAgICAgIGlmIChmb3JtKSBmb3JtLnJlc2V0KCk7CiAgICAgICQoJyN0aXBJZCcpLnZhbHVlID0gJyc7CiAgICAgICQoJyN0aXBGb3JtVGl0bGUnKS50ZXh0Q29udGVudCA9ICdOb3ZpIHRpcCc7CiAgICAgICQoJyN0aXBTdWJtaXRCdG4nKS50ZXh0Q29udGVudCA9ICdPYmphdmkgdGlwJzsKICAgICAgJCgnI3RpcENhbmNlbEJ0bicpLmhpZGRlbiA9IHRydWU7CiAgICAgIHNob3dGb3JtRXJyb3IoJyN0aXBGb3JtRXJyb3InLCAnJyk7CiAgICAgIH0K'
+          NEW_B64: 'ICAgIGZ1bmN0aW9uIHJlc2V0VGlwRm9ybSgpIHsKICAgICAgY29uc3QgZm9ybSA9ICQoJyN0aXBGb3JtJyk7CiAgICAgIGlmIChmb3JtKSBmb3JtLnJlc2V0KCk7CiAgICAgIGNvbnN0IHRpcElkRWwgPSAkKCcjVGlwSWQnKTsgaWYgKHRpcElkRWwpIHRpcElkRWwudmFsdWUgPSAnJzsKICAgICAgY29uc3QgdGlwRm9ybVRpdGxlRWwgPSAkKCcjVGlwRm9ybVRpdGxlJyk7IGlmICh0aXBGb3JtVGl0bGVFbCkgdGlwRm9ybVRpdGxlRWwudGV4dENvbnRlbnQgPSAnTm92aSB0aXAnOwogICAgICBjb25zdCB0aXBTdWJtaXRCdG5FbCA9ICQoJyN0aXBTdWJtaXRCdG4nKTsgaWYgKHRpcFN1Ym1pdEJ0bkVsKSB0aXBTdWJtaXRCdG5FbC50ZXh0Q29udGVudCA9ICdPYmphdmkgdGlwJzsKICAgICAgY29uc3QgdGlwQ2FuY2VsQnRuRWwgPSAkKCcjVGlwQ2FuY2VsQnRuJyk7IGlmICh0aXBDYW5jZWxCdG5FbCkgdGlwQ2FuY2VsQnRuRWwuaGlkZGVuID0gdHJ1ZTsKICAgICAgc2hvd0Zvcm1FcnJvcignI3RpcEZvcm1FcnJvcicsICcnKTsKICAgICAgfQo='
+        run: |
+          printf '%s' "$OLD_B64" | base64 -d > /tmp/old.txt
+          printf '%s' "$NEW_B64" | base64 -d > /tmp/new.txt
+          python3 - <<'PY2'
+          from pathlib import Path
+          p = Path('app.js')
+          s = p.read_text(encoding='utf-8')
+          old = open('/tmp/old.txt', encoding='utf-8').read()
+          new = open('/tmp/new.txt', encoding='utf-8').read()
+          assert old in s, 'old block not found'
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          print('patched')
+          PY2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "Make resetTipForm null-safe so logout works for non-admin" || true
+          git push
