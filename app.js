@@ -888,6 +888,20 @@
     const tips = state.freeTips;
     if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
 
+    const successBadge = $('#freeSuccess');
+    if (successBadge) {
+      const wins = tips.filter((t) => t.outcome === 'dobitak').length;
+      const losses = tips.filter((t) => t.outcome === 'gubitak').length;
+      const total = wins + losses;
+      if (total) {
+        successBadge.textContent = 'Uspešnost: ' + Math.round((wins / total) * 100) + '%';
+        successBadge.hidden = false;
+      } else {
+        successBadge.textContent = '';
+        successBadge.hidden = true;
+      }
+    }
+
     if (!tips.length) {
       grid.innerHTML =
         '<div class="empty-state"><strong>Još nema objavljenih besplatnih tipova.</strong>' +
