@@ -1,0 +1,23 @@
+name: patch-css-tight
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-css-tight.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tighten eyebrow margin
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdzdHlsZXMuY3NzJykKZGF0YSA9IHAucmVhZF9ieXRlcygpCm9sZCA9IGInbWFyZ2luLWJvdHRvbTogMjBweDsnCm5ldyA9IGInbWFyZ2luLWJvdHRvbTogOHB4OycKYXNzZXJ0IG9sZCBpbiBkYXRhLCAnb2xkIG5vdCBmb3VuZCcKZGF0YSA9IGRhdGEucmVwbGFjZShvbGQsIG5ldywgMSkKcC53cml0ZV9ieXRlcyhkYXRhKQpwcmludCgncGF0Y2hlZCcpCg=='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch_css.py
+          python3 /tmp/patch_css.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add styles.css
+          git commit -m "Tighten eyebrow margin" || true
+          git push
