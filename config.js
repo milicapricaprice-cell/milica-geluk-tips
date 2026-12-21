@@ -118,6 +118,10 @@ window.APP_CONFIG = {
     /* Ukloni sekciju članstva. */
     var membership = document.getElementById('clanstvo');
     if (membership) membership.remove();
+
+    /* Ukloni linkove ka uklonjenoj sekciji članstva. */
+    var navLinks = document.querySelectorAll('a[href="#clanstvo"]');
+    navLinks.forEach(function (a) { if (a.parentElement) a.parentElement.remove(); else a.remove(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
