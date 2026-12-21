@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Restore original index.html
         run: git checkout eed7d9f2a15672f1dfaa117fedc1053c750d3e34 -- index.html
       - name: Concatenate script parts
