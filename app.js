@@ -232,9 +232,23 @@
     return data;
   }
 
-  function supaRest(query, opts) {
-    return supaRequest('/rest/v1/' + query, opts);
+  async function supaRest(query, opts) {
+  if (supaSession && supaSession.refresh_token) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!supaSession.expires_at || supaSession.expires_at - 60 < nowSec) {
+      try { await supaRefreshSession(); } catch (e) { /* nastavi sa postojećim tokenom */ }
+    }
   }
+  try {
+    return await supaRequest('/rest/v1/' + query, opts);
+  } catch (e) {
+    const msg = String((e && e.message) || '').toLowerCase();
+    if (e && e.status === 401 && (msg.indexOf('jwt') !== -1 || msg.indexOf('expired') !== -1) && supaSession && supaSession.refresh_token) {
+      try { await supaRefreshSession(); return await supaRequest('/rest/v1/' + query, opts); } catch (e2) { /* propusti */ }
+    }
+    throw e;
+  }
+}
 
   function sessionFromAuthPayload(data) {
     const user = data && data.user ? data.user : {};
