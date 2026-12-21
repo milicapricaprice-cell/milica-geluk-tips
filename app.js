@@ -969,14 +969,14 @@
       return;
     }
     grid.innerHTML = PLANS.map((plan) => (
-      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '">' +
+      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '" data-plan-cta="' + esc(plan.id) + '" style="cursor:pointer">' +
         (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
         '<h3 class="plan-name">' + esc(plan.name) + '</h3>' +
         '<p class="plan-duration">' + esc(plan.duration || '') + '</p>' +
         '<p class="plan-price">' + esc(plan.price || '') + '</p>' +
         '<ul class="plan-perks">' + (Array.isArray(plan.perks) ? plan.perks : []).map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
         '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
-          (hasActiveMembership() ? 'Aktivno članstvo' : 'Zatraži članstvo') +
+          (hasActiveMembership() ? 'Aktivno članstvo' : (plan.id === 'weekly' ? '7 dana/1000 din' : '30 dana/2000 din')) +
         '</button>' +
       '</article>'
     )).join('');
