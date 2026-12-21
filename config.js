@@ -37,3 +37,27 @@ window.APP_CONFIG = {
     }
   ]
 };
+
+
+/* Injektuj polje za broj telefona u auth modal ako nedostaje. */
+(function () {
+  function inject() {
+    var nameField = document.getElementById('nameField');
+    if (!nameField) return;
+    if (!document.getElementById('authPhoneField')) {
+      var phoneField = document.createElement('label');
+      phoneField.className = 'field';
+      phoneField.id = 'authPhoneField';
+      phoneField.hidden = true;
+      phoneField.innerHTML = '<span>Broj telefona</span><input type="tel" id="authPhone" name="phone" maxlength="20" autocomplete="tel" placeholder="06x xxx xxxx">';
+      nameField.insertAdjacentElement('afterend', phoneField);
+    }
+    var emailInput = document.getElementById('authEmail');
+    if (emailInput && emailInput.parentElement) {
+      var span = emailInput.parentElement.querySelector('span');
+      if (span && !span.id) span.id = 'authEmailLabel';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+})();
