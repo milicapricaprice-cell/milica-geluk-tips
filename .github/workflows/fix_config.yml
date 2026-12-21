@@ -17,4 +17,4 @@ jobs:
           grep -n "navLinks.forEach" config.js
       - run: git add config.js
       - run: git commit -m "Fix config.js link removal" || echo "Nothing to commit"
-      - run: git push
+      - run: git push origin HEAD:main
