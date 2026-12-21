@@ -851,21 +851,13 @@
     const analysis = String(tip.analysis || '').trim();
     return (
       '<article class="tip-card' + (vip ? ' is-vip' : '') + '">' +
-        '<div class="tip-top">' +
-          '<span class="tip-comp">' + esc(tip.competition || 'Fudbal') + '</span>' +
-          '<span class="pill ' + (vip ? 'pill-vip' : 'pill-free') + '">' + (vip ? 'VIP' : 'Besplatno') + '</span>' +
-        '</div>' +
-        '<h3 class="tip-title">' + esc(tip.title) + '</h3>' +
         '<p class="tip-match">' + esc(tip.match) + '</p>' +
         '<div class="tip-pick">' +
           '<div><span>Tip</span><strong>' + esc(tip.selection) + '</strong></div>' +
-          '<div class="tip-odds"><span>Kvota</span><strong>' + Number(tip.odds || 0).toFixed(2) + '</strong></div>' +
         '</div>' +
         (analysis ? '<p class="tip-analysis">' + esc(analysis) + '</p>' : '') +
         '<div class="tip-foot">' +
           '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtDateTime(tip.kickoff_at)) + '</span>' +
-          outcomeBadgeHtml(tip.outcome) +
-          '<span>MILICA GELUK</span>' +
         '</div>' +
       '</article>'
     );
