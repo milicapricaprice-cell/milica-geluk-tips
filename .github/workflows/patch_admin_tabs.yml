@@ -12,44 +12,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch app.js
+      - name: Patch files
         run: |
-          python3 - <<'PYEOF'
-          p='app.js'
-          s=open(p).read()
-          old="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel' };"
-          new="const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };"
-          if old in s:
-            s=s.replace(old,new)
-            open(p,'w').write(s)
-            print("app.js patched")
-          else:
-            print("app.js already patched or line not found")
-          PYEOF
-      - name: Patch kontakt.js
-        run: |
-          python3 - <<'PYEOF'
-          p='kontakt.js'
-          s=open(p).read()
-          old="""        const msgPanel = $('#adminMessagesPanel');
-        const reqPanel = $('#adminRequestsPanel');
-        if (msgPanel) msgPanel.hidden = name !== 'messages';
-        if (reqPanel) reqPanel.hidden = name !== 'requests';"""
-          new="""        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
-        Object.keys(panels).forEach((key) => {
-          const panel = $(panels[key]);
-          if (panel) panel.hidden = key !== name;
-        });"""
-          if old in s:
-            s=s.replace(old,new)
-            print("kontakt.js panels patched")
+          python3 << 'PYEOF'
+          # app.js
+          p = 'app.js'
+          s = open(p).read()
+          old = "const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel' };"
+          new = "const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };"
+          s = s.replace(old, new)
+          open(p, 'w').write(s)
+
+          # kontakt.js panels
+          p = 'kontakt.js'
+          s = open(p).read()
+          old = "        const msgPanel = $('#adminMessagesPanel');\n        const reqPanel = $('#adminRequestsPanel');\n        if (msgPanel) msgPanel.hidden = name !== 'messages';\n        if (reqPanel) reqPanel.hidden = name !== 'requests';"
+          new = "        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };\n        Object.keys(panels).forEach((key) => {\n          const panel = $(panels[key]);\n          if (panel) panel.hidden = key !== name;\n        });"
+          s = s.replace(old, new)
+
+          # kontakt.js loaders
+          anchor = "  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
+          repl = "  window.loadAdminMessages = loadAdminMessages;\n  window.loadAdminRequests = loadAdminRequests;\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
           if "window.loadAdminMessages = loadAdminMessages;" not in s:
-            anchor="  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
-            repl="  window.loadAdminMessages = loadAdminMessages;\n  window.loadAdminRequests = loadAdminRequests;\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);"
-            if anchor in s:
-              s=s.replace(anchor,repl)
-              print("kontakt.js loaders exposed")
-          open(p,'w').write(s)
+            s = s.replace(anchor, repl, 1)
+          open(p, 'w').write(s)
+          print("done")
           PYEOF
       - name: Commit and push
         run: |
