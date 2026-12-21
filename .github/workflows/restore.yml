@@ -10,8 +10,18 @@ jobs:
           git config user.email "actions@github.com"
           git fetch --all
           git checkout 0a620a62 -- index.html
+          python3 - <<'PY'
+          p='index.html'
+          s=open(p).read()
+          s=s.replace('config.js?v=2','config.js?v=3')
+          s=s.replace('telefon.js?v=2','telefon.js?v=3')
+          # remove nav and footer links to #clanstvo
+          lines=s.splitlines(keepends=True)
+          out=[l for l in lines if 'href="#clanstvo"' not in l]
+          open(p,'w').write(''.join(out))
+          PY
           git add index.html
-          git commit -m "Restore index.html from good commit" || echo "Nothing to commit"
+          git commit -m "Restore index.html with v=3 and remove membership links" || echo "Nothing to commit"
           git push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
