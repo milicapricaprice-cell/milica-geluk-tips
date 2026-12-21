@@ -1,6 +1,5 @@
 name: Fix VIP cards
-on:
-  workflow_dispatch:
+on: push
 permissions:
   contents: write
 jobs:
