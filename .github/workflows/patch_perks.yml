@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Restore app.js from pre-corruption commit and remove perks
         run: |
           git checkout ee427b9281993ac5db4ec53061edb12ea6ecbd48 -- app.js
