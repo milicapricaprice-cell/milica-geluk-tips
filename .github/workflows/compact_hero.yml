@@ -1,0 +1,25 @@
+name: Compact hero
+on: push
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - run: git config user.name "github-actions"
+      - run: git config user.email "actions@github.com"
+      - run: |
+          python3 - << 'PYEOF'
+          p = 'styles.css'
+          s = open(p).read()
+          s = s.replace('.hero { position: relative; padding: 84px 0 72px; overflow: hidden; }', '.hero { position: relative; padding: 24px 0 16px; overflow: hidden; }')
+          s = s.replace('.hero-inner { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }', '.hero-inner { position: relative; display: block; }')
+          open(p, 'w').write(s)
+          PYEOF
+          git add styles.css
+          git commit -m "Compact hero section to reduce scrolling" || echo "Nothing to commit"
+          git push origin HEAD:main
