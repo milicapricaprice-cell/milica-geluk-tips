@@ -118,18 +118,25 @@
             <h3>Utakmice izabranog datuma</h3>
             <div id="anFixtures" class="an-list"></div>
           </div>
+          <div class="an-card" id="anDetailCard" hidden>
+            <div id="anDetail"></div>
+          </div>
+          <div class="an-card">
+            <h3>H1H pregled</h3>
+            <div id="anH2h class="an-list an-list-scroll"></div>
+          </div>
         </details>
       </div>
     </section>
 
-    <!-- VI P KLUB -->
+    <!-- VIP KLUB -->
     <section class="section" id="vipklub">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-kicker gold">VIP klub</p>
             <h2>Istorija VIP tipova</h2>
-            <p class="section-sub">Pregled resenih VIP tipova i uspesnost.</p>
+            <p class="section-sub">Pregled resenich VIP tipova i uspesnost.</p>
           </div>
         </div>
         <div class="vip-history" id="vipHistory" hidden></div>
@@ -138,7 +145,7 @@
       </div>
     </section>
 
-    <!-- KONTAKT -->
+    <!-- KONTAMT -->
     <section class="section section-contact" id="kontakt">
       <div class="container">
         <h2>Kontakt</h2>
@@ -157,7 +164,7 @@
         <div class="admin-tabs" id="adminTabs">
           <button class="admin-tab is-active" data-tab="tips" type="button">Tipovi</button>
           <button class="admin-tab" data-tab="users" type="button">Korisnici</button>
-          <button class="admin-tab" data-tab="members" type="button">Članarine</button>
+          <button class="admin-tab" data-tab="members" type="button">članarine</button>
           <button class="admin-tab" data-tab="messages" type="button">Poruke</button>
           <button class="admin-tab" data-tab="requests" type="button">Zahtevi</button>
         </div>
@@ -174,7 +181,7 @@
                   <input type="text" id="tipTitle" name="title" maxlength="120" placeholder="npr. Derbi kola">
                 </div>
                 <div class="field">
-                  <span>Takmičenje</span>
+                  <span>Takčmičenj</span>
                   <input type="text" id="tipCompetition" name="competition" maxlength="80" placeholder="npr. Premier League">
                 </div>
                 <div class="field">
@@ -190,7 +197,7 @@
                   <input type="number" id="tipOdds" name="odds" step="0.01" min="1" max="1000" placeholder="1.50" required>
                 </div>
                 <div class="field">
-                  <span>Početak meča</span>
+                  <span>Početak meȍa</span>
                   <input type="datetime-local" id="tipKickoff" name="kickoff_at">
                 </div>
                 <div class="field">
@@ -204,7 +211,7 @@
                   <span>Status</span>
                   <select id="tipStatus" name="status">
                     <option value="draft">Nacrt</option>
-                    <option value="published">Objavljen</option>
+                    <option value="published">Objevljen</option>
                   </select>
                 </div>
                 <div class="field field-full">
@@ -214,7 +221,7 @@
               </div>
               <p class="form-error" id="tipFormError" role="alert" hidden></p>
               <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="tipSubmitBtn">Objavi tip</button>
+                <button type="submit" class="btn btn-primary" id="tipSubmitBtn">Objavli tip</button>
                 <button type="button" class="btn btn-ghost" id="tipCancelBtn" hidden>Odustani</button>
               </div>
             </form>
@@ -228,13 +235,13 @@
             <table class="admin-table" id="adminTipsTable">
               <thead>
                 <tr>
-                  <th>Meč</th>
+                  <th>Meȍa</th>
                   <th>Pristup</th>
                   <th>Status</th>
                   <th>Kvota</th>
                   <th>Početak</th>
                   <th>Ishod</th>
-                  <th>Akcije</th>
+                  <th>Abjcie</th>
                 </tr>
               </thead>
               <tbody id="adminTipsBody"></tbody>
@@ -242,7 +249,7 @@
           </div>
         </div>
 
-        <!-- KORISNICI -->
+        <!-- KORISNIC -->
         <div class="admin-panel" id="adminUsersPanel" hidden>
           <div class="admin-list-head">
             <h3>Korisnici</h3>
@@ -256,7 +263,7 @@
                   <th>Email</th>
                   <th>Telefon</th>
                   <th>Uloga</th>
-                  <th>Članstvo</th>
+                  <th> Članstvo</th>
                   <th>Registracija</th>
                 </tr>
               </thead>
@@ -268,7 +275,7 @@
         <!-- CLANARINE -->
         <div class="admin-panel" id="adminMembersPanel" hidden>
           <div class="admin-form-card">
-            <h3 id="membershipFormTitle">Nova članarina</h3>
+            <h3 id="membershipFormTitle">Nova Članarina</h3>
             <form id="membershipForm" novalidate>
               <input type="hidden" id="membershipId" value="">
               <div class="form-grid">
@@ -279,7 +286,7 @@
                 <div class="field">
                   <span>Plan</span>
                   <select id="membershipPlan" name="plan">
-                    <option value="weekly">Nedeljna</option>
+                    <option value="weekly">Nedeljsa</option>
                     <option value="monthly">Mesečna</option>
                     <option value="season">Sezonska</option>
                   </select>
@@ -295,8 +302,8 @@
                 <div class="field">
                   <span>Status</span>
                   <select id="membershipStatus" name="status">
-                    <option value="active">Aktivna</option>
-                    <option value="cancelled">Otkazana</option>
+                    <option value="active">Aktiva</option>
+                    <option value="cancelled">Otkazza</option>
                   </select>
                 </div>
               </div>
@@ -321,7 +328,7 @@
                   <th>Početak</th>
                   <th>Istek</th>
                   <th>Status</th>
-                  <th>Akcije</th>
+                  <th>Abjcie</th>
                 </tr>
               </thead>
               <tbody id="adminMembersBody"></tbody>
@@ -332,21 +339,21 @@
         <!-- PORUKE -->
         <div class="admin-panel" id="adminMessagesPanel" hidden>
           <div class="admin-list-head">
-            <h3>Poruke sa kontakt forme</h3>
+            <h3>Poruke sa kontact forme</h3>
             <span class="badge-soft" id="adminMessagesCount"></span>
           </div>
           <div id="adminMessagesList"></div>
         </div>
 
-        <!-- ZAHTEVI -->
+        <!-- ZAHDEVI -->
         <div class="admin-panel" id="adminRequestsPanel" hidden>
           <div class="admin-list-head">
-            <h3>Zahtevi za članstvo — na čekanju</h3>
+            <h3>Zahtevi za  Članstvo — na čekanju</h3>
             <span class="badge-soft" id="adminRequestsCount"></span>
           </div>
           <div id="adminRequestsList"></div>
           <div class="admin-list-head" style="margin-top:24px">
-            <h3>Rešeni zahtevi</h3>
+            <h3>Rečeni zahtevi</h3>
             <span class="badge-soft" id="adminDoneCount"></span>
           </div>
           <div id="adminDoneList"></div>
@@ -365,13 +372,13 @@
           </svg>
         </span>
         <strong>Football Tips</strong>
-        <p>Fudbalska analiza i tipovi sa jasnim razlogom. Sadrɾaj informativnog karaktera.</p>
+        <p>Fudbalska analiza i tipovi sa jasnim razlogom. Sadržaj informativnog karaktera.</p>
       </div>
       <div class="footer-links">
         <a href="#tipovi">Besplatni tipovi</a>
         <a href="#vip">VIP tipovi</a>
       </div>
-      <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
+      <p class="footer-legal">|  <span id="year"></span> MILICA GELUKK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
     </div>
   </footer>
 
@@ -410,10 +417,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./config.js?v=13"></script>
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=12"></cript>
   <script src="./kontakt.js?v=12"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=4"></script>
   <script src="./autofill.js?v=4"></script>
-</body>
+  </body>
 </html>
