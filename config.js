@@ -18,7 +18,7 @@ window.APP_CONFIG = {
       name: "Nedeljna",
       duration: "7 dana",
       price: "1.000 RSD",
-      perks: ["Svi VIP tipovi 7 dana", "Detaljna analiza svakog tipa", "Podrška na mejlu"]
+      perks: []
     },
     {
       id: "monthly",
@@ -26,7 +26,7 @@ window.APP_CONFIG = {
       duration: "30 dana",
       price: "3.000 RSD",
       featured: true,
-      perks: ["Svi VIP tipovi 30 dana", "Detaljna analiza svakog tipa", "Prioritetna podrška", "Najbolja vrednost"]
+      perks: []
     }
   ]
 };
@@ -97,7 +97,6 @@ window.APP_CONFIG = {
             '<h3 class="plan-name">VIP nedeljno</h3>' +
             '<p class="plan-duration">7 dana</p>' +
             '<p class="plan-price">1.000 RSD</p>' +
-            '<ul class="plan-perks"><li>Svi VIP tipovi 7 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li></ul>' +
             '<button class="btn btn-ghost" type="button" data-plan-cta="weekly">7 dana/1000 din</button>' +
           '</article>' +
           '<article class="plan-card is-featured" data-plan-cta="monthly" style="cursor:pointer">' +
@@ -105,7 +104,6 @@ window.APP_CONFIG = {
             '<h3 class="plan-name">VIP mesečno</h3>' +
             '<p class="plan-duration">30 dana</p>' +
             '<p class="plan-price">3.000 RSD</p>' +
-            '<ul class="plan-perks"><li>Svi VIP tipovi 30 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li><li>Najbolja vrednost</li></ul>' +
             '<button class="btn btn-gold" type="button" data-plan-cta="monthly">30 dana/2000 din</button>' +
           '</article>';
         if (statsEl && statsEl.parentNode === container) {
