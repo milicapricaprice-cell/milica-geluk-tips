@@ -226,22 +226,24 @@
 
   async function refreshVipStats() {
     const el = $('#vipStats');
-    if (!el || !IS_SUPABASE) return;
+    if (!IS_SUPABASE) return;
     try {
       const rows = await rest('rpc/public_vip_history', { method: 'POST', body: {} });
       const list = Array.isArray(rows) ? rows : [];
-      const wins = list.filter((r) => r.outcome === 'dobitak').length;
-      const losses = list.filter((r) => r.outcome === 'gubitak').length;
-      const resolved = wins + losses;
-      const pct = resolved ? Math.round((wins / resolved) * 100) : null;
-      el.innerHTML =
-        '<div class="vip-stats-line"><strong>Uspešnost VIP tipova:</strong> ' +
-          (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
-        '</div>' +
-        (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
-    const topEl = $('#vipStatsTop');
-    if (topEl) topEl.innerHTML = el.innerHTML;
-      el.hidden = false;
+      if (el) {
+        const wins = list.filter((r) => r.outcome === 'dobitak').length;
+        const losses = list.filter((r) => r.outcome === 'gubitak').length;
+        const resolved = wins + losses;
+        const pct = resolved ? Math.round((wins / resolved) * 100) : null;
+        el.innerHTML =
+          '<div class="vip-stats-line"><strong>Uspešnost VIP tipova:</strong> ' +
+            (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
+          '</div>' +
+          (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
+        const topEl = $('#vipStatsTop');
+        if (topEl) topEl.innerHTML = el.innerHTML;
+        el.hidden = false;
+      }
 
       const hist = $('#vipHistory');
       if (hist) {
@@ -262,7 +264,7 @@
         ) : '';
       }
     } catch (err) {
-      el.hidden = true;
+      if (el) el.hidden = true;
     }
   }
 
