@@ -1,0 +1,23 @@
+name: patch-plansgrid
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-plansgrid.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix plans grid selector
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdhcHAuanMnKQpzID0gcC5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKb2xkID0gIiAgICBjb25zdCBncmlkID0gJCgnI21lbWJlcnNoaXBQbGFucycpOyIKbmV3ID0gIiAgICBjb25zdCBncmlkID0gJCgnI3BsYW5zR3JpZCcpOyIKYXNzZXJ0IG9sZCBpbiBzLCAnc2VsZWN0b3Igbm90IGZvdW5kJwpwLndyaXRlX3RleHQocy5yZXBsYWNlKG9sZCwgbmV3LCAxKSwgZW5jb2Rpbmc9J3V0Zi04JykKcHJpbnQoJ3BhdGNoZWQnKQo='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch9.py
+          python3 /tmp/patch9.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "Fix membership plans selector" || true
+          git push
