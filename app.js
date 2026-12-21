@@ -1,1 +1,1 @@
-PUSH_APP_JS
+/* MILICA GELUK | Football Tips — aplikacija
