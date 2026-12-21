@@ -1,6 +1,7 @@
 name: Patch auth phone field
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: write
 jobs:
@@ -14,6 +15,9 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text(encoding='utf-8')
+          if 'id="authPhoneField"' in s:
+              print('already patched')
+              raise SystemExit(0)
           old='''        <label class="field" id="nameField" hidden>
           <span>Ime i prezime</span>
           <input type="text" id="authName" name="full_name" maxlength="80" autocomplete="name" placeholder="npr. Petar Petrović">
@@ -37,11 +41,13 @@ jobs:
           assert old in s, 'old block not found'
           s=s.replace(old,new,1)
           p.write_text(s,encoding='utf-8')
+          print('patched')
           PY
-      - name: Commit and push
+      - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "feat: add phone field to auth modal" || echo "no changes"
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "feat: add phone field to auth modal"
           git push origin HEAD:main
