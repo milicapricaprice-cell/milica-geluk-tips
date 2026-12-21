@@ -1521,7 +1521,7 @@
           t.classList.toggle('is-active', active);
           t.setAttribute('aria-selected', String(active));
         });
-        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel' };
+        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
         Object.keys(panels).forEach((key) => {
           const panel = $(panels[key]);
           if (panel) panel.hidden = key !== name;

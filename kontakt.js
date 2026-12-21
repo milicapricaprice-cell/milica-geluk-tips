@@ -565,10 +565,11 @@
     $$('.admin-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const name = tab.dataset.tab;
-        const msgPanel = $('#adminMessagesPanel');
-        const reqPanel = $('#adminRequestsPanel');
-        if (msgPanel) msgPanel.hidden = name !== 'messages';
-        if (reqPanel) reqPanel.hidden = name !== 'requests';
+        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
+        Object.keys(panels).forEach((key) => {
+          const panel = $(panels[key]);
+          if (panel) panel.hidden = key !== name;
+        });
         if (name === 'messages') loadAdminMessages();
         if (name === 'requests') loadAdminRequests();
       });
@@ -604,6 +605,9 @@
       vipObs.observe(vipArea, { childList: true });
     }
   }
+
+  window.loadAdminMessages = loadAdminMessages;
+  window.loadAdminRequests = loadAdminRequests;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
