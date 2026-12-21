@@ -1,0 +1,29 @@
+name: run-stats-transform
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Concatenate script parts
+        run: cat st1.py st2.py st3.py st4.py > stats_transform.py
+      - name: Run transform
+        run: python3 stats_transform.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html app.js kontakt.js
+          git commit -m "Add stats at top of page"
+          git push
+      - name: Cleanup
+        run: |
+          rm -f st1.py st2.py st3.py st4.py stats_transform.py
+          git rm --ignore-unmatch st1.py st2.py st3.py st4.py stats_transform.py .github/workflows/run-stats-transform.yml 2>/dev/null || true
+          git commit -m "Cleanup temp files" || true
+          git push || true
