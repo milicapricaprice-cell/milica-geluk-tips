@@ -16,32 +16,14 @@ jobs:
           python3 - << 'PYEOF'
           p = 'app.js'
           s = open(p).read()
-          old = """    grid.innerHTML = PLANS.map((plan) => (
-      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '">' +
-        (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
-        '<h3 class="plan-name">' + esc(plan.name) + '</h3>' +
-        '<p class="plan-duration">' + esc(plan.duration || '') + '</p>' +
-        '<p class="plan-price">' + esc(plan.price || '') + '</p>' +
-        '<ul class="plan-perks">' + (Array.isArray(plan.perks) ? plan.perks : []).map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
-        '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
-          (hasActiveMembership() ? 'Aktivno članstvo' : 'Zatraži članstvo') +
-        '</button>' +
-      '</article>'
-    )).join('');"""
-          new = """    grid.innerHTML = PLANS.map((plan) => (
-      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '" data-plan-cta="' + esc(plan.id) + '" style="cursor:pointer">' +
-        (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
-        '<h3 class="plan-name">' + esc(plan.name) + '</h3>' +
-        '<p class="plan-duration">' + esc(plan.duration || '') + '</p>' +
-        '<p class="plan-price">' + esc(plan.price || '') + '</p>' +
-        '<ul class="plan-perks">' + (Array.isArray(plan.perks) ? plan.perks : []).map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
-        '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
-          (hasActiveMembership() ? 'Aktivno članstvo' : (plan.id === 'weekly' ? '7 dana/1000 din' : '30 dana/2000 din')) +
-        '</button>' +
-      '</article>'
-    )).join('');"""
-          assert old in s, 'block not found'
-          s = s.replace(old, new)
+          old1 = "'<article class=\"plan-card' + (plan.featured ? ' is-featured' : '') + '\">'"
+          new1 = "'<article class=\"plan-card' + (plan.featured ? ' is-featured' : '') + '\" data-plan-cta=\"' + esc(plan.id) + '\" style=\"cursor:pointer\">'"
+          assert old1 in s, 'old1 not found'
+          s = s.replace(old1, new1)
+          old2 = "(hasActiveMembership() ? 'Aktivno članstvo' : 'Zatraži članstvo')"
+          new2 = "(hasActiveMembership() ? 'Aktivno članstvo' : (plan.id === 'weekly' ? '7 dana/1000 din' : '30 dana/2000 din'))"
+          assert old2 in s, 'old2 not found'
+          s = s.replace(old2, new2)
           open(p, 'w').write(s)
           print('done')
           PYEOF
