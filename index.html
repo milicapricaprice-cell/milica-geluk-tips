@@ -61,8 +61,8 @@
 
     <div class="container" id="noticeBar" aria-live="polite"></div>
 
-    <!-- BESPLATNI TIPOVI (prikazuju se tek na klik „Besplatni tipovi“) -->
-    <section class="section" id="tipovi" hidden>
+    <!-- BESPLATNI TIPOVI -->
+    <section class="section" id="tipovi">
       <div class="container">
         <div class="tips-grid" id="freeTipsGrid" aria-live="polite"></div>
       </div>
@@ -462,25 +462,5 @@
   <script src="./analiza.js?v=1"></script>
   <script src="./kontakt.js?v=6"></script>
   <script src="./telefon.js?v=1"></script>
-  <script>
-    /* Besplatni tipovi se ne vide odmah: prikažu se kad posetilac klikne „Besplatni tipovi“. */
-    (function () {
-      var section = document.getElementById('tipovi');
-      if (!section) return;
-      function showTips(scroll) {
-        section.hidden = false;
-        if (scroll && section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      document.addEventListener('click', function (e) {
-        var link = e.target && e.target.closest ? e.target.closest('a[href="#tipovi"]') : null;
-        if (!link) return;
-        e.preventDefault();
-        showTips(true);
-        if (window.history && history.replaceState) history.replaceState(null, '', '#tipovi');
-      });
-      if (location.hash === '#tipovi') showTips(true);
-      window.addEventListener('hashchange', function () { if (location.hash === '#tipovi') showTips(true); });
-    })();
-  </script>
 </body>
 </html>
