@@ -40,6 +40,7 @@
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="eyebrow"><span class="dot"></span> Fudbalska analiza i tipovi svakog dana</p>
+          <button class="btn btn-primary" type="button" data-open-auth="login" style="margin-top:12px">Prijava</button>
         </div>
         
       </div>
@@ -110,44 +111,31 @@
               <h3>H1 GG (GG prvo poluvreme)</h3>
               <div id="anHtgg" class="an-list an-list-scroll"></div>
             </div>
-          </div>
-          <div class="an-card">
-            <h3>Utakmice izabranog datuma</h3>
-            <div id="anFixtures" class="an-list"></div>
+            <div class="an-card">
+              <h3>Utakmice izabranog datuma</h3>
+              <div id="anFixtures" class="an-list"></div>
+            </div>
           </div>
         </details>
       </div>
     </section>
 
-    <!-- VI P KLUB -->
-    <section class="section" id="vipklub">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">VIP sadržaj</p>
-            <h2>Clanarine</h2>
-            <p class="section-sub">VIP clanarine na nivou VIP tipova. Uplata preko PayPal emaila od milicapricaprice@gmail.com.</p>
-          </div>
-        </div>
-        <div class="plans-grid">
-          <!-- plans injected by app.js -->
-        </div>
-        <div class="plans-contact" id="plansContact"></div>
-      </div>
-    </section>
+    <!-- VIP KLUB -->
+<div class="container" style="margin-top:24px">
+  <div class="account-box" id="accountBox" aria-live="polite"></div>
+  <div class="plans-grid" id="plansGrid" style="margin-top:16px"></div>
+</div>
 
-    <section class="section" id="profil" hidden>
+    <!-- KONTAKT -->
+    <section class="section section-contact" id="kontakt">
       <div class="container">
-        <div class="profile-card">
-          <div class="profile-header">
-            <h1 id="profileTitle"></h1>
-            <p id="profileRole"></p>
-          </div>
-          <p id="profileMembership"></p>
-          <div class="profile-actions">
-            <a href="#vip" class="btn btn-ghtost">Kupi chlanarinu</a>
-            <button type="button" class="btn btn-ghost" id="profileLogout">Odjava</button>
-          </div>
+        <h2>Kontakt</h2>
+        <p class="contact-email">
+          <a href="mailto:milicapricaprice@gmail.com">ilicapricaprice@gmail.com</a>
+        </p>
+        <div class="contact-actions">
+          <a class="btn btn-gold" href="mailto:milicapricaprice@gmail.com">Email</a>
+          <a class="btn btn-ghost" href="https://t.me/milicageluk" target="_blank" rel="noopener">Telegram</a>
         </div>
       </div>
     </section>
@@ -155,151 +143,35 @@
     <!-- ADMIN -->
     <section class="section" id="admin" hidden>
       <div class="container">
-        <h2>Admin panel</h2>
         <div class="admin-tabs">
-          <button class="admin-tab is-active" type="button" data-tab="tips">Tipovi</button>
-          <button class="admin-tab" type="button" data-tab="users">Korisnici</button>
-          <button class="admin-tab" type="button" data-tab="members">sčlanarine</button>
-          <button class="admin-tab" type="button" data-tab="messages">Poruke</button>
-          <button class="admin-tab" type="button" data-tab="requests">Zahtevi</button>
+          <button class="admin-tab is-active" data-admin-tab="tips"=Tipovi</button>
+          <button class="admin-tab" data-admin-tab ="users">Korisnici</button>
+          <button class="admin-tab" data-admin-tab="members">Mčlanarine</button>
+          <button class="admin-tab" data-admin-tab="messages">Poruke</button>
+          <button class="admin-tab" data-admin-tab="requests">Zahtevi</button>
         </div>
-
-        <div id="adminTipsPanel" class="admin-panel">
-          <h2>TIP tipovi</h2>
-          <div class="admin-actions">
-            <button class="btn btn-primary" id="newTipBtn" type="button">Novi tip</button>
-          </div>
-          <div class="admin-form" id="tipForm" hidden>
-            <div class="field">
-              <span>Utakmica</span>
-              <input type="text" id="tipMatch" placeholder="Barcelona – Sevilla">
-            </div>
-            <div class="field">
-              <span>Tip</span>
-              <input type="text" id="tipText" placeholder="Višą od 2.5 gola">
-            </div>
-            <div class="field">
-              <span>Razlog</span>
-              <textarea id="tipReason" rows="3" placeholder="Kratak obmačavanje..."></textarea>
-            </div>
-            <div class="field">
-              <span>Datum utakmice</span>
-              <input type="datetime-local" id="tipScheduled">
-            </div>
-            <div class="field">
-              <span>VIP tip</span>
-              <input type="checkbox" id="tipIsVip">
-            </div>
-            <div class="field">
-              <span>Status</span>
-              <select id="tipStatus">
-                <option value="resolved" selected>Resolved</option>
-                <option value="pending">Pending</option>
-              </select>
-            </div>
-            <div class="field-actions">
-              <button type="button" class="btn btn-primary" id="saveTipBtn">Bachi tip</button>
-              <button type="button" class="btn btn-ghost" id="cancelTipBtn">Odustani</button>
-            </div>
-          </div>
-          <div id="tipsList" class="admin-table"></div>
-        </div>
-
-        <div id="adminUsersPanel" class="admin-panel" hidden>
-          <h2>Korisnici</h2>
-          <p class="muted" id="usersCount"></p>
-          <div id="usersList" class="admin-table"></div>
-        </div>
-
-        <div id="adminMembersPanel" class="admin-panel" hidden>
-          <h2>�članarine</h2>
-          <div class="admin-actions">
-            <button class="btn btn-primary" id="newMembershipBtn" type="button">Nova članarina</button>
-          </div>
-          <div class="admin-form" id="membershipForm" hidden>
-            <div class="field">
-              <span>Korisnik</span>
-              <select id="membershipUser"></select>
-            </div>
-            <div class="field">
-              <span>Plan</span>
-              <select id="membershipPlan">
-                <option value="weekly">Nedeljuna</option>
-                <option value="monthly" selected>Mesečna</option>
-                <option value="season">Sezonska</option>
-              </select>
-            </div>
-            <div class="field">
-              <span>Početak</span>
-              <input type="date" id="membershipStart">
-            </div>
-            <div class="field">
-              <span>Istek</span>
-              <input type="date" id="membershipEnd">
-            </div>
-            <div class="field">
-              <span>Status</span>
-              <select id="membershipStatus">
-                <option value="active" selected>Aktivna</option>
-                <option value="canceled">Otkazana</option>
-              </select>
-            </div>
-            <div class="field-actions">
-              <button type="button" class="btn btn-primary" id="saveMembershipBtn">Sašuvaj članarinu</button>
-              <button type="button" class="btn btn-ghost" id="cancelMembershipBtn">Odustani</button>
-            </div>
-          </div>
-          <div id="membershipsList" class="admin-table"></div>
-        </div>
-
-        <div id="adminMessagesPanel" class="admin-panel" hidden>
-          <h2>Poruke sa kontakt forme</h2>
-          <div id="adminMessagesList" class="admin-table"></div>
-        </div>
-
-        <div id="adminRequestsPanel" class="admin-panel" hidden>
-          <h2>Zahtevi za carna</h2>
-          <div id="adminRequestsList" class="admin-table"></div>
-        </div>
-      </div>
+        <div id="adminTipsPanel"></div>
+        <div id="adminUsersPanel" hidden></div>
+        <div id="adminTipsPanel" hidden></div>
+        <div id="adminMessagesPanel" hidden></div>
+        <div id="adminRequestsPanel" hidden></div>
       </div>
     </section>
 
-    <!-- KONTAKT //-->
-    <section class="section" id="kontakt">
-      <div class="container">
-        <h2>Kontakt</h2>
-        <p class="muted">Postavi pitanje na <b>ilicapricaprice@gmail.com</b>.</p>
-        <form id="contactForm">
-          <div class="field">
-            <span>Ime</span>
-            <input type="text" id="contactName" placeholder="Tvoje ime">
-          </div>
-          <div class="field">
-            <span>Email</span>
-            <input type="email" id="contactEmail" placeholder="tvoj@email.com">
-          </div>
-          <div class="field">
-            <span>Poruka</span>
-            <textarea id="contactMsg" rows="4" placeholder="Tvoja poruka..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" id="contactSend">Posalji poruku</button>
-        </form>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo" aria-hidden="true">MG</span>
+        <strong>Football Tips</strong>
+        <p>Fudbalska analiza i tipovi sa jasnim razlogom. Sadrɾaj informativnog karaktera.</p>
       </div>
-    </section>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span>Football Tips</span>
-          <p>Fudbalska analiza i tipovi sa jasnim razlogom. Sadržaj informativnog karaktera.</p>
-        </div>
       <div class="footer-links">
         <a href="#tipovi">Besplatni tipovi</a>
         <a href="#vip">VIP tipovi</a>
       </div>
       <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
-      </div>
+    </div>
   </footer>
 
   <!-- AUTH MODAL -->
@@ -310,13 +182,13 @@
       <h2 id="authModalTitle">Prijava</h2>
       <p class="modal-sub" id="authModalSub">Prijavi se na svoj nalog.</p>
       <div class="auth-tabs">
-        <button type="button" class="auth_tab is-active" id="authTabLogin" data-auth-view="login">Prijava</button>
-        <button type="button" class="auth_tab" id="authTabregister" data-auth-view="register">Registracija</button>
+        <button type="button" class="auth-tab is-active" id="authTabLogin" data-auth-view="login">Prijava</button>
+        <button type="button" class="auth-tab" id="authTabRegister" data-auth-view="register">Registracija</button>
       </div>
       <form id="authForm" novalidate>
         <label class="field" id="nameField" hidden>
           <span>Ime i prezime</span>
-          <input type="text" id="authName" name="full_name" maxlength="80" autocomplete="name" placeholder="npr. Petar Petrovic�">
+          <input type="text" id="authName" name="full_name" maxlength="80" autocomplete="name" placeholder="npr. Petar Petrović">
         </label>
         <label class="field">
           <span>Email</span>
@@ -326,7 +198,7 @@
           <span>Lozinka</span>
           <input type="password" id="authPassword" name="password" autocomplete="current-password" placeholder="Najmanje 6 znakova" minlength="6" required>
         </label>
-        <p class="form-error" id="authError" role="alert" hidden></p>
+        <p class="form-error" id="authError" role="alert" hidden></dp>
         <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Prijava se</button>
       </form>
       <p class="modal-foot" id="authFoot"></p>
@@ -341,5 +213,5 @@
   <script src="./telefon.js?v=6"></script>
   <script src="./analiza.js?v=3"></script>
   <script src="./autofill.js?v=3"></script>
-</body>
+  </body>
 </html>
