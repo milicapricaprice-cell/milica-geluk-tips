@@ -1,0 +1,23 @@
+name: patch-remove-debug
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-remove-debug.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove debug
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdhcHAuanMnKQpzID0gcC5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKb2xkID0gImFzeW5jIGZ1bmN0aW9uIGluaXQoKSB7XG4gICAgY29uc29sZS5sb2coJ0lOSVQgU1RBUlQnLCBJU19TVVBBQkFTRSwgKENGRyYmQ0ZHLlNVUEFCQVNFX1VSTCkpO1xuICAgIHdpcmVTdGF0aWNFdmVudHMoKTsiCm5ldyA9ICJhc3luYyBmdW5jdGlvbiBpbml0KCkge1xuICAgIHdpcmVTdGF0aWNFdmVudHMoKTsiCmFzc2VydCBvbGQgaW4gcywgJ2RlYnVnIGxpbmUgbm90IGZvdW5kJwpwLndyaXRlX3RleHQocy5yZXBsYWNlKG9sZCxuZXcsMSksIGVuY29kaW5nPSd1dGYtOCcpCnByaW50KCdwYXRjaGVkJykK'
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch12.py
+          python3 /tmp/patch12.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "Remove debug log" || true
+          git push
