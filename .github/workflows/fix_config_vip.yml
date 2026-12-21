@@ -1,0 +1,46 @@
+name: Fix config VIP
+on: push
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - run: git config user.name "github-actions"
+      - run: git config user.email "actions@github.com"
+      - run: |
+          python3 - << 'PYEOF'
+          p = 'config.js'
+          s = open(p).read()
+
+          # Remove vipStats element after inserting cards
+          old = """        if (statsEl && statsEl.parentNode === container) {
+          container.insertBefore(wrap, statsEl);
+        } else {
+          container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
+        }"""
+          new = """        if (statsEl && statsEl.parentNode === container) {
+          container.insertBefore(wrap, statsEl);
+          statsEl.remove();
+        } else {
+          container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
+          if (statsEl) statsEl.remove();
+        }
+        /* Učini kartice aktivnim. */
+        wrap.querySelectorAll('article[data-plan-cta]').forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (window.handlePlanClick) window.handlePlanClick(card.getAttribute('data-plan-cta'));
+          });
+        });"""
+          assert old in s, 'block not found'
+          s = s.replace(old, new)
+          open(p, 'w').write(s)
+          PYEOF
+          git add config.js
+          git commit -m "VIP kartice aktivne, ukloni VIP statistiku" || echo "Nothing to commit"
+          git push origin HEAD:main
