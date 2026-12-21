@@ -60,30 +60,13 @@
 
     <div class="container" id="noticeBar" aria-live="polite"></div>
 
-    <!-- STATISTIKA -->
-    <section class="section section-stats" id="stats">
-      <div class="container">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <h3>Uspesnost besplatnih tipova</h3>
-            <div id="freeStatsTop"></div>
-          </div>
-          <div class="stat-card">
-            <h3>Uspesnost VIP tipova</h3>
-            <div id="vipStatsTop"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
     <!-- BESPLATNI TIPOVI -->
     <section class="section" id="tipovi">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-kicker">Otvoreno za sve</p>
-            <h2>Besplatni dnevni tipovi</h2>
+            <h2>Istorija free tipova</h2>
             <p class="section-sub">Jedan ili više besplatnih fudbalskih tipova svakog dana. Bez registracije.</p>
           </div>
           <span class="badge-soft" id="freeCount"></span>
@@ -155,12 +138,14 @@
         <div class="section-head">
           <div>
             <p class="section-kicker gold">VIP klub</p>
-            <h2>Istorija VIP tipova</h2>
+            <h2>Istorija VI tipova</h2>
             <p class="section-sub">Pregled resenih VIP tipova i uspesnost.</p>
           </div>
         </div>
         <div id="vipStats"></div>
         <div class="vip-history" id="vipHistory" hidden></div>
+        <div class="account-box" id="accountBox" aria-live="polite" style="margin-top:24px"></div>
+        <div class="plans-grid" id="plansGrid" style="margin-top:16px"></div>
       </div>
     </section>
 
