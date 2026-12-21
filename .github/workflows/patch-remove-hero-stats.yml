@@ -1,0 +1,23 @@
+name: patch-remove-hero-stats
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-remove-hero-stats.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove hero stats block
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdpbmRleC5odG1sJykKZGF0YSA9IHAucmVhZF9ieXRlcygpCm9sZCA9IGInPGRsIGNsYXNzPSJoZXJvLXN0YXRzIj5cbiAgICAgICAgICAgIDxkaXY+PGR0PkJlc3BsYXRuaSB0aXBvdmk8L2R0PjxkZD5TdmFraSBkYW48L2RkPjwvZGl2PlxuICAgICAgICAgICAgPGRpdj48ZHQ+VklQIGFuYWxpemU8L2R0PjxkZD5EZXRhbGpubzwvZGQ+PC9kaXY+XG4gICAgICAgICAgICA8ZGl2PjxkdD5GdWRiYWw8L2R0PjxkZD5FdnJvcGEgJmFtcDsgc3ZldDwvZGQ+PC9kaXY+XG4gICAgICAgICAgPC9kbD4nCmFzc2VydCBvbGQgaW4gZGF0YSwgb2xkCmRhdGEgPSBkYXRhLnJlcGxhY2Uob2xkLCBiJycpCnAud3JpdGVfYnl0ZXMoZGF0YSkKcHJpbnQoJ3JlbW92ZWQnKQo='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch.py
+          python3 /tmp/patch.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Remove hero stats block" || true
+          git push
