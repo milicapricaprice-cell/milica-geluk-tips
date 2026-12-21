@@ -1,0 +1,23 @@
+name: patch-bump-appjs
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-bump-appjs.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump app.js version to v4
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdpbmRleC5odG1sJykKZGF0YSA9IHAucmVhZF9ieXRlcygpCm9sZCA9IGInYXBwLmpzP3Y9MycKbmV3ID0gYidhcHAuanM/dj00Jwphc3NlcnQgb2xkIGluIGRhdGEsIG9sZApkYXRhID0gZGF0YS5yZXBsYWNlKG9sZCwgbmV3KQpwLndyaXRlX2J5dGVzKGRhdGEpCnByaW50KCdidW1wZWQnKQo='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/bump.py
+          python3 /tmp/bump.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Bump app.js cache version to v4" || true
+          git push
