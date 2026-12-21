@@ -1253,10 +1253,10 @@
   function resetTipForm() {
     const form = $('#tipForm');
     if (form) form.reset();
-    $('#tipId').value = '';
-    $('#tipFormTitle').textContent = 'Novi tip';
-    $('#tipSubmitBtn').textContent = 'Objavi tip';
-    $('#tipCancelBtn').hidden = true;
+    const tipIdEl = $('#tipId'); if (tipIdEl) tipIdEl.value = '';
+    const tipFormTitleEl = $('#tipFormTitle'); if (tipFormTitleEl) tipFormTitleEl.textContent = 'Novi tip';
+    const tipSubmitBtnEl = $('#tipSubmitBtn'); if (tipSubmitBtnEl) tipSubmitBtnEl.textContent = 'Objavi tip';
+    const tipCancelBtnEl = $('#tipCancelBtn'); if (tipCancelBtnEl) tipCancelBtnEl.hidden = true;
     showFormError('#tipFormError', '');
   }
 
