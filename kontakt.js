@@ -203,6 +203,13 @@
     el.hidden = !html;
   }
 
+  function hidePaymentInfo() {
+    const el = $('#paymentInfo');
+    if (!el) return;
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+
   /* ---------- Zahtev za članstvo (korisnik) ---------- */
 
   async function refreshMyRequests() {
@@ -268,6 +275,7 @@
       const pending = await rest('membership_requests?select=*&user_id=eq.' + uid + '&status=eq.' + encodeURIComponent('na cekanju'));
       if (Array.isArray(pending) && pending.some((r) => r.plan === planId)) {
         toast('Već imaš zahtev za plan „' + planName + '“ na čekanju. Čekaj odobrenje.');
+        renderPaymentInfo();
         await refreshMyRequests();
         return;
       }
@@ -285,11 +293,13 @@
       } catch (err) {
         if (err && (err.code === '23505' || err.status === 409)) {
           toast('Već imaš zahtev za plan „' + planName + '“ na čekanju. Čekaj odobrenje.');
+          renderPaymentInfo();
           await refreshMyRequests();
           return;
         }
         throw err;
       }
+      renderPaymentInfo();
       toast('Zahtev je poslat. Čekaj odobrenje, javićemo ti se.');
       await refreshMyRequests();
     } catch (err) {
@@ -313,11 +323,17 @@
   function watchSession() {
     const header = $('#headerActions');
     if (header && typeof MutationObserver !== 'undefined') {
-      const observer = new MutationObserver(() => { refreshMyRequests(); });
+      const observer = new MutationObserver(() => {
+        if (!getSession()) hidePaymentInfo();
+        refreshMyRequests();
+      });
       observer.observe(header, { childList: true, subtree: true, characterData: true });
     }
     window.addEventListener('storage', (event) => {
-      if (!event || event.key === SESSION_KEY) refreshMyRequests();
+      if (!event || event.key === SESSION_KEY) {
+        if (!getSession()) hidePaymentInfo();
+        refreshMyRequests();
+      }
     });
   }
 
@@ -480,7 +496,7 @@
 
   function init() {
     initContactForm();
-    renderPaymentInfo();
+    hidePaymentInfo();
     initPlanRequests();
     initAdminTabs();
     initAdminActions();
