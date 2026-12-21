@@ -1331,14 +1331,15 @@
   /* ---------- Admin: članarine ---------- */
   function resetMembershipForm() {
     const form = $('#membershipForm');
-    if (form) form.reset();
-    $('#membershipId').value = '';
-    $('#membershipFormTitle').textContent = 'Nova članarina';
-    $('#membershipStart').value = todayStr();
-    $('#membershipEnd').value = addDaysStr(todayStr(), 30);
-    $('#membershipPlan').value = 'monthly';
-    $('#membershipStatus').value = 'active';
-    $('#membershipCancelBtn').hidden = true;
+    if (!form) return;
+    form.reset();
+    const idEl = $('#membershipId'); if (idEl) idEl.value = '';
+    const titleEl = $('#membershipFormTitle'); if (titleEl) titleEl.textContent = 'Nova članarina';
+    const startEl = $('#membershipStart'); if (startEl) startEl.value = todayStr();
+    const endEl = $('#membershipEnd'); if (endEl) endEl.value = addDaysStr(todayStr(), 30);
+    const planEl = $('#membershipPlan'); if (planEl) planEl.value = 'monthly';
+    const statusEl = $('#membershipStatus'); if (statusEl) statusEl.value = 'active';
+    const cancelEl = $('#membershipCancelBtn'); if (cancelEl) cancelEl.hidden = true;
     showFormError('#membershipFormError', '');
   }
 
@@ -1398,7 +1399,7 @@
     if (!window.confirm('Obrisati članarinu za ' + who + '?')) return;
     try {
       await backend.deleteMembership(id);
-      if ($('#membershipId').value === id) resetMembershipForm();
+      if ($('#membershipId') && $('#membershipId').value === id) resetMembershipForm();
       await reloadData();
       showToast('Članarina je obrisana.');
     } catch (err) {
