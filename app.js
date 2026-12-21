@@ -1263,8 +1263,8 @@
   function startEditTip(id) {
     const tip = state.adminTips.find((t) => t.id === id);
     if (!tip) return;
-    $('#tipId').value = tip.id;
-    $('#tipTitle').value = tip.title || '';
+    const editTipIdEl = $('#tipId'); if (editTipIdEl) editTipIdEl.value = tip.id;
+    const editTipTitleEl = $('#tipTitle'); if (editTipTitleEl) editTipTitleEl.value = tip.title || '';
     $('#tipMatch').value = tip.match || '';
     $('#tipSelection').value = tip.selection || '';
     $('#tipOdds').value = tip.odds != null ? Number(tip.odds) : '';
@@ -1272,9 +1272,9 @@
     $('#tipAccess').value = tip.access === 'vip' ? 'vip' : 'free';
     $('#tipStatus').value = tip.status === 'draft' ? 'draft' : 'published';
     $('#tipAnalysis').value = tip.analysis || '';
-    $('#tipFormTitle').textContent = 'Izmena tipa';
-    $('#tipSubmitBtn').textContent = 'Sačuvaj izmene';
-    $('#tipCancelBtn').hidden = false;
+    const editFormTitleEl = $('#tipFormTitle'); if (editFormTitleEl) editFormTitleEl.textContent = 'Izmena tipa';
+    const editSubmitBtnEl = $('#tipSubmitBtn'); if (editSubmitBtnEl) editSubmitBtnEl.textContent = 'Sačuvaj izmene';
+    const editCancelBtnEl = $('#tipCancelBtn'); if (editCancelBtnEl) editCancelBtnEl.hidden = false;
     showFormError('#tipFormError', '');
     const form = $('#tipForm');
     if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1285,10 +1285,11 @@
     if (!isAdmin()) return;
     showFormError('#tipFormError', '');
 
-    const id = $('#tipId').value || null;
+    const tipIdEl = $('#tipId');
+    const id = tipIdEl ? (tipIdEl.value || null) : null;
     const isEdit = Boolean(id);
     const payload = {
-      title: $('#tipTitle').value.trim(),
+      title: ((($('#tipTitle') || {}).value || '').trim()) || (($('#tipMatch') || {}).value || '').trim(),
       competition: (($('#tipCompetition') || {}).value || '').trim(),
       match: $('#tipMatch').value.trim(),
       selection: $('#tipSelection').value.trim(),
@@ -1336,7 +1337,7 @@
     if (!window.confirm('Obrisati tip „' + tip.title + '“? Ova akcija se ne može poništiti.')) return;
     try {
       await backend.deleteTip(id);
-      if ($('#tipId').value === id) resetTipForm();
+      const delTipIdEl = $('#tipId'); if (delTipIdEl && delTipIdEl.value === id) resetTipForm();
       await reloadData();
       showToast('Tip je obrisan.');
     } catch (err) {
