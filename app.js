@@ -858,6 +858,7 @@
         (analysis ? '<p class="tip-analysis">' + esc(analysis) + '</p>' : '') +
         '<div class="tip-foot">' +
           '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtDateTime(tip.kickoff_at)) + '</span>' +
+          '<span class="tip-published">Objavljeno: ' + esc(fmtDateTime(tip.created_at)) + '</span>' +
         '</div>' +
       '</article>'
     );
