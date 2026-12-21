@@ -1,1 +1,370 @@
-PLACEHOLDER
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MILICA GELUK | Football Tips — svakodnevni besplatni fudbalski tipovi, detaljne analize i ekskluzivni VIP tipovi.">
+  <meta name="theme-color" content="#07110f">
+  <title>MILICA GELUK | Football Tips</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./analiza.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#pocetna">Preskoči na sadržaj</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#pocetna" aria-label="MILICA GELUK | Football Tips — početna">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40" focusable="false">
+            <rect x="1" y="1" width="46" height="46" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 34V14h4l8 11 8-11h4v20h-4V21l-8 10-8-10v13z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MILICA GELUK</strong>
+          <small>Football Tips</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Otvori meni" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Glavna navigacija">
+        <a href="#pocetna">Početna</a>
+        <a href="#tipovi">Besplatni tipovi</a>
+        <a href="#vip">VIP</a>
+        <a href="#analiza">Analiza</a>
+        <a href="#clanstvo">Članstvo</a>
+        <a href="#admin" id="adminNavLink" hidden>Admin</a>
+      </nav>
+
+      <div class="header-actions" id="headerActions" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="pocetna">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Fudbalska analiza i tipovi svakog dana</p>
+          <h1>Dobrodošli na zvanični sajt Milice Geluk.</h1>
+            
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="container" id="noticeBar" aria-live="polite"></div>
+
+    <!-- STATISTIKA -->
+    <section class="section section-stats" id="stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Uspesnost besplatnih tipova</h3>
+            <div id="freeStatsTop"></div>
+          </div>
+          <div class="stat-card">
+            <h3>Uspesnost VIP tipova</h3>
+            <div id="vipStatsTop"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- BESPLATNI TIPOVI -->
+    <section class="section" id="tipovi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Otvoreno za sve</p>
+            <h2>Besplatni dnevni tipovi</h2>
+            <p class="section-sub">Jedan ili više besplatnih fudbalskih tipova svakog dana. Bez registracije.</p>
+          </div>
+          <span class="badge-soft" id="freeCount"></span>
+        </div>
+        <div class="tips-grid" id="freeTipsGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- VIP -->
+    <section class="section section-vip" id="vip">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker gold">Samo za članove</p>
+            <h2>VIP tipovi</h2>
+            <p class="section-sub">Ekskluzivni tipovi sa najvećom vrednošću. Sadržaj je vidljiv samo aktivnim VIP članovima.</p>
+          </div>
+          <span class="badge-soft" id="vipCount"></span>
+        </div>
+        <div class="tips-grid" id="vipArea" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- BESPLATNI ALAT: 3+, GG, H1 GG -->
+    <section class="section" id="analiza">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Besplatno</p>
+            <h2>Analiza utakmica</h2>
+            <p class="section-sub">Izdvajanje parova sa 3+ golova, GG i GG u prvom poluvremenu za izabrani datum.</p>
+          </div>
+        </div>
+        <div class="an-toolbar">
+          <div class="an-date-field field">
+            <span>Datum</span>
+            <input type="date" id="anDate">
+          </div>
+          <button type="button" class="btn btn-primary" id="anRun">Pokreni analizu</button>
+        </div>
+        <div class="an-status" id="anStatus"></div>
+        <div class="an-grid">
+          <div class="an-card">
+            <h3>3+ golova</h3>
+            <div id="anThree" class="an-list an-list-scroll"></div>
+          </div>
+          <div class="an-card">
+            <h3>GG (oba tima gol)</h3>
+            <div id="anGg" class="an-list an-list-scroll"></div>
+          </div>
+          <div class="an-card">
+            <h3>H1 GG (GG prvo poluvreme)</h3>
+            <div id="anHtgg" class="an-list an-list-scroll"></div>
+          </div>
+        </div>
+        <div class="an-card">
+          <h3>Utakmice izabranog datuma</h3>
+          <div id="anFixtures" class="an-list"></div>
+        </div>
+        <div class="an-card" id="anDetailCard" hidden>
+          <div id="anDetail"></div>
+        </div>
+        <div class="an-card">
+          <h3>H2H pregled</h3>
+          <div id="anH2h" class="an-list an-list-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIP KLUB -->
+    <section class="section section-vip" id="vipklub">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker gold">VIP klub</p>
+            <h2>Istorija VIP tipova</h2>
+            <p class="section-sub">Pregled resenih VIP tipova i uspesnost.</p>
+          </div>
+        </div>
+        <div id="vipStats" hidden></div>
+        <div class="vip-history" id="vipHistory"></div>
+      </div>
+    </section>
+    <!-- CLANSTVO -->
+    <section class="section section-membership" id="clanstvo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker gold">Pristup</p>
+            <h2>Clanstvo</h2>
+            <p class="section-sub">VIP pristup je moguçe biti mese�no ili nedeljno. Biti član danas inakoćno dobijaš dostup svim VIP tipovima.</p>
+          </div>
+        </div>
+        <div class="account-card" style="margin-bottom:16px;">
+          <div><h3>Zatrazi VIP clanstvo</h3><p>Aktivacija se vrsi preko administratora. Klikni dugme za uputstvo.</p></div>
+          <div class="account-actions">
+            <button class="btn btn-gold" type="button" data-plan-cta="monthly">Zatrazi VIP clanstvo</button>
+          </div>
+        </div>
+        <p class="membership-note" id="membershipNote"></p>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="section section-admin" id="admin" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Administracija</p>
+            <h2>Admin panel</h2>
+            <p class="section-sub">Upravljavanje tipova, statusa i clanstva. Viddivo samo administratorima.</p>
+          </div>
+        </div>
+
+        <div class="admin-tabs" id="adminTabs">
+          <button class="admin-tab is-active" data-admin-panel="tips">Tipovi</button>
+          <button class="admin-tab" data-admin-panel="users">Korisnici</button>
+          <button class="admin-tab" data-admin-panel="memberships">Clanstva</button>
+        </div>
+
+        <div class="admin-panel" id="adminTipsPanel">
+          <div class="admin-form-card">
+            <h2 id="tipFormTitle">Postanovi tip</h2>
+            <form id="tipForm" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <span>Mat</span>
+                  <input type="text" id="tipMatch" name="match" maxlength="120" placeholder="npr. Arsenal – Chelsea" required>
+                </div>
+                <div class="field">
+                  <span>Tip</span>
+                  <input type="text" id="tipSelection" name="selection" maxlength="160" placeholder="npr. 1 ili X2" required>
+                </div>
+                <div class="field">
+                  <span>Kvota</span>
+                  <input type="number" id="tipOdds" name="odds" step="0.01" min="1" maxlength="10" placeholder="1.50" required>
+                </div>
+                <div class="field">
+                  <span>Početak me�</span>
+                  <input type="datetime-local" id="tipKickoff" name="kickoff_at">
+                </div>
+                <div class="field">
+                  <span>Accesq</span>
+                  <select id="tipAccess" name="access">
+                    <option value="free">Slobodno</option>
+                    <option value="vip">VIP</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span>Status</span>
+                  <select id="tipStatus" name="status">
+                    <option value="draft">Nacrt</option>
+                    <option value="published">Objeavlęeno</option>
+                  </select>
+                </div>
+                <div class="field field-full">
+                  <span>Analiza</span>
+                  <textarea id="tipAnalysis" name="analysis" rows="4" maxlength="2000" placeholder="Kratka analiza i razlog za tip" required></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="tipSubmitBtn">Sačuvaj tip</button>
+                <button type="button" class="btn btn-ghost" id="tipCancelBtn">Odustani,</button>
+              </div>
+            </form>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="adminTipsTable">
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Tip</th>
+                  <thx>Kvota</th>
+                  <th>Access</th>
+                  <th>Status</th>
+                  <thx>Rezultat</th>
+                  <th>Početak</th>
+                  <th>Accije</th>
+                </tr>
+               </thead>
+               <tbody></tbody>
+              </table>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="adminUsersPanel" hidden></div>
+        <div class="admin-panel" id="adminMembershipsPanel" hidden></div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section" id="kontakt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Kontakt</p>
+            <h2>Piši nam</h2>
+            <p class="section-sub">Pošalji poruku i javićemo ti se.</p>
+          </div>
+        </div>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <span>Ime</span>
+              <input type="text" id="contactName" maxlength="120" placeholder="Tvoje ime">
+            </div>
+            <div class="field">
+              <span>Email</span>
+              <input type="email" id="contactEmail" placeholder="tvoj@email.com">
+            </div>
+            <div class="field field-full">
+              <span>Poruka</span>
+              <textarea id="contactMessage" rows="4" maxlength="4000" placeholder="Tvoja poruka"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="contactSubmit">Pošalji</button>
+          </div>
+          <p class="form-error" id="contactStatus" hidden></p>
+          <div id="contactAlt" hidden></div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>MILICA GELUK</strong>
+        <span>Football Tips</span>
+        <p>Fudbalska analiza i tipovi sa jasnim razlogom. Sadržaj je informativnog karaktera.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#tipovi">Besplatni tipovi</a>
+        <a href="#vip">VIP tipovi</a>
+        <a href="#clanstvo">�Članstvo</a>
+      </div>
+      <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" type="button" id="authClose" aria-label="Zatvori">×</button>
+      <h2 id="authModalTitle">Prijava</h2>
+      <p class="modal-sub" id="authModalSub">Prijavi se na svoj nalog.</p>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab is-active" id="authTabLogin" data-auth-view="login">Prijava</button>
+        <button type="button" class="auth-tab" id="authTabRegister" data-auth-view="register">Registracija</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="field" id="nameField" hidden>
+          <span>Ime i prezime</span>
+          <input type="text" id="authName" name="full_name" maxlength="80" autocomplete="name" placeholder="npr. Petar Petrović">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="authEmail" name="email" autocomplete="email" placeholder="tvoj@email.com" required>
+        </label>
+        <label class="field">
+          <span>Lozinka</span>
+          <input type="password" id="authPassword" name="password" autocomplete="current-password" placeholder="Najmanje 6 znakova" minlength="6" required>
+        </label>
+        <p class="form-error" id="authError" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Prijavi se</button>
+      </form>
+      <p class="modal-foot" id="authFoot"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./config.js?v=2"></script>
+  <script src="./app.js?v=4"></script>
+  <script src="./kontakt.js?v=2"></script>
+  <script src="./telefon.js?v=2"></script>
+  <script src="./analiza.js?v=2"></script>
+  <script src="./autofill.js?v=2"></script>
+</body>
+</html>
