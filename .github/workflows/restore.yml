@@ -5,17 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git fetch --all
           git checkout 0a620a62 -- index.html
           python3 - <<'PY'
           p='index.html'
           s=open(p).read()
           s=s.replace('config.js?v=2','config.js?v=3')
           s=s.replace('telefon.js?v=2','telefon.js?v=3')
-          # remove nav and footer links to #clanstvo
           lines=s.splitlines(keepends=True)
           out=[l for l in lines if 'href="#clanstvo"' not in l]
           open(p,'w').write(''.join(out))
