@@ -92,20 +92,20 @@ window.APP_CONFIG = {
         wrap.className = 'plans-grid';
         wrap.style.marginBottom = '24px';
         wrap.innerHTML =
-          '<article class="plan-card">' +
+          '<article class="plan-card" data-plan-cta="weekly" style="cursor:pointer">' +
             '<h3 class="plan-name">VIP nedeljno</h3>' +
             '<p class="plan-duration">7 dana</p>' +
             '<p class="plan-price">1.000 RSD</p>' +
             '<ul class="plan-perks"><li>Svi VIP tipovi 7 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li></ul>' +
-            '<button class="btn btn-ghost" type="button" data-plan-cta="weekly">Zatraži članstvo</button>' +
+            '<button class="btn btn-ghost" type="button" data-plan-cta="weekly">7 dana/1000 din</button>' +
           '</article>' +
-          '<article class="plan-card is-featured">' +
+          '<article class="plan-card is-featured" data-plan-cta="monthly" style="cursor:pointer">' +
             '<span class="plan-flag">Najpopularnije</span>' +
             '<h3 class="plan-name">VIP mesečno</h3>' +
             '<p class="plan-duration">30 dana</p>' +
             '<p class="plan-price">3.000 RSD</p>' +
             '<ul class="plan-perks"><li>Svi VIP tipovi 30 dana</li><li>Detaljna analiza svakog tipa</li><li>Prioritetna podrška</li><li>Najbolja vrednost</li></ul>' +
-            '<button class="btn btn-gold" type="button" data-plan-cta="monthly">Zatraži članstvo</button>' +
+            '<button class="btn btn-gold" type="button" data-plan-cta="monthly">30 dana/2000 din</button>' +
           '</article>';
         if (statsEl && statsEl.parentNode === container) {
           container.insertBefore(wrap, statsEl);
@@ -126,3 +126,4 @@ window.APP_CONFIG = {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
+
