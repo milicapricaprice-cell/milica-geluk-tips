@@ -1,0 +1,27 @@
+name: Patch outcomes
+
+on:
+  push:
+    paths:
+      - .github/workflows/patch-outcome.yml
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply app.js patch
+        run: |
+          python3 patch_app.py
+          rm -f patch_app.py .github/workflows/patch-outcome.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app.js patch_app.py .github/workflows/patch-outcome.yml
+          git commit -m "Dodaj ishode tipova i zakljucane besplatne tipove za goste [skip ci]"
+          git push
