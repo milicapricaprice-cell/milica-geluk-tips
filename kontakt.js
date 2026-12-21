@@ -251,7 +251,7 @@
               list.map((t) => (
                 '<article class="vip-history-item">' +
                   '<div class="vip-history-head"><strong>' + esc(t.title || 'VIP tip') + '</strong>' + outcomeBadgeHtml(t.outcome) + '</div>' +
-                  '<div class="vip-history-sub">' + esc(t.match || '') + ' • Tip: ' + esc(t.selection || '') + ' • Kvota: ' + Number(t.odds || 0).toFixed(2) + (t.competition ? ' • ' + esc(t.competition) : '') + '</div>' +
+                  '<div class="vip-history-sub">' + esc(t.match || '') + ' • Tip: ' + esc(t.selection || '') + ' • Kvota: ' + Number(t.odds || 0).toFixed(2) + '</div>' +
                   '<div class="vip-history-date">' + (t.outcome_at ? 'Ishod: ' + esc(fmtDate(t.outcome_at)) : 'Datum: ' + esc(fmtDate(t.created_at))) + '</div>' +
                 '</article>'
               )).join('') +

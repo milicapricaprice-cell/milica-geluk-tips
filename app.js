@@ -1265,7 +1265,6 @@
     if (!tip) return;
     $('#tipId').value = tip.id;
     $('#tipTitle').value = tip.title || '';
-    $('#tipCompetition').value = tip.competition || '';
     $('#tipMatch').value = tip.match || '';
     $('#tipSelection').value = tip.selection || '';
     $('#tipOdds').value = tip.odds != null ? Number(tip.odds) : '';
@@ -1290,7 +1289,7 @@
     const isEdit = Boolean(id);
     const payload = {
       title: $('#tipTitle').value.trim(),
-      competition: $('#tipCompetition').value.trim(),
+      competition: (($('#tipCompetition') || {}).value || '').trim(),
       match: $('#tipMatch').value.trim(),
       selection: $('#tipSelection').value.trim(),
       analysis: $('#tipAnalysis').value.trim(),
