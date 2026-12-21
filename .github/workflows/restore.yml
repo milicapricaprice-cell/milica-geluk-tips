@@ -1,5 +1,7 @@
 name: Restore index.html
 on: push
+permissions:
+  contents: write
 jobs:
   restore:
     runs-on: ubuntu-latest
@@ -23,8 +25,4 @@ jobs:
           PY
       - run: git add index.html
       - run: git commit -m "Restore index.html with v=3 and remove membership links" || echo "Nothing to commit"
-      - run: |
-          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/milicapricaprice-cell/milica-geluk-tips.git
-          git push origin HEAD:main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: git push
