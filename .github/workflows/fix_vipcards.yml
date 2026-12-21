@@ -1,0 +1,51 @@
+name: Fix VIP cards
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - run: git config user.name "github-actions"
+      - run: git config user.email "actions@github.com"
+      - run: |
+          python3 - << 'PYEOF'
+          p = 'app.js'
+          s = open(p).read()
+          old = """    grid.innerHTML = PLANS.map((plan) => (
+      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '">' +
+        (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
+        '<h3 class="plan-name">' + esc(plan.name) + '</h3>' +
+        '<p class="plan-duration">' + esc(plan.duration || '') + '</p>' +
+        '<p class="plan-price">' + esc(plan.price || '') + '</p>' +
+        '<ul class="plan-perks">' + (Array.isArray(plan.perks) ? plan.perks : []).map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+        '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
+          (hasActiveMembership() ? 'Aktivno članstvo' : 'Zatraži članstvo') +
+        '</button>' +
+      '</article>'
+    )).join('');"""
+          new = """    grid.innerHTML = PLANS.map((plan) => (
+      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '" data-plan-cta="' + esc(plan.id) + '" style="cursor:pointer">' +
+        (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
+        '<h3 class="plan-name">' + esc(plan.name) + '</h3>' +
+        '<p class="plan-duration">' + esc(plan.duration || '') + '</p>' +
+        '<p class="plan-price">' + esc(plan.price || '') + '</p>' +
+        '<ul class="plan-perks">' + (Array.isArray(plan.perks) ? plan.perks : []).map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+        '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
+          (hasActiveMembership() ? 'Aktivno članstvo' : (plan.id === 'weekly' ? '7 dana/1000 din' : '30 dana/2000 din')) +
+        '</button>' +
+      '</article>'
+    )).join('');"""
+          assert old in s, 'block not found'
+          s = s.replace(old, new)
+          open(p, 'w').write(s)
+          print('done')
+          PYEOF
+          git add app.js
+          git commit -m "Make VIP cards clickable and update button text" || echo "Nothing to commit"
+          git push origin HEAD:main
