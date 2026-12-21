@@ -16,17 +16,29 @@ jobs:
         run: |
           python3 << 'PYEOF'
           p = 'app.js'
-          s = open(p).read()
-          s = s.replace("        '<h3 class=\"plan-name\">' + esc(plan.name) + '</h3>' +\n", "")
-          s = s.replace("        '<p class=\"plan-duration\">' + esc(plan.duration || '') + '</p>' +\n", "")
-          s = s.replace("        '<p class=\"plan-price\">' + esc(plan.price || '') + '</p>' +\n", "")
-          open(p, 'w').write(s)
+          lines = open(p).read().splitlines(keepends=True)
+          out = []
+          removed = 0
+          for line in lines:
+              if "plan-name" in line and "esc(plan.name)" in line:
+                  removed += 1
+                  continue
+              if "plan-duration" in line and "esc(plan.duration" in line:
+                  removed += 1
+                  continue
+              if "plan-price" in line and "esc(plan.price" in line:
+                  removed += 1
+                  continue
+              out.append(line)
+          open(p, 'w').write(''.join(out))
+          print("removed", removed, "lines from app.js")
 
           p = 'index.html'
           s = open(p).read()
+          n = s.count('?v=10')
           s = s.replace('?v=10', '?v=11')
           open(p, 'w').write(s)
-          print("done")
+          print("bumped", n, "occurrences in index.html")
           PYEOF
       - name: Commit
         run: |
