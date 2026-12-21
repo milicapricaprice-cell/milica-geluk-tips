@@ -210,7 +210,7 @@
     el.innerHTML = '';
   }
 
-  /* ---------- Ishodi VIP tipova (javna statistika i znakovi ishoda) ---------- */
+  /* ---------- Ishodi VIP tipova (javna statistika, znakovi ishoda i istorija) ---------- */
 
   function outcomeBadgeHtml(outcome) {
     const key = String(outcome || 'na cekanju');
@@ -228,7 +228,7 @@
     const el = $('#vipStats');
     if (!el || !IS_SUPABASE) return;
     try {
-      const rows = await rest('rpc/public_vip_outcomes', { method: 'POST', body: {} });
+      const rows = await rest('rpc/public_vip_history', { method: 'POST', body: {} });
       const list = Array.isArray(rows) ? rows : [];
       const wins = list.filter((r) => r.outcome === 'dobitak').length;
       const losses = list.filter((r) => r.outcome === 'gubitak').length;
@@ -240,6 +240,25 @@
         '</div>' +
         (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
       el.hidden = false;
+
+      const hist = $('#vipHistory');
+      if (hist) {
+        hist.hidden = !list.length;
+        hist.innerHTML = list.length ? (
+          '<div class="vip-history-box">' +
+            '<h3>Istorija VIP tipova</h3>' +
+            '<div class="vip-history-list">' +
+              list.map((t) => (
+                '<article class="vip-history-item">' +
+                  '<div class="vip-history-head"><strong>' + esc(t.title || 'VIP tip') + '</strong>' + outcomeBadgeHtml(t.outcome) + '</div>' +
+                  '<div class="vip-history-sub">' + esc(t.match || '') + ' • Tip: ' + esc(t.selection || '') + ' • Kvota: ' + Number(t.odds || 0).toFixed(2) + (t.competition ? ' • ' + esc(t.competition) : '') + '</div>' +
+                  '<div class="vip-history-date">' + (t.outcome_at ? 'Ishod: ' + esc(fmtDate(t.outcome_at)) : 'Datum: ' + esc(fmtDate(t.created_at))) + '</div>' +
+                '</article>'
+              )).join('') +
+            '</div>' +
+          '</div>'
+        ) : '';
+      }
     } catch (err) {
       el.hidden = true;
     }
@@ -573,6 +592,12 @@
     watchSession();
     refreshVipStats();
     refreshMyRequests();
+    const vipArea = $('#vipArea');
+    if (vipArea && typeof MutationObserver !== 'undefined') {
+      let vipTimer = null;
+      const vipObs = new MutationObserver(() => { clearTimeout(vipTimer); vipTimer = setTimeout(refreshVipStats, 150); });
+      vipObs.observe(vipArea, { childList: true });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
