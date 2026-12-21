@@ -1,0 +1,38 @@
+name: Patch2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch
+        run: |
+          python3 << 'PYEOF'
+          p = 'app.js'
+          s = open(p).read()
+          s = s.replace("        '<h3 class=\"plan-name\">' + esc(plan.name) + '</h3>' +\n", "")
+          s = s.replace("        '<p class=\"plan-duration\">' + esc(plan.duration || '') + '</p>' +\n", "")
+          s = s.replace("        '<p class=\"plan-price\">' + esc(plan.price || '') + '</p>' +\n", "")
+          open(p, 'w').write(s)
+
+          p = 'index.html'
+          s = open(p).read()
+          s = s.replace('?v=10', '?v=11')
+          open(p, 'w').write(s)
+          print("done")
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add app.js index.html
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Remove plan title/price/duration from app.js; bump cache"
+          git push origin main
