@@ -782,6 +782,7 @@
     renderHeader();
     renderNotice();
     renderFreeTips();
+    renderFreeStats();
     renderVip();
     renderAccount();
     renderAdminSection();
@@ -879,6 +880,20 @@
       return;
     }
     grid.innerHTML = tips.map(tipCardHtml).join('');
+  }
+
+  function renderFreeStats() {
+    const el = $('#freeStatsTop');
+    if (!el) return;
+    const tips = state.freeTips || [];
+    const wins = tips.filter((t) => t.outcome === 'dobitak').length;
+    const losses = tips.filter((t) => t.outcome === 'gubitak').length;
+    const resolved = wins + losses;
+    const pct = resolved ? Math.round((wins / resolved) * 100) : null;
+    el.innerHTML =
+      '<div class="vip-stats-line"><strong>Uspesnost besplatnih tipova:</strong> ' +
+        (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' resenih)' : 'Jos nema resenih besplatnih tipova.') +
+      '</div>';
   }
 
   function vipLockedHtml() {

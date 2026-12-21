@@ -239,6 +239,8 @@
           (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
         '</div>' +
         (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
+    const topEl = $('#vipStatsTop');
+    if (topEl) topEl.innerHTML = el.innerHTML;
       el.hidden = false;
 
       const hist = $('#vipHistory');
