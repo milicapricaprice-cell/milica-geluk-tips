@@ -188,16 +188,100 @@
     </section>
 
     <!-- ADMIN -->
-    <section class="section section-admin" id="admin" hidden></section>
+    <section class="section section-admin" id="admin" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Administracija</p>
+            <h2>Admin panel</h2>
+            <p class="section-sub">Upravljavanje tipova, statusa i clanstva. Viddivo samo administratorima.</p>
+          </div>
+        </div>
 
-    <!-- KONTATK -->
-    <section class="section" id="kontact">
+        <div class="admin-tabs" id="adminTabs">
+          <button class="admin-tab is-active" data-admin-panel="tips">Tipovi</button>
+          <button class="admin-tab" data-admin-panel="users">Korisnici</button>
+          <button class="admin-tab" data-admin-panel="memberships">Clanstva</button>
+        </div>
+
+        <div class="admin-panel" id="adminTipsPanel">
+          <div class="admin-form-card">
+            <h2 id="tipFormTitle">Postanovi tip</h2>
+            <form id="tipForm" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <span>Mat</span>
+                  <input type="text" id="tipMatch" name="match" maxlength="120" placeholder="npr. Arsenal – Chelsea" required>
+                </div>
+                <div class="field">
+                  <span>Tip</span>
+                  <input type="text" id="tipSelection" name="selection" maxlength="160" placeholder="npr. 1 ili X2" required>
+                </div>
+                <div class="field">
+                  <span>Kvota</span>
+                  <input type="number" id="tipOdds" name="odds" step="0.01" min="1" maxlength="10" placeholder="1.50" required>
+                </div>
+                <div class="field">
+                  <span>Početak me�</span>
+                  <input type="datetime-local" id="tipKickoff" name="kickoff_at">
+                </div>
+                <div class="field">
+                  <span>Accesq</span>
+                  <select id="tipAccess" name="access">
+                    <option value="free">Slobodno</option>
+                    <option value="vip">VIP</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span>Status</span>
+                  <select id="tipStatus" name="status">
+                    <option value="draft">Nacrt</option>
+                    <option value="published">Objeavlęeno</option>
+                  </select>
+                </div>
+                <div class="field field-full">
+                  <span>Analiza</span>
+                  <textarea id="tipAnalysis" name="analysis" rows="4" maxlength="2000" placeholder="Kratka analiza i razlog za tip" required></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="tipSubmitBtn">Sačuvaj tip</button>
+                <button type="button" class="btn btn-ghost" id="tipCancelBtn">Odustani,</button>
+              </div>
+            </form>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="adminTipsTable">
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Tip</th>
+                  <thx>Kvota</th>
+                  <th>Access</th>
+                  <th>Status</th>
+                  <thx>Rezultat</th>
+                  <th>Početak</th>
+                  <th>Accije</th>
+                </tr>
+               </thead>
+               <tbody></tbody>
+              </table>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="adminUsersPanel" hidden></div>
+        <div class="admin-panel" id="adminMembershipsPanel" hidden></div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section" id="kontakt">
       <div class="container">
         <div class="section-head">
           <div>
             <p class="section-kicker">Kontakt</p>
             <h2>Piši nam</h2>
-            <p class="section-sub">Počalji poruku i javićemo ti se.</p>
+            <p class="section-sub">Pošalji poruku i javićemo ti se.</p>
           </div>
         </div>
         <form id="contactForm" class="contact-form" novalidate>
@@ -237,7 +321,7 @@
         <a href="#tipovi">Besplatni tipovi</a>
         <a href="#vip">VIP tipovi</a>
       </div>
-      <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klaťnje nosi rizik. Igrajte odgovorno.</p>
+      <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
     </div>
   </footer>
 
