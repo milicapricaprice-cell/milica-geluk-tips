@@ -920,7 +920,7 @@
   }
 
   function renderPlans() {
-    const grid = $('#membershipPlans');
+    const grid = $('#plansGrid');
     if (!grid) return;
     if (!PLANS.length) {
       grid.innerHTML = '<div class="empty-state">Planovi članstva još nisu podešeni.</div>';
