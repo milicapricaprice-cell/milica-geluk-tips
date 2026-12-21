@@ -57,6 +57,15 @@ window.APP_CONFIG = {
       var span = emailInput.parentElement.querySelector('span');
       if (span && !span.id) span.id = 'authEmailLabel';
     }
+
+    /* Naslov na vrhu umesto brenda u headeru, jedna linija. */
+    var brand = document.querySelector('.brand-text');
+    if (brand) {
+      brand.innerHTML = '<strong>Dobrodošli na zvanični sajt Milice Geluk.</strong>';
+      brand.style.whiteSpace = 'nowrap';
+    }
+    var heroH1 = document.querySelector('.hero h1');
+    if (heroH1) heroH1.remove();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();
