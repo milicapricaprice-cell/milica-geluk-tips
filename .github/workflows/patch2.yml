@@ -16,7 +16,7 @@ jobs:
         run: |
           python3 << 'PYEOF'
           p = 'app.js'
-          lines = open(p).read().splitlines(keepends=True)
+          lines = open(p, encoding='utf-8').read().splitlines(keepends=True)
           out = []
           removed = 0
           for line in lines:
@@ -30,15 +30,16 @@ jobs:
                   removed += 1
                   continue
               out.append(line)
-          open(p, 'w').write(''.join(out))
+          open(p, 'w', encoding='utf-8').write(''.join(out))
           print("removed", removed, "lines from app.js")
 
           p = 'index.html'
-          s = open(p).read()
-          n = s.count('?v=10')
-          s = s.replace('?v=10', '?v=11')
-          open(p, 'w').write(s)
+          data = open(p, 'rb').read()
+          n = data.count(b'?v=10')
+          data = data.replace(b'?v=10', b'?v=11')
+          open(p, 'wb').write(data)
           print("bumped", n, "occurrences in index.html")
+          print("done")
           PYEOF
       - name: Commit
         run: |
