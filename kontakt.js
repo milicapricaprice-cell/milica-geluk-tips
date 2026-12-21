@@ -363,6 +363,7 @@
       toast('Zahtev nije poslat. ' + reason, true);
     }
   }
+  window.handlePlanClick = handlePlanClick;
 
   function initPlanRequests() {
     // Hvatamo klik pre postojeće app.js obrade za plan dugmad.
