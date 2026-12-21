@@ -869,22 +869,6 @@
     const countBadge = $('#freeCount');
     if (!grid) return;
 
-    if (!state.session) {
-      if (countBadge) countBadge.textContent = 'Samo za prijavljene';
-      grid.innerHTML =
-        '<div class="vip-locked free-locked">' +
-          '<span class="vip-lock-icon">' + LOCK_ICON + '</span>' +
-          '<span class="pill pill-free">Zaključano</span>' +
-          '<h3>Besplatan tip</h3>' +
-          '<p>Besplatan tip vide samo prijavljeni korisnici. Prijavi se ili napravi nalog da vidiš tip.</p>' +
-          '<div class="locked-actions">' +
-            '<button class="btn btn-primary btn-sm" type="button" data-open-auth="login">Prijavi se</button>' +
-            '<button class="btn btn-ghost btn-sm" type="button" data-open-auth="register">Registruj se</button>' +
-          '</div>' +
-        '</div>';
-      return;
-    }
-
     const tips = state.freeTips;
     if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
 
