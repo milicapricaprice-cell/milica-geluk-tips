@@ -102,6 +102,23 @@
 .vip-stats-line strong { color: var(--gold); }
 .vip-outcomes { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
 
+/* Javna istorija VIP tipova */
+.vip-history { margin-top: 22px; }
+.vip-history-box {
+  background: linear-gradient(170deg, var(--card-2), var(--card)); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 18px 20px;
+}
+.vip-history-box h3 { font-size: 17px; margin-bottom: 12px; color: var(--gold); }
+.vip-history-list { display: grid; gap: 10px; }
+.vip-history-item {
+  background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 12px 14px; min-width: 0;
+}
+.vip-history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.vip-history-head strong { font-size: 15px; overflow-wrap: anywhere; }
+.vip-history-sub { color: #dbe7e1; font-size: 13.5px; margin-top: 5px; overflow-wrap: anywhere; }
+.vip-history-date { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+
 /* Admin: izbor ishoda u tabeli tipova */
 .outcome-editor { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .outcome-select {
@@ -128,4 +145,5 @@
   .payment-box { padding: 14px 14px; }
   .payment-steps { padding-left: 18px; }
   .payment-steps .payment-rs { margin-left: -12px; padding: 10px 11px; }
+  .vip-history-box { padding: 14px 14px; }
 }
