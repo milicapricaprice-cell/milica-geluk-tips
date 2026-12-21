@@ -13,9 +13,9 @@ jobs:
       - name: Restore original index.html
         run: git checkout eed7d9f2a15672f1dfaa117fedc1053c750d3e34 -- index.html
       - name: Concatenate script parts
-        run: cat t2.part1 t2.part2 > transform2.py
+        run: cat t3c1.py t3c2.py t3c3.py t3c4.py t3c5.py t3c6.py > transform.py
       - name: Run transform
-        run: python3 transform2.py
+        run: python3 transform.py
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
@@ -25,7 +25,7 @@ jobs:
           git push
       - name: Cleanup
         run: |
-          rm -f t2.part1 t2.part2 transform2.py
-          git rm --ignore-unmatch t2.part1 t2.part2 transform2.py .github/workflows/restore-index.yml .github/workflows/run-transform.yml 2>/dev/null || true
+          rm -f t3c1.py t3c2.py t3c3.py t3c4.py t3c5.py t3c6.py transform.py
+          git rm --ignore-unmatch t3c1.py t3c2.py t3c3.py t3c4.py t3c5.py t3c6.py transform.py test_small.py t2.part1 t2.part2 transform2.py transform3.py .github/workflows/restore-index.yml .github/workflows/run-transform.yml 2>/dev/null || true
           git commit -m "Cleanup temp files" || true
           git push || true
