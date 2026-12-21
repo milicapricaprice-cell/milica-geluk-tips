@@ -1,0 +1,23 @@
+name: patch-cache-bust
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-cache-bust.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump asset versions
+        env:
+          PATCH_B64: 'ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCdpbmRleC5odG1sJykKZGF0YSA9IHAucmVhZF9ieXRlcygpCnJlcGxzID0gWwogICAgKGInYXBwLmpzP3Y9MicsIGInYXBwLmpzP3Y9MycpLAogICAgKGInY29uZmlnLmpzP3Y9MScsIGInY29uZmlnLmpzP3Y9MicpLAogICAgKGInc3R5bGVzLmNzcz92PTEnLCBiJ3N0eWxlcy5jc3M/dj0yJyksCiAgICAoYidhdXRvZmlsbC5qcz92PTEnLCBiJ2F1dG9maWxsLmpzP3Y9MicpLApdCmZvciBvbGQsbmV3IGluIHJlcGxzOgogICAgYXNzZXJ0IG9sZCBpbiBkYXRhLCBvbGQKICAgIGRhdGEgPSBkYXRhLnJlcGxhY2Uob2xkLG5ldykKcC53cml0ZV9ieXRlcyhkYXRhKQpwcmludCgncGF0Y2hlZCcpCg=='
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/patch14.py
+          python3 /tmp/patch14.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Bump asset cache versions" || true
+          git push
