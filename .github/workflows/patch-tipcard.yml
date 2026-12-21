@@ -1,0 +1,34 @@
+name: patch-tipcard
+'on':
+  push:
+    paths:
+      - '.github/workflows/patch-tipcard.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shorten tip card
+        env:
+          OLD_B64: 'ICBmdW5jdGlvbiB0aXBDYXJkSHRtbCh0aXApIHsKICAgIGNvbnN0IHZpcCA9IHRpcC5hY2Nlc3MgPT09ICd2aXAnOwogICAgY29uc3QgYW5hbHlzaXMgPSBTdHJpbmcodGlwLmFuYWx5c2lzIHx8ICcnKS50cmltKCk7CiAgICByZXR1cm4gKAogICAgICAnPGFydGljbGUgY2xhc3M9InRpcC1jYXJkJyArICh2aXAgPyAnIGlzLXZpcCcgOiAnJykgKyAnIj4nICsKICAgICAgICAnPGRpdiBjbGFzcz0idGlwLXRvcCI+JyArCiAgICAgICAgICAnPHNwYW4gY2xhc3M9InRpcC1jb21wIj4nICsgZXNjKHRpcC5jb21wZXRpdGlvbiB8fCAnRnVkYmFsJykgKyAnPC9zcGFuPicgKwogICAgICAgICAgJzxzcGFuIGNsYXNzPSJwaWxsICcgKyAodmlwID8gJ3BpbGwtdmlwJyA6ICdwaWxsLWZyZWUnKSArICciPicgKyAodmlwID8gJ1ZJUCcgOiAnQmVzcGxhdG5vJykgKyAnPC9zcGFuPicgKwogICAgICAgICc8L2Rpdj4nICsKICAgICAgICAnPGgzIGNsYXNzPSJ0aXAtdGl0bGUiPicgKyBlc2ModGlwLnRpdGxlKSArICc8L2gzPicgKwogICAgICAgICc8cCBjbGFzcz0idGlwLW1hdGNoIj4nICsgZXNjKHRpcC5tYXRjaCkgKyAnPC9wPicgKwogICAgICAgICc8ZGl2IGNsYXNzPSJ0aXAtcGljayI+JyArCiAgICAgICAgICAnPGRpdj48c3Bhbj5UaXA8L3NwYW4+PHN0cm9uZz4nICsgZXNjKHRpcC5zZWxlY3Rpb24pICsgJzwvc3Ryb25nPjwvZGl2PicgKwogICAgICAgICAgJzxkaXYgY2xhc3M9InRpcC1vZGRzIj48c3Bhbj5Ldm90YTwvc3Bhbj48c3Ryb25nPicgKyBOdW1iZXIodGlwLm9kZHMgfHwgMCkudG9GaXhlZCgyKSArICc8L3N0cm9uZz48L2Rpdj4nICsKICAgICAgICAnPC9kaXY+JyArCiAgICAgICAgKGFuYWx5c2lzID8gJzxwIGNsYXNzPSJ0aXAtYW5hbHlzaXMiPicgKyBlc2MoYW5hbHlzaXMpICsgJzwvcD4nIDogJycpICsKICAgICAgICAnPGRpdiBjbGFzcz0idGlwLWZvb3QiPicgKwogICAgICAgICAgJzxzcGFuIGNsYXNzPSJ0aXAta2lja29mZiI+JyArIENMT0NLX0lDT04gKyBlc2MoZm10RGF0ZVRpbWUodGlwLmtpY2tvZmZfYXQpKSArICc8L3NwYW4+JyArCiAgICAgICAgICBvdXRjb21lQmFkZ2VIdG1sKHRpcC5vdXRjb21lKSArCiAgICAgICAgICAnPHNwYW4+TUlMSUNBIEdFTFVLPC9zcGFuPicgKwogICAgICAgICc8L2Rpdj4nICsKICAgICAgJzwvYXJ0aWNsZT4nCiAgICApOwogIH0KCg=='
+          NEW_B64: 'ICBmdW5jdGlvbiB0aXBDYXJkSHRtbCh0aXApIHsKICAgIGNvbnN0IHZpcCA9IHRpcC5hY2Nlc3MgPT09ICd2aXAnOwogICAgY29uc3QgYW5hbHlzaXMgPSBTdHJpbmcodGlwLmFuYWx5c2lzIHx8ICcnKS50cmltKCk7CiAgICByZXR1cm4gKAogICAgICAnPGFydGljbGUgY2xhc3M9InRpcC1jYXJkJyArICh2aXAgPyAnIGlzLXZpcCcgOiAnJykgKyAnIj4nICsKICAgICAgICAnPHAgY2xhc3M9InRpcC1tYXRjaCI+JyArIGVzYyh0aXAubWF0Y2gpICsgJzwvcD4nICsKICAgICAgICAnPGRpdiBjbGFzcz0idGlwLXBpY2siPicgKwogICAgICAgICAgJzxkaXY+PHNwYW4+VGlwPC9zcGFuPjxzdHJvbmc+JyArIGVzYyh0aXAuc2VsZWN0aW9uKSArICc8L3N0cm9uZz48L2Rpdj4nICsKICAgICAgICAnPC9kaXY+JyArCiAgICAgICAgKGFuYWx5c2lzID8gJzxwIGNsYXNzPSJ0aXAtYW5hbHlzaXMiPicgKyBlc2MoYW5hbHlzaXMpICsgJzwvcD4nIDogJycpICsKICAgICAgICAnPGRpdiBjbGFzcz0idGlwLWZvb3QiPicgKwogICAgICAgICAgJzxzcGFuIGNsYXNzPSJ0aXAta2lja29mZiI+JyArIENMT0NLX0lDT04gKyBlc2MoZm10RGF0ZVRpbWUodGlwLmtpY2tvZmZfYXQpKSArICc8L3NwYW4+JyArCiAgICAgICAgJzwvZGl2PicgKwogICAgICAnPC9hcnRpY2xlPicKICAgICk7CiAgfQoK'
+        run: |
+          printf '%s' "$OLD_B64" | base64 -d > /tmp/old.txt
+          printf '%s' "$NEW_B64" | base64 -d > /tmp/new.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app.js')
+          s = p.read_text(encoding='utf-8')
+          old = open('/tmp/old.txt', encoding='utf-8').read()
+          new = open('/tmp/new.txt', encoding='utf-8').read()
+          assert old in s, 'old block not found'
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          print('patched')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "Shorten tip card to time, match, tip, analysis" || true
+          git push
