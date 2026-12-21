@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css?v=1">
   <link rel="stylesheet" href="./analiza.css?v=1">
-  <link rel="stylesheet" href="./kontakt.css?v=5">
+  <link rel="stylesheet" href="./kontakt.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#pocetna">Preskoči na sadržaj</a>
@@ -159,6 +159,7 @@
           </div>
           <span class="badge-soft badge-gold" id="vipStatus"></span>
         </div>
+        <div class="vip-stats" id="vipStats" aria-live="polite"></div>
         <div class="tips-grid" id="vipArea" aria-live="polite"></div>
       </div>
     </section>
@@ -304,7 +305,7 @@
           <div class="admin-table-wrap">
             <table class="data-table" id="adminTipsTable">
               <thead>
-                <tr><th>Tip</th><th>Pristup</th><th>Status</th><th>Kvota</th><th>Početak</th><th>Akcije</th></tr>
+                <tr><th>Tip</th><th>Pristup</th><th>Status</th><th>Kvota</th><th>Početak</th><th>Ishod</th><th>Akcije</th></tr>
               </thead>
               <tbody id="adminTipsBody"></tbody>
             </table>
@@ -390,12 +391,25 @@
 
         <!-- TABS: ZAHTEVI ZA ČLANSTVO -->
         <div class="admin-panel" id="adminRequestsPanel" hidden>
-          <div class="admin-list-head">
-            <h3>Zahtevi za članstvo</h3>
-            <span class="badge-soft" id="adminRequestsCount"></span>
-          </div>
-          <div class="req-list" id="adminRequestsList">
-            <p class="an-empty">Otvori ovu sekciju da učitaš zahteve.</p>
+          <div class="req-columns">
+            <section class="req-col-card">
+              <div class="admin-list-head">
+                <h3>Na čekanju</h3>
+                <span class="badge-soft" id="adminRequestsCount"></span>
+              </div>
+              <div class="req-list" id="adminRequestsList">
+                <p class="an-empty">Otvori ovu sekciju da učitaš zahteve.</p>
+              </div>
+            </section>
+            <section class="req-col-card">
+              <div class="admin-list-head">
+                <h3>Rešeni</h3>
+                <span class="badge-soft" id="adminDoneCount"></span>
+              </div>
+              <div class="req-list" id="adminDoneList">
+                <p class="an-empty">Ovde se prikazuju odobreni i odbijeni zahtevi.</p>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -461,7 +475,7 @@
   <script src="./config.js?v=4"></script>
   <script src="./app.js?v=5"></script>
   <script src="./analiza.js?v=1"></script>
-  <script src="./kontakt.js?v=4"></script>
+  <script src="./kontakt.js?v=5"></script>
   <script src="./telefon.js?v=1"></script>
   <script>
     /* Besplatni tipovi se ne vide odmah: prikažu se kad posetilac klikne „Besplatni tipovi“. */
