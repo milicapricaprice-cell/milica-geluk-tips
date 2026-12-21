@@ -121,7 +121,7 @@ window.APP_CONFIG = {
 
     /* Ukloni linkove ka uklonjenoj sekciji članstva. */
     var navLinks = document.querySelectorAll('a[href="#clanstvo"]');
-    navLinks.forEach(function (a) { if (a.parentElement) a.parentElement.remove(); else a.remove(); });
+    navLinks.forEach(function (a) { a.remove(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
