@@ -1,0 +1,17 @@
+name: Restore index.html
+on: push
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git fetch --all
+          git checkout 0a620a62 -- index.html
+          git add index.html
+          git commit -m "Restore index.html from good commit" || echo "Nothing to commit"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
