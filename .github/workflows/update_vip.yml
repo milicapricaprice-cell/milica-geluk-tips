@@ -13,15 +13,16 @@ jobs:
       - run: git config user.name "github-actions"
       - run: git config user.email "actions@github.com"
       - run: |
-          python3 - <<'PY'
-          p='config.js'
-          s=open(p).read()
-          s=s.replace("'<article class=\"plan-card\">'", "'<article class=\"plan-card\" data-plan-cta=\"weekly\" style=\"cursor:pointer\">'")
-          s=s.replace("'<article class=\"plan-card is-featured\">'", "'<article class=\"plan-card is-featured\" data-plan-cta=\"monthly\" style=\"cursor:pointer\">'")
-          s=s.replace('data-plan-cta="weekly">Zatraži članstvo', 'data-plan-cta="weekly">7 dana/1000 din')
-          s=s.replace('data-plan-cta="monthly">Zatraži članstvo', 'data-plan-cta="monthly">30 dana/2000 din')
-          open(p,'w').write(s)
-          PY
+          cat > /tmp/fix.py << 'PYEOF'
+          p = 'config.js'
+          s = open(p).read()
+          s = s.replace("'<article class=\"plan-card\">'", "'<article class=\"plan-card\" data-plan-cta=\"weekly\" style=\"cursor:pointer\">'")
+          s = s.replace("'<article class=\"plan-card is-featured\">'", "'<article class=\"plan-card is-featured\" data-plan-cta=\"monthly\" style=\"cursor:pointer\">'")
+          s = s.replace('data-plan-cta="weekly">Zatraži članstvo', 'data-plan-cta="weekly">7 dana/1000 din')
+          s = s.replace('data-plan-cta="monthly">Zatraži članstvo', 'data-plan-cta="monthly">30 dana/2000 din')
+          open(p, 'w').write(s)
+          PYEOF
+          python3 /tmp/fix.py
           grep -n "plan-card\|Zatraži\|7 dana/1000\|30 dana/2000" config.js
       - run: git add config.js
       - run: git commit -m "Update VIP cards: whole card clickable, new button text" || echo "Nothing to commit"
