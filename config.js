@@ -79,11 +79,6 @@ window.APP_CONFIG = {
 /* Preuredi VIP sekciju. */
 (function () {
   function run() {
-    var vipTop = document.getElementById('vipStatsTop');
-    if (vipTop) {
-      var topCard = vipTop.closest ? vipTop.closest('.stat-card') : null;
-      if (topCard) topCard.remove();
-    }
     var vipSection = document.getElementById('vipklub');
     if (vipSection) {
       var container = vipSection.querySelector('.container');
@@ -102,10 +97,8 @@ window.APP_CONFIG = {
           '</article>';
         if (statsEl && statsEl.parentNode === container) {
           container.insertBefore(wrap, statsEl);
-          statsEl.remove();
         } else {
           container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
-          if (statsEl) statsEl.remove();
         }
         wrap.querySelectorAll('article[data-plan-cta]').forEach(function (card) {
           card.addEventListener('click', function (e) {
@@ -115,10 +108,6 @@ window.APP_CONFIG = {
         });
       }
     }
-    var membership = document.getElementById('clanstvo');
-    if (membership) membership.remove();
-    var navLinks = document.querySelectorAll('a[href="#clanstvo"]');
-    navLinks.forEach(function (a) { a.remove(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();

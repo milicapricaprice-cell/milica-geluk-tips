@@ -218,6 +218,24 @@
     }
   }
 
+  /* ---------- Reset lozinke ---------- */
+
+  async function handleForgotPassword() {
+    const email = String(($('#authEmail') || {}).value || '').trim();
+    const btn = $('#authForgot');
+    showAuthError('');
+    if (!EMAIL_RE.test(email)) return showAuthError('Unesi email adresu za reset lozinke.');
+    if (btn) btn.disabled = true;
+    try {
+      await supaFetch('/auth/v1/recover', { method: 'POST', token: SUPABASE_ANON_KEY, body: { email } });
+      showAuthError('Link za reset lozinke je poslat na email. Proveri inbox.', true);
+    } catch (err) {
+      showAuthError(friendlyError(err));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   /* ---------- Presretanje slanja auth forme (samo registracija i prijava telefonom) ---------- */
 
   function interceptSubmit() {
@@ -248,9 +266,14 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { watchAuthForm(); interceptSubmit(); });
+    document.addEventListener('DOMContentLoaded', () => { watchAuthForm(); interceptSubmit();
+      const forgot = document.getElementById('authForgot');
+      if (forgot) forgot.addEventListener('click', handleForgotPassword);
+    });
   } else {
     watchAuthForm();
     interceptSubmit();
+    const forgot = document.getElementById('authForgot');
+    if (forgot) forgot.addEventListener('click', handleForgotPassword);
   }
 })();
