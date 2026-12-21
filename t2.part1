@@ -1,1 +1,36 @@
-PLACEHOLDER
+# -*- coding: utf-8 -*-
+import base64
+
+path = 'index.html'
+src = open(path, encoding='utf-8', errors='replace').read()
+
+# 1. Add analiza.css link
+src = src.replace(
+    '<link rel="stylesheet" href="./styles.css?v=2">',
+    '<link rel="stylesheet" href="./styles.css?v=2">\n  <link rel="stylesheet" href="./analiza.css?v=2">'
+)
+
+# 2. Add Analiza nav link before Clanstvo
+src = src.replace(
+    '<a href="#clanstvo">\u010clanstvo</a>',
+    '<a href="#analiza">Analiza</a>\n        <a href="#clanstvo">\u010Clanstvo</a>'
+)
+
+# 3. Modify VIP section: change id, remove vipLocked
+src = src.replace(
+    '<div class="vip-grid" id="vipTipsGrid" aria-live="polite"></div>',
+    '<div class="tips-grid" id="vipArea" aria-live="polite"></div>'
+)
+src = src.replace('        <div class="vip-locked" id="vipLocked" hidden></div>\n', '')
+
+# Remove vipHistory from VIP section (moved to vipklub)
+src = src.replace('        <div class="vip-history" id="vipHistory"></div>\n', '')
+
+# 4. Modify membership section: remove plansGrid, add Zatrazi button
+src = src.replace(
+    '        <div class="plans-grid" id="plansGrid"></div>\n',
+    '        <div class="account-card" style="margin-bottom:16px;">\n          <div><h3>Zatrazi VIP clanstvo</h3><p>Aktivacija se vrsi preko administratora. Klikni dugme za uputstvo.</p></div>\n          <div class="account-actions">\n            <button class="btn btn-gold" type="button" data-plan-cta="monthly">Zatrazi VIP clanstvo</button>\n          </div>\n        </div>\n'
+)
+
+# 5. Insert analiza + vipklub sections before CLANSTVO
+analiza_b64 = "ICAgIDwhLS0gQkVTUExBVE5JIEFMQVQ6IDMrLCBHRywgSDEgR0cgLS0+CiAgICA8c2VjdGlvbiBjbGFzcz0ic2VjdGlvbiIgaWQ9ImFuYWxpemEiPgogICAgICA8ZGl2IGNsYXNzPSJjb250YWluZXIiPgogICAgICAgIDxkaXYgY2xhc3M9InNlY3Rpb24taGVhZCI+CiAgICAgICAgICA8ZGl2PgogICAgICAgICAgICA8cCBjbGFzcz0ic2VjdGlvbi1raWNrZXIiPkJlc3BsYXRubzwvcD4KICAgICAgICAgICAgPGgyPkFuYWxpemEgdXRha21pY2E8L2gyPgogICAgICAgICAgICA8cCBjbGFzcz0ic2VjdGlvbi1zdWIiPkV6ZHZhamFuamUgcGFyb3ZhIHNhIDMrIGdvbG92YSwgR0cgaSBHRyB1IHBydm9tIHBvbHV2cmVtZW51IHphIGl6YWJyYW5pIGRhdHVtLjwvcD4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9ImFuLXRvb2xiYXIiPgogICAgICAgICAgPGRpdiBjbGFzcz0iYW4tZGF0ZS1maWVsZCBmaWVsZCI+CiAgICAgICAgICAgIDxzcGFuPkRhdHVtPC9zcGFuPgogICAgICAgICAgICA8aW5wdXQgdHlwZT0iZGF0ZSIgaWQ9ImFuRGF0ZSI+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iYnRuIGJ0bi1wcmltYXJ5IiBpZD0iYW5SdW4iPlBva3JlbmkgYW5hbGl6dTwvYnV0dG9uPgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9ImFuLXN0YXR1cyIgaWQ9ImFuU3RhdHVzIj48L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJhbi1ncmlkIj4KICAgICAgICAgIDxkaXYgY2xhc3M9ImFuLWNhcmQiPgogICAgICAgICAgICA8aDM+MysgZ29sb3ZhPC9oMz4KICAgICAgICAgICAgPGRpdiBpZD0iYW5UaHJlZSIgY2xhc3M9ImFuLWxpc3QgYW4tbGlzdC1zY3JvbGwiPjwvZGl2PgogICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8ZGl2IGNsYXNzPSJhbi1jYXJkIj4KICAgICAgICAgICAgPGgzPkdHIChtYmEgdGltYSBnb2wpPC9oMz4KICAgICAgICAgICAgPGRpdiBpZD0iYW5HZyIgY2xhc3M9ImFuLWxpc3QgYW4tbGlzdC1zY3JvbGwiPjwvZGl2PgogICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8ZGl2IGNsYXNzPSJhbi1jYXJkIj4KICAgICAgICAgICAgPGgzPkgxIEdHICtHRyBwcnZvIHBvbHV2cmVtZSk8L2gzPgogICAgICAgICAgICA8ZGl2IGlkPSJhbkh0Z2ciIGNsYXNzPSJhbi1saXN0IGFuLWxpc3Qtc2Nyb2xsIj48L2Rpdj4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9ImFuLWNhcmQiPgogICAgICAgICAgPGgzPlV0YWttaWNlIGl6YWJyYW5vZyBkYXR1bWE8L2gzPgogICAgICAgICAgPGRpdiBpZD0iYW5GaXh0dXJlcyIgY2xhc3M9ImFuLWxpc3QiPjwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9ImFuLWNhcmQiIGlkPSJhbkRldGFpbENhcmQiIGhpZGRlbj4KICAgICAgICAgIDxkaXYgaWQ9ImFuRGV0YWlsIj48L2Rpdj4KICAgICAgICA8L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJhbi1jYXJkIj4KICAgICAgICAgIDxoMz5IMkggcHJlZ2xlZDwvaDM+CiAgICAgICAgICA8ZGl2IGlkPSJhbkgyaCIgY2xhc3M9ImFuLWxpc3QgYW4tbGlzdC1zY3JvbGwiPjwvZGl2PgogICAgICAgIDwvZGl2PgogICAgICA8L2Rpdj4KICAgIDwvc2VjdGlvbj4K
