@@ -820,6 +820,18 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect>' +
     '<path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
 
+  function outcomeBadgeHtml(outcome) {
+    const key = String(outcome || 'na cekanju');
+    const map = {
+      dobitak: ['outcome-win', 'Dobitak'],
+      gubitak: ['outcome-loss', 'Gubitak'],
+      vraceno: ['outcome-void', 'Vraćeno'],
+      'na cekanju': ['outcome-pending', 'Na čekanju']
+    };
+    const item = map[key] || map['na cekanju'];
+    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+  }
+
   function tipCardHtml(tip) {
     const vip = tip.access === 'vip';
     const analysis = String(tip.analysis || '').trim();
@@ -838,6 +850,7 @@
         (analysis ? '<p class="tip-analysis">' + esc(analysis) + '</p>' : '') +
         '<div class="tip-foot">' +
           '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtDateTime(tip.kickoff_at)) + '</span>' +
+          outcomeBadgeHtml(tip.outcome) +
           '<span>MILICA GELUK</span>' +
         '</div>' +
       '</article>'
@@ -848,6 +861,22 @@
     const grid = $('#freeTipsGrid');
     const countBadge = $('#freeCount');
     if (!grid) return;
+
+    if (!state.session) {
+      if (countBadge) countBadge.textContent = 'Samo za prijavljene';
+      grid.innerHTML =
+        '<div class="vip-locked free-locked">' +
+          '<span class="vip-lock-icon">' + LOCK_ICON + '</span>' +
+          '<span class="pill pill-free">Zaključano</span>' +
+          '<h3>Besplatan tip</h3>' +
+          '<p>Besplatan tip vide samo prijavljeni korisnici. Prijavi se ili napravi nalog da vidiš tip.</p>' +
+          '<div class="locked-actions">' +
+            '<button class="btn btn-primary btn-sm" type="button" data-open-auth="login">Prijavi se</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-open-auth="register">Registruj se</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
 
     const tips = state.freeTips;
     if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
@@ -964,6 +993,15 @@
         '<td><span class="pill ' + (tip.status === 'published' ? 'pill-active' : 'pill-draft') + '">' + (tip.status === 'published' ? 'Objavljen' : 'Nacrt') + '</span></td>' +
         '<td>' + Number(tip.odds || 0).toFixed(2) + '</td>' +
         '<td>' + esc(fmtDateTime(tip.kickoff_at)) + '</td>' +
+        '<td><div class="outcome-editor">' +
+          '<select class="outcome-select" data-outcome-select="' + esc(tip.id) + '" aria-label="Ishod tipa">' +
+            '<option value="na cekanju"' + ((tip.outcome || 'na cekanju') === 'na cekanju' ? ' selected' : '') + '>Na čekanju</option>' +
+            '<option value="dobitak"' + (tip.outcome === 'dobitak' ? ' selected' : '') + '>Dobitak</option>' +
+            '<option value="gubitak"' + (tip.outcome === 'gubitak' ? ' selected' : '') + '>Gubitak</option>' +
+            '<option value="vraceno"' + (tip.outcome === 'vraceno' ? ' selected' : '') + '>Vraćeno</option>' +
+          '</select>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-save-outcome="' + esc(tip.id) + '">Sačuvaj</button>' +
+        '</div></td>' +
         '<td><div class="cell-actions">' +
           '<button class="btn btn-ghost btn-sm" type="button" data-edit-tip="' + esc(tip.id) + '">Izmeni</button>' +
           '<button class="btn btn-danger btn-sm" type="button" data-delete-tip="' + esc(tip.id) + '">Obriši</button>' +
@@ -998,7 +1036,7 @@
     if (tipsBody) {
       tipsBody.innerHTML = state.adminTips.length
         ? state.adminTips.map(tipRowHtml).join('')
-        : '<tr><td colspan="6" class="table-empty">Još nema tipova. Dodaj prvi tip pomoću forme iznad.</td></tr>';
+        : '<tr><td colspan="7" class="table-empty">Još nema tipova. Dodaj prvi tip pomoću forme iznad.</td></tr>';
     }
 
     // Tabela korisnika
