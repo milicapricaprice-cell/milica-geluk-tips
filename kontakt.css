@@ -26,6 +26,9 @@
 .pill-pending { background: rgba(242, 193, 78, 0.14); color: var(--gold); border: 1px solid rgba(242, 193, 78, 0.35); }
 .pill-rejected { background: rgba(255, 107, 107, 0.12); color: #ffa6a6; border: 1px solid rgba(255, 107, 107, 0.3); }
 
+/* ---------- FORMA: NAPOMENA UZ POLJE ---------- */
+.field-hint { display: block; color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+
 /* ---------- UPUTSTVO ZA UPLATU ---------- */
 .payment-info { margin-top: 20px; }
 .payment-info:empty { display: none; }
