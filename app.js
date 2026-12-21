@@ -751,6 +751,7 @@
   }
 
   async function init() {
+    console.log('INIT START', IS_SUPABASE, (CFG&&CFG.SUPABASE_URL));
     wireStaticEvents();
     renderPlans();
     renderLoadingState();
