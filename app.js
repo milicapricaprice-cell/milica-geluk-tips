@@ -1304,6 +1304,7 @@
     if (!payload.title) return showFormError('#tipFormError', 'Unesi naslov tipa.');
     if (!payload.match) return showFormError('#tipFormError', 'Unesi par / meč.');
     if (!payload.selection) return showFormError('#tipFormError', 'Unesi tip (opciju).');
+    if (!payload.analysis) return showFormError('#tipFormError', 'Unesi analizu.');
     if (!oddsRaw || !Number.isFinite(odds) || odds <= 1 || odds > 1000) {
       return showFormError('#tipFormError', 'Kvota mora biti broj veći od 1 (npr. 1.65).');
     }
