@@ -540,3 +540,38 @@ img, svg { display: block; max-width: 100%; }
   .auto-free { padding: 16px; }
   .auto-free-head h3 { font-size: 18px; }
 }
+/* ---------- AUTOMATSKA PONUDA: ISHODI I ISTORIJA ---------- */
+.auto-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.outcome-badge {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.outcome-win { color: #7ff0c6; background: rgba(31, 201, 138, 0.16); border-color: rgba(31, 201, 138, 0.5); }
+.outcome-loss { color: #ffb3b3; background: rgba(255, 107, 107, 0.14); border-color: rgba(255, 107, 107, 0.45); }
+.outcome-pending { color: #c3d1cc; background: rgba(159, 180, 173, 0.14); border-color: rgba(159, 180, 173, 0.35); }
+.outcome-void { color: var(--gold, #f2c14e); background: rgba(242, 193, 78, 0.15); border-color: rgba(242, 193, 78, 0.45); }
+.auto-history { margin-top: 16px; border-top: 1px solid var(--line, rgba(255,255,255,0.09)); padding-top: 14px; }
+.auto-history summary { cursor: pointer; font-weight: 800; font-size: 14px; color: var(--text, #e9efe9); }
+.auto-history summary:hover { color: var(--green, #1fc98a); }
+.auto-history-list { display: grid; gap: 12px; margin-top: 12px; }
+.auto-history-item {
+  border: 1px solid var(--line, rgba(255,255,255,0.09)); border-radius: 14px;
+  padding: 12px 14px; background: rgba(0, 0, 0, 0.22); display: grid; gap: 10px;
+}
+.auto-history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.auto-history-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.auto-history-row-main { display: grid; gap: 3px; min-width: 0; font-size: 13.5px; }
+.auto-history-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--green, #1fc98a); }
+.auto-history-tag.is-ludi { color: #ff8f8f; }
+.auto-history-legs { color: var(--muted, #9fb4ad); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ---------- DELJENJE ANALIZE ---------- */
+.share-btn {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,0.12));
+  background: rgba(255, 255, 255, 0.04); color: var(--text, #e9efe9);
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease;
+}
+.share-btn:hover { background: rgba(31, 201, 138, 0.14); color: var(--green, #1fc98a); border-color: rgba(31, 201, 138, 0.45); }
+.share-btn svg { flex-shrink: 0; }

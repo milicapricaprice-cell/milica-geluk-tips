@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#07110f">
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
   <link rel="stylesheet" href="./analiza.css?v=4">
 </head>
 <body>
@@ -64,12 +64,16 @@
             <div>
               <p class="section-kicker">Automatska dnevna ponuda</p>
               <h3>Dnevni tip, tiket i Ludi tiket</h3>
-              <p class="section-sub">Sajt svakog dana sam bira jedan tip sa analizom iz dnevne ponude, jedan tiket sa kvotom 5–10 i jedan „Ludi tiket“ sa rizičnim tipovima.</p>
+              <p class="section-sub">Sajt svakog dana sam bira jedan tip sa analizom iz dnevne ponude, jedan tiket sa kvotom 5–10 i jedan „Ludi tiket“ sa kombinovanim, rizičnijim tipovima (npr. 1 + GG). Sam beleži i ishode.</p>
             </div>
             <span class="badge-soft" id="autoFreeDate"></span>
           </div>
           <div class="tips-grid" id="autoFreeGrid"></div>
-          <p class="auto-free-note" id="autoFreeNote">Kvote su procenjene iz statistike. Automatski predlog nije garancija ishoda. 18+ — igrajte odgovorno.</p>
+          <p class="auto-free-note" id="autoFreeNote">Kvote su procenjene iz statistike. Sajt sam beleži ishode automatskih tipova. Automatski predlog nije garancija ishoda. 18+ — igrajte odgovorno.</p>
+          <details class="auto-history" id="autoFreeHistory" hidden>
+            <summary>Istorija automatske dnevne ponude i ishodi</summary>
+            <div class="auto-history-list" id="autoFreeHistoryList"></div>
+          </details>
         </div>
         <div class="tips-grid" id="freeTipsGrid" aria-live="polite"></div>
       </div>
@@ -557,6 +561,6 @@
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=6"></script>
   <script src="./autofill.js?v=5"></script>
-  <script src="./dnevna.js?v=1"></script>
+  <script src="./dnevna.js?v=2"></script>
 </body>
 </html>

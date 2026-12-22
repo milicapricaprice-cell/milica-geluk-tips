@@ -956,6 +956,11 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle>' +
     '<path d="M12 7v5l3 2"></path></svg>';
 
+  const SHARE_ICON =
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path>' +
+    '<path d="M16 6l-4-4-4 4"></path><path d="M12 2v13"></path></svg>';
+
   const LOCK_ICON =
     '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect>' +
@@ -976,6 +981,17 @@
   function tipCardHtml(tip) {
     const vip = tip.access === 'vip';
     const analysis = String(tip.analysis || '').trim();
+    const shareId = tip.id != null ? 'tip-' + String(tip.id) : null;
+    const shareText = [
+      tip.match, tip.selection ? 'Tip: ' + tip.selection : '',
+      tip.odds ? 'Kvota: ' + Number(tip.odds).toFixed(2) : '',
+      tip.kickoff_at ? 'Početak: ' + fmtDateTime(tip.kickoff_at) : '',
+      analysis
+    ].filter(Boolean).join('\n\n');
+    if (shareId && shareText) {
+      window.__SHARE_TEXTS = window.__SHARE_TEXTS || {};
+      window.__SHARE_TEXTS[shareId] = shareText;
+    }
     return (
       '<article class="tip-card' + (vip ? ' is-vip' : '') + '">' +
         '<p class="tip-match">' + esc(tip.match) + '</p>' +
@@ -986,10 +1002,30 @@
         '<div class="tip-foot">' +
           '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtDateTime(tip.kickoff_at)) + '</span>' +
           '<span class="tip-published">Objavljeno: ' + esc(fmtDateTime(tip.created_at)) + '</span>' +
+          (shareId ? '<button type="button" class="share-btn" data-share-id="' + esc(shareId) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>' : '') +
         '</div>' +
       '</article>'
     );
   }
+
+  async function shareAnalysisText(id, btn) {
+    const text = (window.__SHARE_TEXTS || {})[id] || '';
+    if (!text) return;
+    const original = btn ? btn.innerHTML : '';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'MILICA GELUK Football Tips', text });
+        return;
+      }
+    } catch (e) { /* korisnik otkazao ili nije podržano */ }
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn) { btn.innerHTML = SHARE_ICON + ' Kopirano'; setTimeout(() => { btn.innerHTML = original; }, 1500); }
+    } catch (e) {
+      window.prompt('Kopiraj tekst:', text);
+    }
+  }
+  window.shareAnalysisText = shareAnalysisText;
 
   function ticketStart(ticket) {
     const times = [ticket.leg1_kickoff_at, ticket.leg2_kickoff_at]
