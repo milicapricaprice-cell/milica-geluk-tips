@@ -1012,16 +1012,34 @@
     const text = (window.__SHARE_TEXTS || {})[id] || '';
     if (!text) return;
     const original = btn ? btn.innerHTML : '';
-    try {
-      if (navigator.share) {
+    let shared = false;
+    if (navigator.share) {
+      try {
         await navigator.share({ title: 'MILICA GELUK Football Tips', text });
-        return;
-      }
-    } catch (e) { /* korisnik otkazao ili nije podržano */ }
+        shared = true;
+      } catch (e) { /* korisnik otkazao ili nije podržano */ }
+    }
+    if (shared) {
+      if (btn) { btn.innerHTML = SHARE_ICON + ' Podeljeno'; setTimeout(() => { btn.innerHTML = original; }, 1500); }
+      return;
+    }
+    let copied = false;
     try {
       await navigator.clipboard.writeText(text);
-      if (btn) { btn.innerHTML = SHARE_ICON + ' Kopirano'; setTimeout(() => { btn.innerHTML = original; }, 1500); }
+      copied = true;
     } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e2) { copied = false; }
+    }
+    if (copied) {
+      if (btn) { btn.innerHTML = SHARE_ICON + ' Kopirano'; setTimeout(() => { btn.innerHTML = original; }, 1500); }
+    } else {
       window.prompt('Kopiraj tekst:', text);
     }
   }
