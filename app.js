@@ -864,6 +864,20 @@
     renderAll();
   }
 
+  function scrollToSharedTip() {
+    const hash = (window.location.hash || '').replace(/^#/, '');
+    if (!hash) return;
+    const id = decodeURIComponent(hash);
+    const el = document.getElementById(id);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.add('is-shared-highlight');
+    setTimeout(() => el.classList.remove('is-shared-highlight'), 3000);
+    const titleEl = el.querySelector('.tip-match, .tip-title, h3');
+    const title = titleEl ? titleEl.textContent.trim() : '';
+    if (title) document.title = title + ' — MILICA GELUK';
+  }
+
   async function init() {
     wireStaticEvents();
     renderPlans();
@@ -880,6 +894,7 @@
     }
     state.loading = false;
     renderAll();
+    scrollToSharedTip();
     setInterval(() => { if (isAdmin()) refreshUnreadMessages(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && isAdmin()) refreshUnreadMessages(); });
   }
@@ -995,7 +1010,7 @@
       window.__SHARE_TEXTS[shareId] = shareText;
     }
     return (
-      '<article class="tip-card' + (vip ? ' is-vip' : '') + '">' +
+      '<article class="tip-card' + (vip ? ' is-vip' : '') + '" id="' + esc(shareId) + '">' +
         '<p class="tip-match">' + esc(tip.match) + '</p>' +
         '<div class="tip-pick">' +
           '<div><span>Tip</span><strong>' + esc(tip.selection) + '</strong></div>' +
@@ -1013,12 +1028,13 @@
   async function shareAnalysisText(id, btn) {
     const baseText = (window.__SHARE_TEXTS || {})[id] || '';
     if (!baseText) return;
-    const text = baseText.indexOf(SITE_URL) !== -1 ? baseText : baseText + '\n\n' + SITE_URL;
+    const shareUrl = SITE_URL + '#' + encodeURIComponent(id);
+    const text = baseText.indexOf(SITE_URL) !== -1 ? baseText : baseText + '\n\n' + shareUrl;
     const original = btn ? btn.innerHTML : '';
     let shared = false;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'MILICA GELUK Football Tips', text, url: SITE_URL });
+        await navigator.share({ title: 'MILICA GELUK Football Tips', text, url: shareUrl });
         shared = true;
       } catch (e) { /* korisnik otkazao ili nije podržano */ }
     }

@@ -553,7 +553,7 @@
       window.__SHARE_TEXTS[shareId] = shareText;
     }
     return (
-      '<article class="tip-card auto-card">' +
+      '<article class="tip-card auto-card" id="' + esc(shareId) + '">' +
         '<div class="tip-top"><span class="auto-badges"><span class="auto-badge">Dnevni free tip</span>' +
           (outcome ? outcomeBadge(outcome) : '') + '</span>' +
           '<span class="tip-comp">' + esc(m.league || 'Takmičenje') + '</span></div>' +
@@ -972,6 +972,20 @@
     return offer;
   }
 
+  function scrollToSharedTip() {
+    const hash = (window.location.hash || '').replace(/^#/, '');
+    if (!hash) return;
+    const id = decodeURIComponent(hash);
+    const el = document.getElementById(id);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.add('is-shared-highlight');
+    setTimeout(() => el.classList.remove('is-shared-highlight'), 3000);
+    const titleEl = el.querySelector('.tip-title, h3');
+    const title = titleEl ? titleEl.textContent.trim() : '';
+    if (title) document.title = title + ' — MILICA GELUK';
+  }
+
   async function init() {
     const grid = byId('autoFreeGrid');
     if (!grid) return;
@@ -998,17 +1012,19 @@
       // Istorija nije obavezna za prikaz današnje ponude.
     }
     render(today, offer, offers, failed);
+    scrollToSharedTip();
   }
 
   async function shareAnalysisText(id, btn) {
     const baseText = (window.__SHARE_TEXTS || {})[id] || '';
     if (!baseText) return;
-    const text = baseText.indexOf(SITE_URL) !== -1 ? baseText : baseText + '\n\n' + SITE_URL;
+    const shareUrl = SITE_URL + '#' + encodeURIComponent(id);
+    const text = baseText.indexOf(SITE_URL) !== -1 ? baseText : baseText + '\n\n' + shareUrl;
     const original = btn ? btn.innerHTML : '';
     let shared = false;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'MILICA GELUK Football Tips', text, url: SITE_URL });
+        await navigator.share({ title: 'MILICA GELUK Football Tips', text, url: shareUrl });
         shared = true;
       } catch (e) { /* korisnik otkazao ili nije podržano */ }
     }
