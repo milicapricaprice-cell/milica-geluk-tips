@@ -512,3 +512,31 @@ img, svg { display: block; max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- AUTOMATSKA DNEVNA PONUDA (FREE) ---------- */
+.auto-free {
+  margin-bottom: 30px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(170deg, rgba(19, 42, 35, 0.75), rgba(10, 23, 20, 0.6));
+}
+.auto-free-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.auto-free-head h3 { font-size: 21px; font-weight: 800; }
+.auto-free-head .section-kicker { margin-bottom: 5px; }
+.auto-free-head .section-sub { margin-top: 6px; font-size: 14px; max-width: 720px; }
+.auto-free-note { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+.auto-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(31, 201, 138, 0.12); border: 1px solid rgba(31, 201, 138, 0.35);
+  color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+.auto-card .ticket-badge { background: rgba(31, 201, 138, 0.12); border-color: rgba(31, 201, 138, 0.35); color: var(--green); }
+.auto-card .ticket-leg-odds, .auto-card .ticket-total strong { color: var(--green); }
+.auto-card .ticket-total { background: rgba(31, 201, 138, 0.08); border-color: rgba(31, 201, 138, 0.3); }
+.auto-card.is-ludi { border-color: rgba(255, 107, 107, 0.35); }
+.auto-card.is-ludi .ticket-badge { background: rgba(255, 107, 107, 0.12); border-color: rgba(255, 107, 107, 0.4); color: #ff8f8f; }
+.auto-card.is-ludi .ticket-leg-odds, .auto-card.is-ludi .ticket-total strong { color: #ff8f8f; }
+.auto-card.is-ludi .ticket-total { background: rgba(255, 107, 107, 0.08); border-color: rgba(255, 107, 107, 0.32); }
+.auto-loading { grid-column: 1 / -1; color: var(--muted); padding: 18px 0; font-size: 14px; }
+@media (max-width: 640px) {
+  .auto-free { padding: 16px; }
+  .auto-free-head h3 { font-size: 18px; }
+}
