@@ -3,10 +3,12 @@
  * Svakog dana sam bira iz dnevne ponude (Open Matchday):
  *  1) jedan free tip sa analizom,
  *  2) jedan tiket sa ukupnom kvotom 5-10,
- *  3) jedan "Ludi tiket" sa rizičnim tipovima.
+ *  3) jedan "Ludi tiket" — kombinovani, rizičniji tipovi na isti meč
+ *     (npr. 1 + GG, HT/FT 1/1 + GG, 2 + 3+).
  *
+ * Izbor i analizu čuva u Supabase (tabela daily_offers) i sam beleži ishode
+ * (dobitak / gubitak / vraćeno) kada mečevi budu odigrani.
  * Kvote su procenjene iz statistike (forma, golovi, H2H, Poisson model).
- * Radi u pregledaču, bez servera. Ne dira podatke sajta.
  */
 (function () {
   'use strict';
@@ -14,12 +16,41 @@
   const BASE = 'https://raw.githubusercontent.com/oladeeayo/open-matchday/master/';
   const CONCURRENCY = 14;
   const DAYS_AHEAD = 3;
+  const HISTORY_LIMIT = 12;
   const byId = (id) => document.getElementById(id);
+
+  /* ---------- Supabase (isto kao config.js) ---------- */
+  const CFG = (typeof window !== 'undefined' && window.APP_CONFIG) || {};
+  const SUPA_URL = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const SUPA_KEY = String(CFG.SUPABASE_ANON_KEY || CFG.SUPABASE_KEY || '').trim();
+  const HAS_DB = /^https?:\/\//i.test(SUPA_URL) && SUPA_KEY.length > 20;
+
+  async function supa(path, opts) {
+    const options = opts || {};
+    const headers = Object.assign({
+      apikey: SUPA_KEY,
+      Authorization: 'Bearer ' + SUPA_KEY,
+      'Content-Type': 'application/json'
+    }, options.headers || {});
+    const res = await fetch(SUPA_URL + path, {
+      method: options.method || 'GET',
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+    });
+    if (!res.ok) throw new Error('Supabase ' + res.status);
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
 
   const CLOCK_ICON =
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle>' +
     '<path d="M12 7v5l3 2"></path></svg>';
+
+  const SHARE_ICON =
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path>' +
+    '<path d="M16 6l-4-4-4 4"></path><path d="M12 2v13"></path></svg>';
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => (
@@ -198,7 +229,44 @@
     };
   }
 
-  function buildModel(fixture, results, htftRates) {
+  /* Kombinovani ishodi na istom meču: 1+GG, 2+3+, HT/FT 1/1 + GG itd.
+   * Prvo poluvreme ~45% očekivanih golova, drugo ~55% (Poisson, nezavisno). */
+  function comboProbs(lambdaH, lambdaA) {
+    const k = 0.45;
+    const pH1 = [], pA1 = [], pH2 = [], pA2 = [];
+    for (let i = 0; i <= 5; i++) {
+      pH1.push(poissonPmf(i, lambdaH * k));
+      pA1.push(poissonPmf(i, lambdaA * k));
+      pH2.push(poissonPmf(i, lambdaH * (1 - k)));
+      pA2.push(poissonPmf(i, lambdaA * (1 - k)));
+    }
+    let p1_gg = 0, p2_gg = 0, p1_3 = 0, p2_3 = 0, p11_gg = 0, p22_gg = 0;
+    for (let h1 = 0; h1 <= 5; h1++) {
+      for (let a1 = 0; a1 <= 5; a1++) {
+        const pFirst = pH1[h1] * pA1[a1];
+        for (let h2 = 0; h2 <= 5; h2++) {
+          for (let a2 = 0; a2 <= 5; a2++) {
+            const p = pFirst * pH2[h2] * pA2[a2];
+            const H = h1 + h2, A = a1 + a2;
+            const btts = H > 0 && A > 0;
+            const three = H + A >= 3;
+            if (H > A) {
+              if (btts) p1_gg += p;
+              if (three) p1_3 += p;
+              if (btts && h1 > a1) p11_gg += p;
+            } else if (H < A) {
+              if (btts) p2_gg += p;
+              if (three) p2_3 += p;
+              if (btts && h1 < a1) p22_gg += p;
+            }
+          }
+        }
+      }
+    }
+    return { p1_gg, p2_gg, p1_3, p2_3, p11_gg, p22_gg };
+  }
+
+  function buildModel(fixture, results) {
     const beforeDate = String(fixture.date || '').slice(0, 10);
     const homeStats = sideStats(fixture.home, results, beforeDate, 'home');
     const awayStats = sideStats(fixture.away, results, beforeDate, 'away');
@@ -251,8 +319,7 @@
     return {
       fixture, homeStats, awayStats, h2h: h2hFor(fixture, results),
       lambdaH, lambdaA, pHome, pDraw, pAway, pBtts, pOver25, pOver35, pOver45,
-      htft12Odds: clamp(round2(1 / htftRates.p12), 8, 25),
-      htft21Odds: clamp(round2(1 / htftRates.p21), 8, 25),
+      comboP: comboProbs(lambdaH, lambdaA),
       picks
     };
   }
@@ -340,40 +407,75 @@
     return res;
   }
 
+  /* Ludi tiket: rizičniji jer se na istom meču kombinuju dva realna, očekivana
+   * ishoda (favorit pobeđuje + golovi), npr. 1 + GG, HT/FT 1/1 + GG, 2 + 3+.
+   * Ne bira iznenađenja (preokrete, autsajdere), nego najverovatnije kombinacije. */
   function buildLudiTicket(models) {
     const cands = [];
     models.forEach((m) => {
-      const pre = m.pHome >= m.pAway
-        ? { label: 'HT/FT 1/2 (preokret: domaćin vodi na poluvremenu, gost pobeđuje)', type: 'preokret', odds: m.htft12Odds }
-        : { label: 'HT/FT 2/1 (preokret: gost vodi na poluvremenu, domaćin pobeđuje)', type: 'preokret', odds: m.htft21Odds };
-      cands.push({ model: m, pick: pre });
-      const five = m.picks.find((p) => p.key === '5+');
-      if (five && five.odds >= 3 && five.odds <= 20) {
-        cands.push({ model: m, pick: { label: five.label, type: 'pet', odds: five.odds } });
+      const cp = m.comboP;
+      const add = (parts, label, prob) => {
+        if (!(prob > 0.05)) return;
+        cands.push({
+          model: m,
+          pick: { parts, label, prob, odds: Math.max(1.1, round2(1 / Math.max(prob, 0.0001))) }
+        });
+      };
+      if (m.pHome >= 0.50) {
+        add(['1', 'GG'], '1 + GG (domaćin pobeđuje i oba tima daju gol)', cp.p1_gg);
+        add(['1', '3+'], '1 + 3+ (domaćin pobeđuje i 3+ gola)', cp.p1_3);
+        add(['HTFT:1/1', 'GG'], 'HT/FT 1/1 + GG (domaćin vodi na poluvremenu i pobeđuje + oba tima daju gol)', cp.p11_gg);
       }
-      const two = m.picks.find((p) => p.key === '2');
-      if (two && two.prob < 0.34 && two.odds >= 3 && two.odds <= 9) {
-        cands.push({ model: m, pick: { label: two.label, type: 'gost', odds: two.odds } });
+      if (m.pAway >= 0.47) {
+        add(['2', 'GG'], '2 + GG (gost pobeđuje i oba tima daju gol)', cp.p2_gg);
+        add(['2', '3+'], '2 + 3+ (gost pobeđuje i 3+ gola)', cp.p2_3);
+        add(['HTFT:2/2', 'GG'], 'HT/FT 2/2 + GG (gost vodi na poluvremenu i pobeđuje + oba tima daju gol)', cp.p22_gg);
       }
     });
-    const filtered = cands
-      .filter((c) => c.pick.odds >= 3.5 && c.pick.odds <= 20)
-      .sort((a, b) => b.pick.odds - a.pick.odds);
-    const legs = [], used = {}, types = {};
-    for (let i = 0; i < filtered.length && legs.length < 3; i++) {
-      const c = filtered[i];
-      if (used[c.model.fixture.key]) continue;
-      if (legs.length > 0 && types[c.pick.type]) continue;
-      legs.push(c); used[c.model.fixture.key] = true; types[c.pick.type] = true;
-    }
-    if (legs.length < 3) {
-      for (let i = 0; i < filtered.length && legs.length < 3; i++) {
-        const c = filtered[i];
+
+    const familyOf = (c) => (c.pick.parts || []).some((p) => String(p).indexOf('HTFT:') === 0) ? 'htft'
+      : (c.pick.parts || []).indexOf('GG') !== -1 ? 'gg'
+        : (c.pick.parts || []).indexOf('3+') !== -1 ? 'three' : 'other';
+    const pickLegs = (minOdds, maxOdds, target) => {
+      const list = cands
+        .filter((c) => c.pick.odds >= minOdds && c.pick.odds <= maxOdds)
+        .sort((a, b) => b.pick.prob - a.pick.prob);
+      const legs = [], used = {};
+      const families = {};
+      // Prvo biramo najverovatniju kombinaciju iz svake porodice (HT/FT, GG, 3+)
+      // da Ludi tiket ima raznovrsnost, a ne tri iste kombinacije.
+      ['htft', 'gg', 'three'].forEach((fam) => {
+        if (legs.length >= target) return;
+        const cand = list.find((c) => familyOf(c) === fam && !used[c.model.fixture.key]);
+        if (cand) { legs.push(cand); used[cand.model.fixture.key] = true; families[fam] = true; }
+      });
+      for (let i = 0; i < list.length && legs.length < target; i++) {
+        const c = list[i];
         if (used[c.model.fixture.key]) continue;
         legs.push(c); used[c.model.fixture.key] = true;
       }
+      return legs;
+    };
+
+    // Biramo kombinacije sa većom kvotom (2,4+) — to je "ludi" deo tiketa,
+    // ali i dalje najverovatnije kombinacije favorita (bez iznenađenja).
+    let legs = pickLegs(2.4, 5.5, 3);
+    if (legs.length < 3) {
+      const used = {};
+      legs.forEach((c) => { used[c.model.fixture.key] = true; });
+      const more = cands
+        .filter((c) => c.pick.odds >= 2.0 && c.pick.odds <= 8 && !used[c.model.fixture.key])
+        .sort((a, b) => b.pick.prob - a.pick.prob);
+      for (let i = 0; i < more.length && legs.length < 3; i++) {
+        if (used[more[i].model.fixture.key]) continue;
+        legs.push(more[i]); used[more[i].model.fixture.key] = true;
+      }
+    }
+    if (legs.length < 2) {
+      legs = pickLegs(1.8, 7, 2);
     }
     if (legs.length < 2) return null;
+
     legs.sort((a, b) => String(a.model.fixture.time || '').localeCompare(String(b.model.fixture.time || '')));
     const total = round2(legs.reduce((t, c) => t * c.pick.odds, 1));
     return { legs, total };
@@ -418,6 +520,16 @@
 
   /* ---------- Prikaz ---------- */
 
+  function outcomeBadge(outcome) {
+    const map = {
+      dobitak: ['outcome-win', 'Dobitak'],
+      gubitak: ['outcome-loss', 'Gubitak'],
+      vraceno: ['outcome-void', 'Vraćeno']
+    };
+    const item = map[outcome] || ['outcome-pending', 'Na čekanju'];
+    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+  }
+
   function tipCountText(n) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return n + ' tip';
@@ -425,65 +537,367 @@
     return n + ' tipova';
   }
 
-  function singleCardHtml(single) {
-    const f = single.model.fixture;
-    const p = single.pick;
+  function singleCardHtml(single, outcome) {
+    const m = single.match || {};
+    const shareId = 'auto-single-' + (m.home || '') + '-' + (m.away || '') + '-' + (m.date || '');
+    const shareText = [
+      m.home + ' – ' + m.away, single.label ? 'Tip: ' + single.label : '',
+      'Kvota: ' + Number(single.odds).toFixed(2),
+      m.date ? 'Početak: ' + fmtKickoff(m.date, m.time) : '',
+      single.analysis || ''
+    ].filter(Boolean).join('\n\n');
+    if (shareText) {
+      window.__SHARE_TEXTS = window.__SHARE_TEXTS || {};
+      window.__SHARE_TEXTS[shareId] = shareText;
+    }
     return (
       '<article class="tip-card auto-card">' +
-        '<div class="tip-top"><span class="auto-badge">Dnevni free tip</span>' +
-          '<span class="tip-comp">' + esc(f.league || 'Takmičenje') + '</span></div>' +
-        '<h3 class="tip-title">' + esc(f.home) + ' – ' + esc(f.away) + '</h3>' +
-        '<div class="tip-pick"><div><span>Tip</span><strong>' + esc(p.label) + '</strong></div>' +
-          '<div class="tip-odds"><span>Kvota</span><strong>' + p.odds.toFixed(2) + '</strong></div></div>' +
-        '<p class="tip-analysis">' + esc(formatAnalysis(single.model, p)) + '</p>' +
+        '<div class="tip-top"><span class="auto-badges"><span class="auto-badge">Dnevni free tip</span>' +
+          (outcome ? outcomeBadge(outcome) : '') + '</span>' +
+          '<span class="tip-comp">' + esc(m.league || 'Takmičenje') + '</span></div>' +
+        '<h3 class="tip-title">' + esc(m.home) + ' – ' + esc(m.away) + '</h3>' +
+        '<div class="tip-pick"><div><span>Tip</span><strong>' + esc(single.label) + '</strong></div>' +
+          '<div class="tip-odds"><span>Kvota</span><strong>' + Number(single.odds).toFixed(2) + '</strong></div></div>' +
+        '<p class="tip-analysis">' + esc(single.analysis || '') + '</p>' +
         '<div class="tip-foot"><span class="tip-kickoff">' + CLOCK_ICON +
-          esc(fmtKickoff(f.date, f.time)) + '</span>' +
-          '<span class="tip-published">Automatski iz dnevne ponude</span></div>' +
+          esc(fmtKickoff(m.date, m.time)) + '</span>' +
+          '<span class="tip-published">Automatski iz dnevne ponude</span>' +
+          '<button type="button" class="share-btn" data-share-id="' + esc(shareId) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>' +
+        '</div>' +
       '</article>'
     );
   }
 
   function legsHtml(legs) {
-    return legs.map((c) => {
-      const f = c.model.fixture;
-      const p = c.pick;
+    return legs.map((leg) => {
+      const m = leg.match || {};
       return (
         '<div class="ticket-leg">' +
-          '<div class="ticket-leg-head"><strong>' + esc(f.home) + ' – ' + esc(f.away) + '</strong>' +
-            '<span class="ticket-leg-odds">' + p.odds.toFixed(2) + '</span></div>' +
-          '<div class="ticket-leg-meta"><span>Tip: <b>' + esc(p.label) + '</b></span>' +
-            '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtKickoff(f.date, f.time)) + '</span></div>' +
+          '<div class="ticket-leg-head"><strong>' + esc(m.home) + ' – ' + esc(m.away) + '</strong>' +
+            '<span class="ticket-leg-odds">' + Number(leg.odds).toFixed(2) + '</span></div>' +
+          '<div class="ticket-leg-meta"><span>Tip: <b>' + esc(leg.label) + '</b></span>' +
+            '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtKickoff(m.date, m.time)) + '</span></div>' +
         '</div>'
       );
     }).join('');
   }
 
-  function ticketCardHtml(title, badge, ticket, extraClass) {
-    const first = ticket.legs[0].model.fixture;
+  function ticketCardHtml(title, badge, ticket, outcome, extraClass, footLabel) {
+    const legs = ticket.legs || [];
+    if (!legs.length) return '';
+    const first = legs[0].match || {};
     return (
       '<article class="tip-card ticket-card auto-card' + (extraClass ? ' ' + extraClass : '') + '">' +
-        '<div class="tip-top"><span class="ticket-badge">' + esc(badge) + '</span>' +
-          '<span class="tip-comp">' + tipCountText(ticket.legs.length) + '</span></div>' +
+        '<div class="tip-top"><span class="auto-badges"><span class="ticket-badge">' + esc(badge) + '</span>' +
+          (outcome ? outcomeBadge(outcome) : '') + '</span>' +
+          '<span class="tip-comp">' + tipCountText(legs.length) + '</span></div>' +
         '<h3 class="tip-title">' + esc(title) + '</h3>' +
-        '<div class="ticket-legs">' + legsHtml(ticket.legs) + '</div>' +
-        '<div class="ticket-total"><span>Ukupna kvota</span><strong>' + ticket.total.toFixed(2) + '</strong></div>' +
+        '<div class="ticket-legs">' + legsHtml(legs) + '</div>' +
+        '<div class="ticket-total"><span>Ukupna kvota</span><strong>' + Number(ticket.total).toFixed(2) + '</strong></div>' +
         '<div class="tip-foot"><span class="tip-kickoff">' + CLOCK_ICON +
           esc(fmtKickoff(first.date, first.time)) + '</span>' +
-          '<span class="tip-published">Procenjene kvote</span></div>' +
+          '<span class="tip-published">' + esc(footLabel || 'Procenjene kvote') + '</span></div>' +
       '</article>'
     );
   }
 
+  function comboCountText(n) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return n + ' kombinacija';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return n + ' kombinacije';
+    return n + ' kombinacija';
+  }
+
+  function legDetail(leg) {
+    const m = leg.match || {};
+    return m.home + ' – ' + m.away + ': ' + leg.label + ' @ ' + Number(leg.odds).toFixed(2);
+  }
+
+  function historyRowHtml(tag, isLudi, mainText, legs, outcome) {
+    const detail = legs && legs.length
+      ? '<div class="auto-history-legs">' + legs.map((leg) => esc(legDetail(leg))).join(' • ') + '</div>'
+      : '';
+    return (
+      '<div class="auto-history-row"><div class="auto-history-row-main">' +
+        '<span class="auto-history-tag' + (isLudi ? ' is-ludi' : '') + '">' + esc(tag) + '</span>' +
+        '<span>' + esc(mainText) + '</span>' + detail +
+      '</div>' + outcomeBadge(outcome) + '</div>'
+    );
+  }
+
+  function historyItemHtml(o) {
+    const out = o.outcomes || {};
+    const rows = [];
+    if (o.single_tip) {
+      const m = o.single_tip.match || {};
+      rows.push(historyRowHtml('Dnevni tip', false,
+        m.home + ' – ' + m.away + ': ' + o.single_tip.label + ' @ ' + Number(o.single_tip.odds).toFixed(2),
+        null, out.single));
+    }
+    if (o.standard_ticket && (o.standard_ticket.legs || []).length) {
+      rows.push(historyRowHtml('Tiket', false,
+        tipCountText(o.standard_ticket.legs.length) + ' • ukupna kvota ' + Number(o.standard_ticket.total).toFixed(2),
+        o.standard_ticket.legs, out.ticket));
+    }
+    if (o.ludi_ticket && (o.ludi_ticket.legs || []).length) {
+      rows.push(historyRowHtml('Ludi tiket', true,
+        comboCountText(o.ludi_ticket.legs.length) + ' • ukupna kvota ' + Number(o.ludi_ticket.total).toFixed(2),
+        o.ludi_ticket.legs, out.ludi));
+    }
+    if (!rows.length) return '';
+    return (
+      '<article class="auto-history-item">' +
+        '<div class="auto-history-head"><strong>' + esc(fmtDateSr(o.offer_date)) + '</strong></div>' +
+        rows.join('') +
+      '</article>'
+    );
+  }
+
+  function renderHistory(offers, today) {
+    const wrap = byId('autoFreeHistory');
+    const listEl = byId('autoFreeHistoryList');
+    if (!wrap || !listEl) return;
+    const items = (offers || []).filter((o) => o && (String(o.offer_date) < today || o.resolved));
+    if (!items.length) { wrap.hidden = true; listEl.innerHTML = ''; return; }
+    wrap.hidden = false;
+    listEl.innerHTML = items.map(historyItemHtml).join('');
+  }
+
+  function render(today, offer, offers, failed) {
+    const grid = byId('autoFreeGrid');
+    const dateEl = byId('autoFreeDate');
+    if (!grid) return;
+    if (dateEl) dateEl.textContent = fmtDateSr(offer ? offer.offer_date : today);
+
+    if (!offer) {
+      grid.innerHTML = failed
+        ? '<p class="auto-loading">Dnevna ponuda trenutno nije dostupna. Proveri internet vezu i osveži stranu.</p>'
+        : '<p class="auto-loading">Danas nema utakmica u dnevnoj ponudi za automatski izbor.</p>';
+    } else {
+      const out = offer.outcomes || {};
+      const parts = [];
+      if (offer.single_tip) parts.push(singleCardHtml(offer.single_tip, out.single));
+      if (offer.standard_ticket) parts.push(ticketCardHtml('Dnevni tiket', 'Tiket • kvota 5–10', offer.standard_ticket, out.ticket, '', 'Procenjene kvote'));
+      if (offer.ludi_ticket) parts.push(ticketCardHtml('Ludi tiket (kombinovani tipovi)', 'Ludi tiket', offer.ludi_ticket, out.ludi, 'is-ludi', 'Kombinovani tipovi na isti meč'));
+      grid.innerHTML = parts.length
+        ? parts.join('')
+        : '<p class="auto-loading">Dnevna ponuda trenutno ne može da napravi izbor. Pokušaj ponovo kasnije.</p>';
+    }
+    renderHistory(offers, today);
+  }
+
+  /* ---------- Beleženje ishoda ---------- */
+
+  function marketResult(part, r) {
+    const fhRaw = r.ft_home, faRaw = r.ft_away;
+    if (fhRaw === '' || faRaw === '' || fhRaw == null || faRaw == null) return null;
+    const fh = Number(fhRaw), fa = Number(faRaw);
+    if (!isFinite(fh) || !isFinite(fa)) return null;
+    const hasHt = r.ht_home !== '' && r.ht_away !== '' && r.ht_home != null && r.ht_away != null;
+    const hh = hasHt ? Number(r.ht_home) : NaN, ha = hasHt ? Number(r.ht_away) : NaN;
+    const tot = fh + fa;
+    switch (part) {
+      case '1': return fh > fa;
+      case 'X': return fh === fa;
+      case '2': return fh < fa;
+      case '1X': return fh >= fa;
+      case 'X2': return fa >= fh;
+      case '12': return fh !== fa;
+      case 'GG': return fh > 0 && fa > 0;
+      case '3+': return tot >= 3;
+      case '4+': return tot >= 4;
+      case '5+': return tot >= 5;
+      case 'U25': return tot <= 2;
+      case 'HTFT:1/1': return hasHt ? (hh > ha && fh > fa) : null;
+      case 'HTFT:2/2': return hasHt ? (hh < ha && fh < fa) : null;
+      case 'HTFT:1/2': return hasHt ? (hh > ha && fh < fa) : null;
+      case 'HTFT:2/1': return hasHt ? (hh < ha && fh > fa) : null;
+      case 'HTFT:X/1': return hasHt ? (hh === ha && fh > fa) : null;
+      case 'HTFT:X/2': return hasHt ? (hh === ha && fh < fa) : null;
+      default: return null;
+    }
+  }
+
+  function loadResultsForOffers(offers) {
+    const need = {};
+    offers.forEach((o) => {
+      ['single_tip', 'standard_ticket', 'ludi_ticket'].forEach((k) => {
+        const part = o[k];
+        if (!part) return;
+        const legs = k === 'single_tip' ? [part] : (part.legs || []);
+        legs.forEach((leg) => {
+          const m = (leg && leg.match) || {};
+          if (m.folder && m.season) need[m.folder + '|' + m.season] = { folder: m.folder, season: m.season };
+        });
+      });
+    });
+    return mapLimit(Object.keys(need), Math.min(CONCURRENCY, 6), async (key) => {
+      const item = need[key];
+      const rows = parseCsv(await getText(BASE + item.folder + '/results_' + item.season + '.csv'));
+      return {
+        folder: item.folder,
+        rows: rows.filter((x) => x.ft_home !== '' && x.ft_away !== '' && x.ft_home != null && x.ft_away != null)
+      };
+    }).then((settled) => settled.filter((x) => x.status === 'fulfilled').map((x) => x.value));
+  }
+
+  function buildResultsIndex(settled) {
+    const index = new Map();
+    settled.forEach((item) => {
+      (item.rows || []).forEach((r) => {
+        const key = item.folder + '|' + norm(r.home) + '|' + norm(r.away);
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(r);
+      });
+    });
+    return index;
+  }
+
+  function findResult(index, match) {
+    const m = match || {};
+    const key = (m.folder || '') + '|' + norm(m.home) + '|' + norm(m.away);
+    const rows = index.get(key);
+    if (!rows || !rows.length) return null;
+    const target = String(m.date || '').slice(0, 10);
+    const exact = rows.find((r) => String(r.date || '').slice(0, 10) === target);
+    if (exact) return exact;
+    // Dozvoli pomeraj termina ±1 dan (ali ne starije susrete).
+    const t = Date.parse(target + 'T00:00:00Z');
+    if (!isFinite(t)) return null;
+    const near = rows.filter((r) => {
+      const d = Date.parse(String(r.date || '').slice(0, 10) + 'T00:00:00Z');
+      return isFinite(d) && Math.abs(d - t) <= 86400000;
+    });
+    return near.length === 1 ? near[0] : null;
+  }
+
+  function resolveLegsOutcome(legs, index, isLudi) {
+    let anyLost = false, anyPending = false, anyVoid = false, count = 0;
+    legs.forEach((leg) => {
+      count++;
+      const r = findResult(index, leg.match);
+      if (!r) { anyPending = true; return; }
+      const parts = isLudi ? (leg.parts || []) : [leg.market];
+      let lost = false, unknown = false;
+      parts.forEach((part) => {
+        const v = marketResult(part, r);
+        if (v === false) lost = true;
+        else if (v === null) unknown = true;
+      });
+      if (lost) anyLost = true;
+      else if (unknown) anyVoid = true;
+    });
+    if (!count) return 'na cekanju';
+    if (anyLost) return 'gubitak';
+    if (anyPending) return 'na cekanju';
+    if (anyVoid) return 'vraceno';
+    return 'dobitak';
+  }
+
+  function computeOutcomes(offer, index) {
+    const outcomes = Object.assign({}, offer.outcomes || {});
+    if (offer.single_tip) {
+      const r = findResult(index, offer.single_tip.match);
+      const v = r ? marketResult(offer.single_tip.market, r) : null;
+      outcomes.single = v === true ? 'dobitak' : v === false ? 'gubitak' : (r ? 'vraceno' : 'na cekanju');
+    }
+    if (offer.standard_ticket) outcomes.ticket = resolveLegsOutcome(offer.standard_ticket.legs || [], index, false);
+    if (offer.ludi_ticket) outcomes.ludi = resolveLegsOutcome(offer.ludi_ticket.legs || [], index, true);
+    const present = [];
+    if (offer.single_tip) present.push('single');
+    if (offer.standard_ticket) present.push('ticket');
+    if (offer.ludi_ticket) present.push('ludi');
+    const resolved = present.length > 0 && present.every((k) => outcomes[k] && outcomes[k] !== 'na cekanju');
+    return { outcomes, resolved };
+  }
+
+  async function fetchOffers() {
+    if (!HAS_DB) return [];
+    try {
+      const rows = await supa('/rest/v1/daily_offers?select=*&order=offer_date.desc&limit=' + HISTORY_LIMIT);
+      return Array.isArray(rows) ? rows : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  async function ensureOffer(data) {
+    if (!HAS_DB) {
+      return {
+        offer_date: data.offer_date, single_tip: data.single_tip,
+        standard_ticket: data.standard_ticket, ludi_ticket: data.ludi_ticket,
+        outcomes: {}, resolved: false
+      };
+    }
+    try {
+      const existing = await supa('/rest/v1/daily_offers?select=*&offer_date=eq.' + encodeURIComponent(data.offer_date));
+      if (Array.isArray(existing) && existing.length) return existing[0];
+      const saved = await supa('/rest/v1/rpc/save_daily_offer', {
+        method: 'POST',
+        body: {
+          p_offer_date: data.offer_date, p_single: data.single_tip,
+          p_ticket: data.standard_ticket, p_ludi: data.ludi_ticket
+        }
+      });
+      return Array.isArray(saved) && saved.length ? saved[0] : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function saveOutcomes(offer, outcomes, resolved) {
+    if (!HAS_DB || !offer.id) return null;
+    try {
+      const rows = await supa('/rest/v1/rpc/set_daily_offer_outcomes', {
+        method: 'POST',
+        body: { p_id: offer.id, p_outcomes: outcomes, p_resolved: resolved }
+      });
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function resolveOffers(offers, today) {
+    if (!HAS_DB) return offers;
+    const pending = offers.filter((o) => o && o.id && !o.resolved && String(o.offer_date) <= today);
+    if (!pending.length) return offers;
+    let settled;
+    try {
+      settled = await loadResultsForOffers(pending);
+    } catch (err) {
+      return offers;
+    }
+    const index = buildResultsIndex(settled);
+    for (let i = 0; i < pending.length; i++) {
+      const o = pending[i];
+      const res = computeOutcomes(o, index);
+      const sameOutcomes = JSON.stringify(res.outcomes) === JSON.stringify(o.outcomes || {});
+      if (sameOutcomes && res.resolved === !!o.resolved) continue;
+      const saved = await saveOutcomes(o, res.outcomes, res.resolved);
+      o.outcomes = saved && saved.outcomes ? saved.outcomes : res.outcomes;
+      o.resolved = saved ? !!saved.resolved : res.resolved;
+    }
+    return offers;
+  }
+
   /* ---------- Učitavanje i generisanje ---------- */
 
-  async function generate() {
+  function matchInfo(f) {
+    return {
+      date: f.date, time: f.time || '', home: f.home, away: f.away,
+      league: f.league || '', folder: f.folder || '', season: f.season || ''
+    };
+  }
+
+  async function buildOffer() {
     const summary = JSON.parse(await getText(BASE + 'build_summary.json'));
     const leagues = Array.isArray(summary.leagues) ? summary.leagues : [];
     const season = summary.season || '2627';
 
     const fixtureSettled = await mapLimit(leagues, CONCURRENCY, async (league) => {
       const rows = parseCsv(await getText(BASE + league.folder + '/fixtures_' + season + '.csv'));
-      return rows.map((x) => Object.assign({}, x, { league: league.league, folder: league.folder }));
+      return rows.map((x) => Object.assign({}, x, { league: league.league, folder: league.folder, season }));
     });
     const allFixtures = fixtureSettled.flatMap((x) => (x.status === 'fulfilled' ? x.value : []));
 
@@ -496,7 +910,7 @@
       const list = allFixtures.filter((x) => String(x.date || '').slice(0, 10) === d);
       if (list.length) { date = d; fixtures = list; break; }
     }
-    if (!fixtures.length) return { date: start, fixtures: [], models: [] };
+    if (!fixtures.length) return null;
 
     fixtures = fixtures.map((x) => Object.assign({}, x, {
       key: norm(x.home) + '|' + norm(x.away) + '|' + String(x.date || '')
@@ -521,55 +935,87 @@
     });
     const results = dedupeResults(resultSettled.flatMap((x) => (x.status === 'fulfilled' ? x.value : [])));
 
-    // Koliko često se dešava preokret HT/FT 1/2 i 2/1 (za procenu kvote na Ludom tiketu).
-    let htTotal = 0, ht12 = 0, ht21 = 0;
-    results.forEach((x) => {
-      if (x.ht_home === '' || x.ht_away === '' || x.ht_home == null || x.ht_away == null) return;
-      htTotal++;
-      const hh = Number(x.ht_home), ha = Number(x.ht_away), fh = Number(x.ft_home), fa = Number(x.ft_away);
-      if (hh > ha && fh < fa) ht12++;
-      if (hh < ha && fh > fa) ht21++;
-    });
-    const smooth = (count) => (htTotal ? (count + 2) / (htTotal + 40) : 0.06);
-    const htftRates = { p12: smooth(ht12), p21: smooth(ht21) };
-
-    const models = fixtures.map((f) => buildModel(f, results, htftRates));
+    const models = fixtures.map((f) => buildModel(f, results));
     const single = pickSingleTip(models);
     const ticket = single ? buildStandardTicket(models, single.model.fixture.key) : buildStandardTicket(models, null);
     const ludi = buildLudiTicket(models);
-    return { date, fixtures, models, single, ticket, ludi };
+
+    const offer = { offer_date: date, single_tip: null, standard_ticket: null, ludi_ticket: null };
+    if (single) {
+      const m = matchInfo(single.model.fixture);
+      offer.single_tip = {
+        match: m, market: single.pick.key, label: single.pick.label,
+        odds: single.pick.odds, prob: round2(single.pick.prob),
+        analysis: formatAnalysis(single.model, single.pick)
+      };
+    }
+    if (ticket) {
+      offer.standard_ticket = {
+        legs: ticket.legs.map((c) => ({
+          match: matchInfo(c.model.fixture), market: c.pick.key,
+          label: c.pick.label, odds: c.pick.odds
+        })),
+        total: ticket.total
+      };
+    }
+    if (ludi) {
+      offer.ludi_ticket = {
+        legs: ludi.legs.map((c) => ({
+          match: matchInfo(c.model.fixture), parts: c.pick.parts,
+          label: c.pick.label, odds: c.pick.odds
+        })),
+        total: ludi.total
+      };
+    }
+    return offer;
   }
 
-  function render(data) {
-    const grid = byId('autoFreeGrid');
-    const dateEl = byId('autoFreeDate');
-    if (!grid) return;
-    if (dateEl) dateEl.textContent = fmtDateSr(data.date);
-
-    if (!data.fixtures || !data.fixtures.length) {
-      grid.innerHTML = '<p class="auto-loading">Danas nema utakmica u dnevnoj ponudi za automatski izbor.</p>';
-      return;
-    }
-    const parts = [];
-    if (data.single) parts.push(singleCardHtml(data.single));
-    if (data.ticket) parts.push(ticketCardHtml('Dnevni tiket', 'Tiket • kvota 5–10', data.ticket, ''));
-    if (data.ludi) parts.push(ticketCardHtml('Ludi tiket (rizični tipovi)', 'Ludi tiket', data.ludi, 'is-ludi'));
-
-    if (!parts.length) {
-      grid.innerHTML = '<p class="auto-loading">Dnevna ponuda trenutno ne može da napravi izbor. Pokušaj ponovo kasnije.</p>';
-      return;
-    }
-    grid.innerHTML = parts.join('');
-  }
-
-  function init() {
+  async function init() {
     const grid = byId('autoFreeGrid');
     if (!grid) return;
     grid.innerHTML = '<p class="auto-loading">Učitavam dnevnu ponudu i rezultate…</p>';
-    generate().then(render).catch(() => {
-      grid.innerHTML = '<p class="auto-loading">Dnevna ponuda trenutno nije dostupna. Proveri internet vezu i osveži stranu.</p>';
-    });
+    const today = belgradeDate();
+    let offer = null, offers = [], failed = false;
+    try {
+      const built = await buildOffer();
+      if (built) offer = await ensureOffer(built);
+    } catch (err) {
+      failed = true;
+    }
+    try {
+      offers = await fetchOffers();
+      if (offer && offer.id && !offers.some((o) => o.id === offer.id)) offers.unshift(offer);
+      offers = await resolveOffers(offers, today);
+      if (offer && offer.id) {
+        const fresh = offers.find((o) => o.id === offer.id);
+        if (fresh) offer = fresh;
+      } else if (!offer) {
+        offer = offers.find((o) => String(o.offer_date) === today) || null;
+      }
+    } catch (err) {
+      // Istorija nije obavezna za prikaz današnje ponude.
+    }
+    render(today, offer, offers, failed);
   }
+
+  async function shareAnalysisText(id, btn) {
+    const text = (window.__SHARE_TEXTS || {})[id] || '';
+    if (!text) return;
+    const original = btn ? btn.innerHTML : '';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'MILICA GELUK Football Tips', text });
+        return;
+      }
+    } catch (e) { /* korisnik otkazao ili nije podržano */ }
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn) { btn.innerHTML = SHARE_ICON + ' Kopirano'; setTimeout(() => { btn.innerHTML = original; }, 1500); }
+    } catch (e) {
+      window.prompt('Kopiraj tekst:', text);
+    }
+  }
+  if (!window.shareAnalysisText) window.shareAnalysisText = shareAnalysisText;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
