@@ -113,20 +113,46 @@ window.APP_CONFIG = {
   else run();
 })();
 
-/* Ukloni uspješnost free tipova sa vrha; preimenuj sekciju. */
+/* Prikazi uspesnost besplatnih tipova u sekciji "Istorija free tipova". */
 (function () {
-  function run() {
-    var freeStats = document.getElementById('freeStatsTop');
-    if (freeStats) {
-      var c = freeStats.closest ? freeStats.closest('.stat-card') : null;
-      if (c) c.remove();
-    }
-    var freeSection = document.getElementById('free');
-    if (freeSection) {
-      var h = freeSection.querySelector('h2, h3');
-      if (h) h.textContent = 'Istorija free tipova';
-    }
+  function mount() {
+    var section = document.getElementById('tipovi');
+    if (!section || document.getElementById('freeStatsTop')) return;
+    var card = document.createElement('div');
+    card.className = 'stat-card';
+    card.style.cssText = 'margin-bottom:18px;background:var(--card,#0f211c);border:1px solid var(--line,rgba(255,255,255,0.09));border-radius:12px;padding:18px 20px';
+    card.innerHTML =
+      '<h3 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#9fb4ad)">Uspesnost besplatnih tipova</h3>' +
+      '<div id="freeStatsTop" style="color:#dbe7e1;font-size:15px;font-weight:600"></div>';
+    var grid = section.querySelector('#freeTipsGrid');
+    var container = section.querySelector('.container');
+    if (grid && grid.parentNode) grid.parentNode.insertBefore(card, grid);
+    else if (container) container.appendChild(card);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
+
+  function paint(rows) {
+    var el = document.getElementById('freeStatsTop');
+    if (!el || !Array.isArray(rows)) return;
+    var wins = rows.filter(function (t) { return t.outcome === 'dobitak'; }).length;
+    var losses = rows.filter(function (t) { return t.outcome === 'gubitak'; }).length;
+    var resolved = wins + losses;
+    var pct = resolved ? Math.round(wins / resolved * 100) : null;
+    el.innerHTML = '<div class="vip-stats-line"><strong style="color:var(--gold,#f2c14e)">Uspesnost besplatnih tipova:</strong> ' +
+      (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' resenih)' : 'Jos nema resenih besplatnih tipova.') +
+      '</div>';
+  }
+
+  function load() {
+    var el = document.getElementById('freeStatsTop');
+    if (!el || el.innerHTML.trim()) return;
+    var cfg = window.APP_CONFIG || {};
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+    fetch(cfg.SUPABASE_URL + '/rest/v1/tips?select=outcome&status=eq.published&access=eq.free', {
+      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY }
+    }).then(function (r) { return r.json(); }).then(paint).catch(function () {});
+  }
+
+  function start() { mount(); setTimeout(load, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
