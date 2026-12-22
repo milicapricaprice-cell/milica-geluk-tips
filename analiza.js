@@ -161,7 +161,7 @@
       card.appendChild(el('h4', '', fixture.home + ' – ' + fixture.away));
       card.appendChild(el('div', 'an-meta', (fixture.league || 'Takmičenje') + ' • ' + (fixture.date || '') + (fixture.time ? ' • ' + fixture.time : '')));
       rows.forEach((x) => card.appendChild(el('div', 'an-result', options.rowText(x))));
-      card.appendChild(el('span', 'an-badge', options.badge(rows.length)));
+      card.appendChild(el('span', 'an-badge', options.badge(rows.length, entry)));
       card.appendChild(el('div', 'an-cue', 'Dodirni za kompletnu statistiku i H2H'));
       container.appendChild(card);
     });
@@ -208,6 +208,77 @@
       btn.addEventListener('click', () => openDetails(f));
       box.appendChild(btn);
     });
+  }
+
+  /* ---------- Nizovi timova i H2H favorit ---------- */
+
+  const STREAK_MIN = 5;
+  const H2H_RECENT = 6;
+
+  function dedupeGames(list) {
+    const seen = new Set();
+    return list.filter((x) => {
+      const key = [x.date || '', norm(x.home), norm(x.away), x.ft_home, x.ft_away].join('|');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  function matchLineFor(x, team) {
+    const isHome = norm(x.home) === norm(team);
+    const own = Number(isHome ? x.ft_home : x.ft_away);
+    const opp = Number(isHome ? x.ft_away : x.ft_home);
+    const outcome = own > opp ? 'pobeda' : own < opp ? 'poraz' : 'nerešeno';
+    return (x.date || 'Datum nije naveden') + ': ' + x.home + ' ' + x.ft_home + ':' + x.ft_away + ' ' + x.away + ' (' + outcome + ')';
+  }
+
+  function teamStreak(fixture, team, history) {
+    const key = norm(team);
+    const games = dedupeGames(history.filter((x) => {
+      if (fixture.date && x.date && String(x.date).slice(0, 10) >= String(fixture.date).slice(0, 10)) return false;
+      return (norm(x.home) === key || norm(x.away) === key) && x.ft_home !== '' && x.ft_away !== '';
+    })).sort(byDateDesc);
+    if (games.length < STREAK_MIN) return null;
+    const resultOf = (x) => {
+      const isHome = norm(x.home) === key;
+      const own = Number(isHome ? x.ft_home : x.ft_away);
+      const opp = Number(isHome ? x.ft_away : x.ft_home);
+      return own > opp ? 'win' : own < opp ? 'loss' : 'draw';
+    };
+    const first = resultOf(games[0]);
+    if (first !== 'win' && first !== 'loss') return null;
+    let count = 0;
+    while (count < games.length && resultOf(games[count]) === first) count++;
+    if (count < STREAK_MIN) return null;
+    const rows = games.slice(0, Math.min(Math.max(count, H2H_RECENT), 10)).map((x) => matchLineFor(x, team));
+    return { team: team, type: first, count: count, rows: rows };
+  }
+
+  function h2hFavorite(fixture, history) {
+    const meetings = dedupeGames(history.filter((x) => samePair(fixture.home, fixture.away, x.home, x.away))).sort(byDateDesc);
+    if (meetings.length < 3) return null;
+    const recent = meetings.slice(0, H2H_RECENT);
+    let homeWins = 0;
+    let awayWins = 0;
+    let draws = 0;
+    recent.forEach((x) => {
+      const homeIsFixtureHome = norm(x.home) === norm(fixture.home);
+      const homeGoals = Number(x.ft_home);
+      const awayGoals = Number(x.ft_away);
+      const fixtureHomeGoals = homeIsFixtureHome ? homeGoals : awayGoals;
+      const fixtureAwayGoals = homeIsFixtureHome ? awayGoals : homeGoals;
+      if (fixtureHomeGoals > fixtureAwayGoals) homeWins++;
+      else if (fixtureHomeGoals < fixtureAwayGoals) awayWins++;
+      else draws++;
+    });
+    if (homeWins >= 3 && homeWins - awayWins >= 2) {
+      return { team: fixture.home, wins: homeWins, losses: awayWins, draws: draws, total: recent.length, rows: recent };
+    }
+    if (awayWins >= 3 && awayWins - homeWins >= 2) {
+      return { team: fixture.away, wins: awayWins, losses: homeWins, draws: draws, total: recent.length, rows: recent };
+    }
+    return null;
   }
 
   /* ---------- Detalji i proračun za jedan meč ---------- */
@@ -341,6 +412,8 @@
     const outThree = byId('anThree');
     const outGg = byId('anGg');
     const outHtgg = byId('anHtgg');
+    const outStreaks = byId('anStreaks');
+    const outH2hFav = byId('anH2hFav');
     const fixtureBox = byId('anFixtures');
     const h2hOut = byId('anH2h');
     if (!btn || !statusEl || !dateInput) return;
@@ -353,6 +426,8 @@
     if (outThree) outThree.textContent = 'Učitavam i obrađujem utakmice…';
     if (outGg) outGg.textContent = 'Učitavam…';
     if (outHtgg) outHtgg.textContent = 'Učitavam…';
+    if (outStreaks) outStreaks.textContent = 'Učitavam…';
+    if (outH2hFav) outH2hFav.textContent = 'Učitavam…';
     if (fixtureBox) fixtureBox.textContent = 'Učitavam…';
     if (h2hOut) h2hOut.textContent = 'Učitavam…';
 
@@ -375,6 +450,8 @@
         if (outThree) outThree.textContent = 'Nema utakmica za izabrani datum u rasporedu ove baze.';
         if (outGg) outGg.textContent = 'Nema utakmica za izabrani datum.';
         if (outHtgg) outHtgg.textContent = 'Nema utakmica za izabrani datum.';
+        if (outStreaks) outStreaks.textContent = 'Nema utakmica za izabrani datum.';
+        if (outH2hFav) outH2hFav.textContent = 'Nema utakmica za izabrani datum.';
         if (fixtureBox) fixtureBox.textContent = 'Nema utakmica za izabrani datum.';
         if (h2hOut) h2hOut.textContent = 'Nema utakmica za izabrani datum.';
         statusEl.textContent = 'Završeno. Učitano ' + (leagues.length - failedFixtures) + '/' + leagues.length +
@@ -440,6 +517,8 @@
       const hits = [];
       const ggHits = [];
       const htGgHits = [];
+      const streakHits = [];
+      const favHits = [];
       fixtures.forEach((f) => {
         const h = history.filter((x) => samePair(f.home, f.away, x.home, x.away));
         const qualifying = h.filter((x) => Number(x.ft_home) + Number(x.ft_away) >= 3).sort(byDateDesc);
@@ -448,6 +527,18 @@
         if (qualifying.length) hits.push({ fixture: f, rows: qualifying });
         if (gg.length) ggHits.push({ fixture: f, rows: gg });
         if (htgg.length) htGgHits.push({ fixture: f, rows: htgg });
+        const streaks = [f.home, f.away].map((team) => teamStreak(f, team, history)).filter(Boolean);
+        if (streaks.length) {
+          streakHits.push({ fixture: f, rows: streaks.reduce((all, s) => all.concat(s.rows), []), streaks: streaks });
+        }
+        const fav = h2hFavorite(f, history);
+        if (fav) {
+          favHits.push({
+            fixture: f,
+            rows: fav.rows.map((x) => (x.date || 'Datum nije naveden') + ': ' + x.home + ' ' + x.ft_home + ':' + x.ft_away + ' ' + x.away),
+            favorite: fav
+          });
+        }
       });
 
       if (outThree) {
@@ -473,12 +564,31 @@
         });
       }
 
+      if (outStreaks) {
+        renderHits(outStreaks, streakHits, {
+          empty: 'Nije pronađen nijedan tim sa nizom od bar 5 pobeda ili poraza pred izabrani datum.',
+          rowText: (x) => x,
+          badge: (n, entry) => entry.streaks.map((s) => s.team + ' – ' + s.count + (s.type === 'win' ? ' pobeda u nizu' : ' poraza u nizu')).join(' • ')
+        });
+      }
+      if (outH2hFav) {
+        renderHits(outH2hFav, favHits, {
+          empty: 'Nije pronađen nijedan par sa jasnim H2H favoritom u dostupnim podacima.',
+          rowText: (x) => x,
+          badge: (n, entry) => {
+            const fav = entry.favorite;
+            return fav.team + ' – H2H favorit (' + fav.wins + ' pobeda od ' + fav.total + ' poslednjih susreta)';
+          }
+        });
+      }
+
       const warnings = (failedFixtures || failedResults || failedArchive)
         ? '\nUpozorenje: ' + failedFixtures + ' rasporeda, ' + failedResults + ' tekućih rezultata i ' + failedArchive + ' arhivskih fajlova nisu bili dostupni.'
         : '';
       const lastSeason = seasons[seasons.length - 1] || '2026-27';
       statusEl.textContent = '3/3 Završeno. Raspored: ' + fixtures.length + ' utakmica. Prikazano: ' + hits.length +
-        ' parova 3+, ' + ggHits.length + ' GG parova i ' + htGgHits.length + ' H1 GG parova. H2H pregled prikazan za ' + fixtures.length + ' parova.\n' +
+        ' parova 3+, ' + ggHits.length + ' GG parova, ' + htGgHits.length + ' H1 GG parova, ' + streakHits.length +
+        ' parova sa nizom tima i ' + favHits.length + ' H2H favorita. H2H pregled prikazan za ' + fixtures.length + ' parova.\n' +
         'Istorijski rezultati: ' + archiveHistory.length + ' pronađenih zapisa iz arhive + ' + currentHistory.length + ' iz tekuće baze.\n' +
         'Arhiva pokriva Englesku, Nemačku, Španiju, Italiju i Francusku od 2010/11. do ' + lastSeason + '; ostale lige imaju samo dostupne rezultate iz tekuće baze.' +
         warnings +
@@ -489,6 +599,8 @@
       if (outThree) outThree.textContent = 'Pretraga nije završena.';
       if (outGg) outGg.textContent = 'Pretraga nije završena.';
       if (outHtgg) outHtgg.textContent = 'Pretraga nije završena.';
+      if (outStreaks) outStreaks.textContent = 'Pretraga nije završena.';
+      if (outH2hFav) outH2hFav.textContent = 'Pretraga nije završena.';
       if (fixtureBox) fixtureBox.textContent = 'Pretraga nije završena.';
       if (h2hOut) h2hOut.textContent = 'Pretraga nije završena.';
     } finally {
