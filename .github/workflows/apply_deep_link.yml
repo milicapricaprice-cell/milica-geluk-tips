@@ -1,0 +1,27 @@
+name: Apply deep link update
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - patch_deep_link.py
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python patch_deep_link.py
+      - name: Remove patch script and workflow
+        run: |
+          rm -f patch_deep_link.py
+          rm -f .github/workflows/apply_deep_link.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply deep link update" || echo "nothing to commit"
+          git push
