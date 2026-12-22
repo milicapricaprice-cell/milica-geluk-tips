@@ -87,7 +87,7 @@
           <div>
             <p class="section-kicker">Besplatno</p>
             <h2>Analiza utakmica</h2>
-            <p class="section-sub">Izdvajanje parova sa 3+ golova, GG, GG u prvom poluvremenu, nizova timova i H2H favorita za izabrani datum.</p>
+            <p class="section-sub">Izdvajanje parova sa 3+ golova, GG, GG u prvom poluvremenu, nizova timova, H2H favorita, velikih prelaza, timova sa puno nerešenih i Under timova za izabrani datum.</p>
           </div>
         </div>
         <details class="an-collapse" open>
@@ -124,6 +124,23 @@
               <h3>H2H favorit</h3>
               <p class="an-hint">Parovi u kojima je jedan tim u poslednjih do 6 međusobnih susreta ostvario najmanje 3 pobede i najmanje 2 pobede više od protivnika.</p>
               <div id="anH2hFav" class="an-list an-list-scroll"></div>
+            </div>
+          </div>
+          <div class="an-grid">
+            <div class="an-card">
+              <h3>Veliki prelazi</h3>
+              <p class="an-hint">Parovi koji su u međusobnim susretima imali preokret: HT/FT 1/2 ili 2/1 (jedan tim je vodio na poluvremenu, drugi je pobedio na kraju).</p>
+              <div id="anComeback" class="an-list an-list-scroll"></div>
+            </div>
+            <div class="an-card">
+              <h3>Nerešeni</h3>
+              <p class="an-hint">Timovi sa puno nerešenih: bar 4 nerešene u poslednjih do 10 utakmica (minimum 5 odigranih).</p>
+              <div id="anDraws" class="an-list an-list-scroll"></div>
+            </div>
+            <div class="an-card">
+              <h3>Under (malo primljenih golova)</h3>
+              <p class="an-hint">Timovi koji u poslednjih do 5 utakmica primaju u proseku 0-1 gol po meču (minimum 3 odigrane).</p>
+              <div id="anUnder" class="an-list an-list-scroll"></div>
             </div>
           </div>
           <div class="an-card">
@@ -432,7 +449,7 @@
   <script src="./app.js?v=13"></script>
   <script src="./kontakt.js?v=12"></script>
   <script src="./telefon.js?v=8"></script>
-  <script src="./analiza.js?v=5"></script>
+  <script src="./analiza.js?v=6"></script>
   <script src="./autofill.js?v=4"></script>
 </body>
 </html>
