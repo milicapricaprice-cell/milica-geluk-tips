@@ -1,0 +1,29 @@
+name: Apply restore styles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - restore_styles.py
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python restore_styles.py
+      - name: Remove patch script and workflow
+        run: |
+          rm -f restore_styles.py
+          rm -f .github/workflows/apply_restore_styles.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Restore styles.css" || echo "nothing to commit"
+          git push
