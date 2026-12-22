@@ -1,6 +1,0 @@
-su podešeni, radi sa localStorage-om (demo podaci).
- *
- * Ovaj fajl je namerno organizovan po sekcijama. Svaka funkcija je
- * samostalna i komentarisana. Zavisnosti su minimalne: supabase-js
- * (CDN), Chart.js (CDN) i lokalni config.js.
- */

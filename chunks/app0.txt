@@ -1,5 +1,0 @@
-/* MILICA GELUK | Football Tips — aplikacija
- *
- * Radi u dva režima:
- *  1) Supabase režim  — kada su SUPABASE_URL i SUPABASE_ANON_KEY podešeni u config.js.
- *  2) Lokalni demo režim — kada
