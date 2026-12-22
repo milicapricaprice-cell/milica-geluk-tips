@@ -961,6 +961,8 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path>' +
     '<path d="M16 6l-4-4-4 4"></path><path d="M12 2v13"></path></svg>';
 
+  const SITE_URL = 'https://milicapricaprice-cell.github.io/milica-geluk-tips/';
+
   const LOCK_ICON =
     '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect>' +
@@ -1009,13 +1011,14 @@
   }
 
   async function shareAnalysisText(id, btn) {
-    const text = (window.__SHARE_TEXTS || {})[id] || '';
-    if (!text) return;
+    const baseText = (window.__SHARE_TEXTS || {})[id] || '';
+    if (!baseText) return;
+    const text = baseText.indexOf(SITE_URL) !== -1 ? baseText : baseText + '\n\n' + SITE_URL;
     const original = btn ? btn.innerHTML : '';
     let shared = false;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'MILICA GELUK Football Tips', text });
+        await navigator.share({ title: 'MILICA GELUK Football Tips', text, url: SITE_URL });
         shared = true;
       } catch (e) { /* korisnik otkazao ili nije podržano */ }
     }
