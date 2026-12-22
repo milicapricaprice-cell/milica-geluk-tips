@@ -1,0 +1,1 @@
+open('patch_deep_link.py').read() if False else None
