@@ -105,6 +105,15 @@
     });
   }
 
+  function sortTipsNewest(tips) {
+    return (Array.isArray(tips) ? tips.slice() : []).sort((a, b) => {
+      const ka = a.kickoff_at ? new Date(a.kickoff_at).getTime() : -Infinity;
+      const kb = b.kickoff_at ? new Date(b.kickoff_at).getTime() : -Infinity;
+      if (ka !== kb) return kb - ka;
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    });
+  }
+
   function initialsOf(profile) {
     const source = (profile && (profile.full_name || profile.email)) || '?';
     const parts = String(source).trim().split(/\s+/).filter(Boolean);
@@ -710,7 +719,7 @@
 
   async function refreshTips() {
     const free = await backend.fetchFreeTips();
-    state.freeTips = sortTips(free);
+    state.freeTips = sortTipsNewest(free);
     if (canSeeVip()) {
       try {
         state.vipTips = sortTips(await backend.fetchVipTips());
