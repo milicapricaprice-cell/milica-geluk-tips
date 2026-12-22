@@ -10,6 +10,7 @@ Podatke čuva u Supabase (Auth + Postgres + RLS), a kada Supabase nije podešen 
 | `index.html`, `styles.css`, `app.js` | Frontend (bez build koraka) |
 | `config.js` | Supabase URL, anon ključ i planovi članstva |
 | `supabase/migrations/20261220000001_init.sql` | Tabele, RLS pravila, trigeri i početni tipovi |
+| `supabase/migrations/20261222000001_vip_tickets.sql` | Tabela `vip_tickets` (VIP tiket sa 2 tipa) |
 | `.github/workflows/deploy.yml` | Automatsko objavljivanje na GitHub Pages |
 | `tests/mock-supabase-server.mjs` | Mock Supabase server za lokalno testiranje (ne objavljuje se) |
 
@@ -41,6 +42,7 @@ update public.profiles set role = 'admin' where email = 'tvoj@email.com';
 - **Registracija** kreira nalog u Supabase Auth. Triger automatski upisuje red u `profiles` sa ulogom `user`.
 - **Admin panel** je sakriven običnim korisnicima, a sve izmene tipova i članarina dodatno štiti RLS: samo `profiles.role = 'admin'` može da upisuje, menja i briše.
 - **VIP tipovi** se ne šalju neovlašćenim korisnicima. RLS politika `tips_select_allowed` pušta red samo ako je tip besplatan i objavljen, ili je korisnik admin, ili ima članarinu sa statusom `active` i datumom u opsegu `starts_at .. expires_at`.
+- **VIP tiketi** (`vip_tickets`) su takođe zaštićeni RLS-om: vide ih admin i članovi sa aktivnom članarinom, a menja ih samo admin.
 - **Članarine** vidi samo vlasnik i admin. Korisnik ne može sam sebi da doda članarinu.
 - Korisnik ne može sebi da promeni `role` ili `email` u profilu (triger `protect_profile_fields`).
 
@@ -89,6 +91,7 @@ Posle izmene fajlova: `git add . && git commit -m "opis izmene" && git push`. Gi
 ## 4. Podaci i pravila
 
 - `tips`: `access` = `free` ili `vip`; `status` = `published` ili `draft`. Nacrti su vidljivi samo adminu.
+- `vip_tickets`: VIP tiket (2 tipa) — dva para sa tipom i kvotom, početak meča za svaki tip, ukupna kvota (proizvod kvota) i status (`published`/`draft`). Admin ih pravi u panelu na tabu **VIP tiket**; vreme se povlači iz rasporeda kada se unese par. Prikazuju se u VIP sekciji.
 - `memberships`: `plan` = `weekly`, `monthly`; `status` = `active` ili `cancelled`. Članarina važi ako je `active` i ako je današnji datum između `starts_at` i `expires_at`.
 - Aktivaciju članarine radi admin u panelu (nema online plaćanja).
 - Cene i opisi planova se menjaju u `config.js` (`PLANS`).
