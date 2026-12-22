@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - patch_tickets_*.py
+      - .github/workflows/apply_tickets.yml
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,9 @@ jobs:
           if [ -f patch_tickets_2.py ]; then had2=1; fi
           git config user.name "Freebuff"
           git config user.email "noreply@freebuff.com"
-          git add -A app.js index.html kontakt.js autofill.js styles.css supabase/migrations/20261222000001_vip_tickets.sql
+          for f in app.js index.html kontakt.js autofill.js styles.css supabase/migrations/20261222000001_vip_tickets.sql; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           git rm -q patch_tickets_1.py 2>/dev/null || true
           git rm -q patch_tickets_2.py 2>/dev/null || true
           if [ "$had2" = "1" ]; then
