@@ -565,7 +565,7 @@
     $$('.admin-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const name = tab.dataset.tab;
-        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
+        const panels = { tips: '#adminTipsPanel', tiket: '#adminTicketPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
         Object.keys(panels).forEach((key) => {
           const panel = $(panels[key]);
           if (panel) panel.hidden = key !== name;

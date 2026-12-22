@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#07110f">
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
   <link rel="stylesheet" href="./analiza.css?v=4">
 </head>
 <body>
@@ -192,6 +192,7 @@
 
         <div class="admin-tabs" id="adminTabs">
           <button class="admin-tab is-active" data-tab="tips" type="button">Tipovi</button>
+          <button class="admin-tab" data-tab="tiket" type="button">VIP tiket</button>
           <button class="admin-tab" data-tab="users" type="button">Korisnici</button>
           <button class="admin-tab" data-tab="members" type="button">Članarine</button>
           <button class="admin-tab" data-tab="messages" type="button">Poruke</button>
@@ -274,6 +275,99 @@
                 </tr>
               </thead>
               <tbody id="adminTipsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIP TIKET (2 TIPA) -->
+        <div class="admin-panel" id="adminTicketPanel" hidden>
+          <div class="admin-form-card">
+            <h3 id="ticketFormTitle">Novi VIP tiket (2 tipa)</h3>
+            <form id="ticketForm" novalidate>
+              <input type="hidden" id="ticketId" value="">
+              <div class="form-grid">
+                <div class="field field-full">
+                  <span>Naslov</span>
+                  <input type="text" id="ticketTitle" name="title" maxlength="120" placeholder="npr. VIP tiket dana (opciono)">
+                </div>
+              </div>
+              <div class="ticket-form-legs">
+                <div class="form-grid">
+                  <div class="field">
+                    <span>1. par / meč</span>
+                    <input type="text" id="ticketMatch1" maxlength="120" placeholder="npr. Arsenal – Chelsea">
+                    <span class="field-hint" id="ticketTimeHint1">Unesi par i vreme se povlači iz rasporeda.</span>
+                  </div>
+                  <div class="field">
+                    <span>1. tip (opcija)</span>
+                    <input type="text" id="ticketSelection1" maxlength="160" placeholder="npr. 1 ili GG">
+                  </div>
+                  <div class="field">
+                    <span>1. kvota</span>
+                    <input type="number" id="ticketOdds1" step="0.01" min="1" max="1000" placeholder="1.65">
+                  </div>
+                  <div class="field">
+                    <span>1. početak meča</span>
+                    <input type="datetime-local" id="ticketKickoff1">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <span>2. par / meč</span>
+                    <input type="text" id="ticketMatch2" maxlength="120" placeholder="npr. Real Madrid – Sevilla">
+                    <span class="field-hint" id="ticketTimeHint2">Unesi par i vreme se povlači iz rasporeda.</span>
+                  </div>
+                  <div class="field">
+                    <span>2. tip (opcija)</span>
+                    <input type="text" id="ticketSelection2" maxlength="160" placeholder="npr. X2 ili 3+">
+                  </div>
+                  <div class="field">
+                    <span>2. kvota</span>
+                    <input type="number" id="ticketOdds2" step="0.01" min="1" max="1000" placeholder="1.80">
+                  </div>
+                  <div class="field">
+                    <span>2. početak meča</span>
+                    <input type="datetime-local" id="ticketKickoff2">
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-top:16px">
+                <div class="field">
+                  <span>Ukupna kvota (računa se automatski)</span>
+                  <output id="ticketTotalOdds" class="ticket-total-output">—</output>
+                </div>
+                <div class="field">
+                  <span>Status</span>
+                  <select id="ticketStatus" name="status">
+                    <option value="draft">Nacrt</option>
+                    <option value="published">Objavljen</option>
+                  </select>
+                </div>
+              </div>
+              <p class="form-error" id="ticketFormError" role="alert" hidden></p>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="ticketSubmitBtn">Objavi tiket</button>
+                <button type="button" class="btn btn-ghost" id="ticketCancelBtn" hidden>Odustani</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-list-head">
+            <h3>VIP tiketi</h3>
+            <span class="badge-soft" id="adminTicketsCount"></span>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="adminTicketsTable">
+              <thead>
+                <tr>
+                  <th>Naslov / tipovi</th>
+                  <th>Ukupna kvota</th>
+                  <th>Početak</th>
+                  <th>Status</th>
+                  <th>Akcije</th>
+                </tr>
+              </thead>
+              <tbody id="adminTicketsBody"></tbody>
             </table>
           </div>
         </div>
@@ -446,10 +540,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./config.js?v=13"></script>
-  <script src="./app.js?v=13"></script>
-  <script src="./kontakt.js?v=12"></script>
+  <script src="./app.js?v=14"></script>
+  <script src="./kontakt.js?v=15"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=6"></script>
-  <script src="./autofill.js?v=4"></script>
+  <script src="./autofill.js?v=5"></script>
 </body>
 </html>

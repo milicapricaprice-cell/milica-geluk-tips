@@ -72,30 +72,76 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  async function autofill(matchText) {
+  async function findFixture(matchText) {
     const teams = splitTeams(matchText);
-    if (!teams) return;
-    const kickoffInput = document.getElementById('tipKickoff');
-    if (!kickoffInput || kickoffInput.value) return;
+    if (!teams) return null;
     let fixtures;
     try { fixtures = await loadFixtures(); }
-    catch (e) { return; }
+    catch (e) { return null; }
     const matches = fixtures.filter((f) => samePair(f.home, f.away, teams[0], teams[1]));
-    if (!matches.length) return;
+    if (!matches.length) return null;
     const today = todayStr();
     const future = matches
       .filter((f) => (f.date || '') >= today)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time).localeCompare(String(b.time)));
     const chosen = future.length ? future[0] : matches.sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-    if (!chosen || !chosen.date) return;
+    if (!chosen || !chosen.date) return null;
     const time = chosen.time && /^\d{1,2}:\d{2}$/.test(chosen.time) ? chosen.time : '00:00';
-    kickoffInput.value = chosen.date + 'T' + time.padStart(5, '0');
+    return { value: chosen.date + 'T' + time.padStart(5, '0'), date: chosen.date, time: time.padStart(5, '0') };
+  }
+
+  function fmtKickoff(value) {
+    const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+    if (!m) return value;
+    return m[3] + '.' + m[2] + '.' + m[1] + '. ' + m[4] + ':' + m[5];
+  }
+
+  async function autofill(matchText) {
+    const found = await findFixture(matchText);
+    if (!found) return;
+    const kickoffInput = document.getElementById('tipKickoff');
+    if (!kickoffInput || kickoffInput.value) return;
+    kickoffInput.value = found.value;
+  }
+
+  // VIP tiket: kad se unese par, vreme se povlaci u polje pocetka meca.
+  async function autofillLeg(matchInput, kickoffInput, hintEl) {
+    if (!matchInput || !kickoffInput) return;
+    const text = matchInput.value.trim();
+    if (!text) { if (hintEl) hintEl.textContent = ''; return; }
+    if (hintEl) hintEl.textContent = 'Trazim vreme u rasporedu…';
+    const found = await findFixture(text);
+    if (!found) {
+      if (hintEl) hintEl.textContent = 'Par nije pronadjen u rasporedu. Unesi vreme rucno.';
+      return;
+    }
+    const auto = kickoffInput.getAttribute('data-auto') || '';
+    const current = kickoffInput.value || '';
+    if (!current || current === auto) {
+      kickoffInput.value = found.value;
+      kickoffInput.setAttribute('data-auto', found.value);
+      if (hintEl) hintEl.textContent = 'Vreme povuceno iz rasporeda: ' + fmtKickoff(found.value);
+    } else {
+      if (hintEl) hintEl.textContent = 'Pronadjeno vreme: ' + fmtKickoff(found.value) + ' (zadrzano je tvoje vreme).';
+    }
   }
 
   function init() {
     const input = document.getElementById('tipMatch');
-    if (!input) return;
-    input.addEventListener('blur', () => { autofill(input.value); });
+    if (input) input.addEventListener('blur', () => { autofill(input.value); });
+
+    const legs = [
+      ['ticketMatch1', 'ticketKickoff1', 'ticketTimeHint1'],
+      ['ticketMatch2', 'ticketKickoff2', 'ticketTimeHint2']
+    ];
+    legs.forEach((ids) => {
+      const matchInput = document.getElementById(ids[0]);
+      const kickoffInput = document.getElementById(ids[1]);
+      const hintEl = document.getElementById(ids[2]);
+      if (!matchInput || !kickoffInput) return;
+      matchInput.addEventListener('blur', () => { autofillLeg(matchInput, kickoffInput, hintEl); });
+      kickoffInput.addEventListener('input', () => { kickoffInput.removeAttribute('data-auto'); });
+    });
   }
 
   if (document.readyState === 'loading') {
