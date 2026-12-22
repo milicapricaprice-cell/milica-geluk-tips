@@ -1,0 +1,30 @@
+name: Apply share fix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'patch_share_fix.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Apply patch
+        run: python patch_share_fix.py
+      - name: Remove patch script and workflow
+        run: |
+          rm -f patch_share_fix.py .github/workflows/apply_share_fix.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix share: feedback i pouzdan clipboard fallback" || echo "nothing to commit"
+          git push origin main
