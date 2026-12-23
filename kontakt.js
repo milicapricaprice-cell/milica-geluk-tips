@@ -617,17 +617,74 @@
     }
   }
 
+  /* ---------- Admin: posete sajta ---------- */
+
+  let visitsTimer = null;
+
+  function stopVisitsTimer() {
+    if (visitsTimer) { clearInterval(visitsTimer); visitsTimer = null; }
+  }
+
+  function visitsCardHtml(label, value, sub) {
+    return '<div class="visit-card" style="flex:1 1 180px;display:grid;gap:4px;padding:14px 16px;border:1px solid var(--line,rgba(255,255,255,0.09));border-radius:14px;background:rgba(255,255,255,0.03)">' +
+      '<span style="font-size:12px;color:var(--muted,#9fb4ad)">' + esc(label) + '</span>' +
+      '<strong style="font-size:26px;font-weight:800;color:var(--text,#e9efe9)">' + esc(value) + '</strong>' +
+      '<span style="font-size:12px;color:var(--muted,#9fb4ad)">' + esc(sub) + '</span>' +
+    '</div>';
+  }
+
+  async function loadAdminVisits() {
+    const box = $('#adminVisitsStats');
+    const updated = $('#adminVisitsUpdated');
+    if (!box) return;
+    const session = getSession();
+    if (!session || !IS_SUPABASE) {
+      box.innerHTML = '<p class="an-empty">Prijavi se kao admin da vidiš posete.</p>';
+      if (updated) updated.textContent = '';
+      return;
+    }
+    if (!box.querySelector('.visit-card')) box.innerHTML = '<p class="an-empty">Učitavanje…</p>';
+    try {
+      const stats = await rest('rpc/admin_visit_stats', { method: 'POST', body: {} });
+      const s = stats || {};
+      const num = (v) => Number(v || 0);
+      const visitorsText = (n) => srPlural(n, 'jedinstven posetilac', 'jedinstvena posetioca', 'jedinstvenih posetilaca');
+      box.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+          visitsCardHtml('Današnje posete', num(s.today_visits), visitorsText(num(s.today_visitors))) +
+          visitsCardHtml('Ovog meseca', num(s.month_visits), visitorsText(num(s.month_visitors))) +
+          visitsCardHtml('Poslednjih 7 dana', num(s.week_visits), visitorsText(num(s.week_visitors))) +
+          visitsCardHtml('Trenutno online', num(s.online_visitors), 'aktivni u poslednjih 5 minuta') +
+        '</div>';
+      if (updated) updated.textContent = 'Ažurirano ' + dtFormatter.format(new Date());
+    } catch (err) {
+      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
+      box.innerHTML = '<p class="an-empty">Statistiku poseta nije moguće učitati. ' + esc(reason) + '</p>';
+      if (updated) updated.textContent = '';
+    }
+  }
+
   function initAdminTabs() {
     $$('.admin-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const name = tab.dataset.tab;
-        const panels = { tips: '#adminTipsPanel', tiket: '#adminTicketPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
+        const panels = { tips: '#adminTipsPanel', tiket: '#adminTicketPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel', posete: '#adminVisitsPanel' };
         Object.keys(panels).forEach((key) => {
           const panel = $(panels[key]);
           if (panel) panel.hidden = key !== name;
         });
+        stopVisitsTimer();
         if (name === 'messages') loadAdminMessages();
         if (name === 'requests') loadAdminRequests();
+        if (name === 'posete') {
+          loadAdminVisits();
+          visitsTimer = setInterval(() => {
+            const panel = $('#adminVisitsPanel');
+            const section = $('#admin');
+            if (panel && !panel.hidden && section && !section.hidden) loadAdminVisits();
+            else stopVisitsTimer();
+          }, 25000);
+        }
       });
     });
   }
