@@ -584,12 +584,16 @@
     }).join('');
   }
 
-  function ticketCardHtml(title, badge, ticket, outcome, extraClass, footLabel) {
+  function ticketCardHtml(title, badge, ticket, outcome, extraClass, footLabel, shareId, shareText) {
     const legs = ticket.legs || [];
     if (!legs.length) return '';
     const first = legs[0].match || {};
+    if (shareId && shareText) {
+      window.__SHARE_TEXTS = window.__SHARE_TEXTS || {};
+      window.__SHARE_TEXTS[shareId] = shareText;
+    }
     return (
-      '<article class="tip-card ticket-card auto-card' + (extraClass ? ' ' + extraClass : '') + '">' +
+      '<article class="tip-card ticket-card auto-card' + (extraClass ? ' ' + extraClass : '') + '"' + (shareId ? ' id="' + esc(shareId) + '"' : '') + '>' +
         '<div class="tip-top"><span class="auto-badges"><span class="ticket-badge">' + esc(badge) + '</span>' +
           (outcome ? outcomeBadge(outcome) : '') + '</span>' +
           '<span class="tip-comp">' + tipCountText(legs.length) + '</span></div>' +
@@ -598,7 +602,9 @@
         '<div class="ticket-total"><span>Ukupna kvota</span><strong>' + Number(ticket.total).toFixed(2) + '</strong></div>' +
         '<div class="tip-foot"><span class="tip-kickoff">' + CLOCK_ICON +
           esc(fmtKickoff(first.date, first.time)) + '</span>' +
-          '<span class="tip-published">' + esc(footLabel || 'Procenjene kvote') + '</span></div>' +
+          '<span class="tip-published">' + esc(footLabel || 'Procenjene kvote') + '</span>' +
+          (shareId && shareText ? '<button type="button" class="share-btn" data-share-id="' + esc(shareId) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>' : '') +
+        '</div>' +
       '</article>'
     );
   }
@@ -665,6 +671,72 @@
     listEl.innerHTML = items.map(historyItemHtml).join('');
   }
 
+  function ticketShareText(headline, ticket) {
+    const legs = ticket.legs || [];
+    return [
+      headline,
+      'Ukupna kvota: ' + Number(ticket.total).toFixed(2),
+      legs.map((leg, i) => (i + 1) + ') ' + legDetail(leg)).join('\n')
+    ].filter(Boolean).join('\n\n');
+  }
+
+  function statFor(rows, key) {
+    let wins = 0, losses = 0, voided = 0;
+    rows.forEach((o) => {
+      const v = (o && o.outcomes) || {};
+      const outcome = v[key];
+      if (outcome === 'dobitak') wins++;
+      else if (outcome === 'gubitak') losses++;
+      else if (outcome === 'vraceno') voided++;
+    });
+    const resolved = wins + losses;
+    return { wins, losses, voided, resolved, pct: resolved ? Math.round((wins / resolved) * 100) : null };
+  }
+
+  function statCardHtml(label, isLudi, stat) {
+    const main = stat.resolved ? stat.pct + '%' : '–';
+    const sub = stat.resolved
+      ? 'dobitaka: ' + stat.wins + ', gubitaka: ' + stat.losses + (stat.voided ? ', vraćeno: ' + stat.voided : '')
+      : 'još nema rešenih';
+    return (
+      '<div class="auto-stat' + (isLudi ? ' is-ludi' : '') + '">' +
+        '<span class="auto-stat-label">' + esc(label) + '</span>' +
+        '<strong>' + esc(main) + '</strong>' +
+        '<span class="auto-stat-sub">' + esc(sub) + '</span>' +
+      '</div>'
+    );
+  }
+
+  function renderStats(rows) {
+    const el = byId('autoFreeStats');
+    if (!el) return;
+    const list = (rows || []).filter(Boolean);
+    const single = statFor(list, 'single');
+    const ticket = statFor(list, 'ticket');
+    const ludi = statFor(list, 'ludi');
+    const anyResolved = single.resolved || ticket.resolved || ludi.resolved;
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="auto-stats-title">Uspešnost automatskih predloga</div>' +
+      (anyResolved
+        ? '<div class="auto-stats-grid">' +
+            statCardHtml('Dnevni tip', false, single) +
+            statCardHtml('Dnevni tiket', false, ticket) +
+            statCardHtml('Ludi tiket', true, ludi) +
+          '</div>'
+        : '<p class="auto-stats-empty">Još nema rešenih automatskih predloga. Uspešnost se prikazuje kada se utakmice odigraju.</p>');
+  }
+
+  async function fetchStatsRows() {
+    if (!HAS_DB) return [];
+    try {
+      const rows = await supa('/rest/v1/daily_offers?select=offer_date,outcomes,resolved&order=offer_date.desc&limit=365');
+      return Array.isArray(rows) ? rows : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
   function render(today, offer, offers, failed) {
     const grid = byId('autoFreeGrid');
     const dateEl = byId('autoFreeDate');
@@ -678,9 +750,18 @@
     } else {
       const out = offer.outcomes || {};
       const parts = [];
+      const dayKey = String(offer.offer_date || today || '');
       if (offer.single_tip) parts.push(singleCardHtml(offer.single_tip, out.single));
-      if (offer.standard_ticket) parts.push(ticketCardHtml('Dnevni tiket', 'Tiket • kvota 5–10', offer.standard_ticket, out.ticket, '', 'Procenjene kvote'));
-      if (offer.ludi_ticket) parts.push(ticketCardHtml('Ludi tiket (kombinovani tipovi)', 'Ludi tiket', offer.ludi_ticket, out.ludi, 'is-ludi', 'Kombinovani tipovi na isti meč'));
+      if (offer.standard_ticket) parts.push(ticketCardHtml(
+        'Dnevni tiket', 'Tiket • kvota 5–10', offer.standard_ticket, out.ticket, '', 'Procenjene kvote',
+        'auto-tiket-' + dayKey,
+        ticketShareText('Dnevni tiket (' + fmtDateSr(offer.offer_date) + ')', offer.standard_ticket)
+      ));
+      if (offer.ludi_ticket) parts.push(ticketCardHtml(
+        'Ludi tiket (kombinovani tipovi)', 'Ludi tiket', offer.ludi_ticket, out.ludi, 'is-ludi', 'Kombinovani tipovi na isti meč',
+        'auto-ludi-' + dayKey,
+        ticketShareText('Ludi tiket (' + fmtDateSr(offer.offer_date) + ')', offer.ludi_ticket)
+      ));
       grid.innerHTML = parts.length
         ? parts.join('')
         : '<p class="auto-loading">Dnevna ponuda trenutno ne može da napravi izbor. Pokušaj ponovo kasnije.</p>';
@@ -1012,6 +1093,10 @@
       // Istorija nije obavezna za prikaz današnje ponude.
     }
     render(today, offer, offers, failed);
+    let statsRows = [];
+    try { statsRows = await fetchStatsRows(); } catch (e) { statsRows = []; }
+    if (!statsRows.length) statsRows = offers;
+    renderStats(statsRows);
     scrollToSharedTip();
   }
 
