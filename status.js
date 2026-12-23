@@ -195,9 +195,8 @@
       obs.observe(el, { childList: true, subtree: true, characterData: true });
     };
     var refreshTips = debounce(function () { applyTipCards(); runBadges(); });
-    var refreshTickets = debounce(function () { applyTicketCards(); runBadges(); });
-    var scheduleTicketRefresh = refreshTickets; // alias za kasnije pozivanje
-    watch('#vipArea', function () { refreshTips(); setTimeout(scheduleTicketRefresh, 80); });
+    var tixLater = debounce(function () { applyTicketCards(); runBadges(); });
+    watch('#vipArea', function () { refreshTips(); setTimeout(tixLater, 80); });
     watch('#freeTipsGrid', refreshTips);
     watch('#autoFreeGrid', runBadges);
     watch('#vipHistory', runBadges);
