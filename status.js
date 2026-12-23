@@ -196,7 +196,8 @@
     };
     var refreshTips = debounce(function () { applyTipCards(); runBadges(); });
     var refreshTickets = debounce(function () { applyTicketCards(); runBadges(); });
-    watch('#vipArea', function () { refreshTips(); setTimeout(refreshTickets, 80); });
+    var refreshTicketCards = refreshTickets;
+    watch('#vipArea', function () { refreshTips(); setTimeout(refreshTicketCards, 80); });
     watch('#freeTipsGrid', refreshTips);
     watch('#autoFreeGrid', runBadges);
     watch('#vipHistory', runBadges);
