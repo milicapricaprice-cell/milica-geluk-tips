@@ -43,7 +43,7 @@ security definer
 set search_path = public
 as $$
 declare
-  result json;
+  result jsonb;
 begin
   if not (
     public.is_admin(auth.uid())
@@ -55,7 +55,7 @@ begin
   with visits as (
     select * from public.site_visits where path <> '__ping__'
   )
-  select json_build_object(
+  select jsonb_build_object(
     'today_visits', count(*) filter (where (visited_at at time zone 'Europe/Belgrade')::date = (now() at time zone 'Europe/Belgrade')::date),
     'today_visitors', count(distinct visitor_id) filter (where (visited_at at time zone 'Europe/Belgrade')::date = (now() at time zone 'Europe/Belgrade')::date),
     'month_visits', count(*) filter (where date_trunc('month', visited_at at time zone 'Europe/Belgrade') = date_trunc('month', now() at time zone 'Europe/Belgrade')),
@@ -64,7 +64,7 @@ begin
     'week_visitors', count(distinct visitor_id) filter (where visited_at >= now() - interval '7 days')
   ) into result from visits;
 
-  result := result || json_build_object(
+  result := result || jsonb_build_object(
     'online_visitors', (
       select count(distinct visitor_id)
       from public.site_visits
@@ -72,7 +72,7 @@ begin
     )
   );
 
-  return result;
+  return result::json;
 end;
 $$;
 
