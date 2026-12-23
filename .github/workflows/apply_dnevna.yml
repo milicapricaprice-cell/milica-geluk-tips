@@ -1,0 +1,30 @@
+name: Apply dnevna criteria
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/apply_dnevna.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: git apply --whitespace=nowarn apply_dnevna.patch
+      - name: Check JS syntax
+        run: node --check dnevna.js
+      - name: Commit and push
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add dnevna.js index.html
+          git rm -q apply_dnevna.patch
+          git rm -q .github/workflows/apply_dnevna.yml
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Dnevna ponuda: dnevni i Ludi tiket po kriterijumima analize"
+          git push origin main
