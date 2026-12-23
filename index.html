@@ -232,6 +232,7 @@
           <button class="admin-tab" data-tab="members" type="button">Članarine</button>
           <button class="admin-tab" data-tab="messages" type="button">Poruke</button>
           <button class="admin-tab" data-tab="requests" type="button">Zahtevi</button>
+          <button class="admin-tab" data-tab="posete" type="button">Posete</button>
         </div>
 
         <!-- TIPOVI -->
@@ -517,6 +518,18 @@
           </div>
           <div id="adminDoneList"></div>
         </div>
+
+        <!-- POSETE -->
+        <div class="admin-panel" id="adminVisitsPanel" hidden>
+          <div class="admin-list-head">
+            <h3>Posete sajta</h3>
+            <span class="badge-soft" id="adminVisitsUpdated"></span>
+          </div>
+          <div id="adminVisitsStats" aria-live="polite">
+            <p class="an-empty">Učitavanje…</p>
+          </div>
+          <p class="an-empty">Brojevi se osvežavaju automatski na 25 sekundi dok je ovaj tab otvoren. „Trenutno online“ su posetioci aktivni u poslednjih 5 minuta.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -577,12 +590,13 @@
 
   <script src="./config.js?v=13"></script>
   <script src="./app.js?v=19"></script>
-  <script src="./kontakt.js?v=16"></script>
+  <script src="./kontakt.js?v=17"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=6"></script>
   <script src="./autofill.js?v=5"></script>
   <script src="./dnevna.js?v=6"></script>
   <script src="./podeli.js?v=1"></script>
   <script src="./status.js?v=1"></script>
+  <script src="./visits.js?v=1"></script>
 </body>
 </html>
