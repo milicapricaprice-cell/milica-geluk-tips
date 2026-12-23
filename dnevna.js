@@ -855,9 +855,21 @@
       (leg.reason ? ' (' + leg.reason + ')' : '');
   }
 
-  function historyRowHtml(tag, isLudi, mainText, legs, outcome) {
+  function historyLegsHtml(legs, legOutcomes) {
+    return legs.map((leg, i) => {
+      const oc = Array.isArray(legOutcomes) ? legOutcomes[i] : null;
+      return (
+        '<div class="auto-history-leg">' +
+          '<span class="auto-history-leg-text">' + esc(legDetail(leg)) + '</span>' +
+          (oc && oc !== 'na cekanju' ? outcomeBadge(oc) : '') +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function historyRowHtml(tag, isLudi, mainText, legs, outcome, legOutcomes) {
     const detail = legs && legs.length
-      ? '<div class="auto-history-legs">' + legs.map((leg) => esc(legDetail(leg))).join(' • ') + '</div>'
+      ? '<div class="auto-history-legs">' + historyLegsHtml(legs, legOutcomes) + '</div>'
       : '';
     return (
       '<div class="auto-history-row"><div class="auto-history-row-main">' +
@@ -879,12 +891,12 @@
     if (o.standard_ticket && (o.standard_ticket.legs || []).length) {
       rows.push(historyRowHtml('Tiket', false,
         tipCountText(o.standard_ticket.legs.length) + ' • ukupna kvota ' + Number(o.standard_ticket.total).toFixed(2),
-        o.standard_ticket.legs, out.ticket));
+        o.standard_ticket.legs, out.ticket, out.ticketLegs));
     }
     if (o.ludi_ticket && (o.ludi_ticket.legs || []).length) {
       rows.push(historyRowHtml('Ludi tiket', true,
         comboCountText(o.ludi_ticket.legs.length) + ' • ukupna kvota ' + Number(o.ludi_ticket.total).toFixed(2),
-        o.ludi_ticket.legs, out.ludi));
+        o.ludi_ticket.legs, out.ludi, out.ludiLegs));
     }
     if (!rows.length) return '';
     return (
@@ -1091,12 +1103,10 @@
     return near.length === 1 ? near[0] : null;
   }
 
-  function resolveLegsOutcome(legs, index, isLudi) {
-    let anyLost = false, anyPending = false, anyVoid = false, count = 0;
-    legs.forEach((leg) => {
-      count++;
+  function resolveLegOutcomes(legs, index, isLudi) {
+    return legs.map((leg) => {
       const r = findResult(index, leg.match);
-      if (!r) { anyPending = true; return; }
+      if (!r) return 'na cekanju';
       const parts = isLudi ? (leg.parts || []) : [leg.market];
       let lost = false, unknown = false;
       parts.forEach((part) => {
@@ -1104,25 +1114,41 @@
         if (v === false) lost = true;
         else if (v === null) unknown = true;
       });
-      if (lost) anyLost = true;
-      else if (unknown) anyVoid = true;
+      if (lost) return 'gubitak';
+      if (unknown) return 'vraceno';
+      return 'dobitak';
     });
-    if (!count) return 'na cekanju';
-    if (anyLost) return 'gubitak';
-    if (anyPending) return 'na cekanju';
-    if (anyVoid) return 'vraceno';
+  }
+
+  function legsOutcomeFromLegs(legOutcomes) {
+    if (!legOutcomes || !legOutcomes.length) return 'na cekanju';
+    if (legOutcomes.some((v) => v === 'gubitak')) return 'gubitak';
+    if (legOutcomes.some((v) => v === 'na cekanju')) return 'na cekanju';
+    if (legOutcomes.some((v) => v === 'vraceno')) return 'vraceno';
     return 'dobitak';
   }
 
-  function computeOutcomes(offer, index) {
+  function resolveLegsOutcome(legs, index, isLudi) {
+    return legsOutcomeFromLegs(resolveLegOutcomes(legs, index, isLudi));
+  }
+
+  function computeOutcomes(offer, index, backfillOnly) {
     const outcomes = Object.assign({}, offer.outcomes || {});
-    if (offer.single_tip) {
+    if (offer.single_tip && !backfillOnly) {
       const r = findResult(index, offer.single_tip.match);
       const v = r ? marketResult(offer.single_tip.market, r) : null;
       outcomes.single = v === true ? 'dobitak' : v === false ? 'gubitak' : (r ? 'vraceno' : 'na cekanju');
     }
-    if (offer.standard_ticket) outcomes.ticket = resolveLegsOutcome(offer.standard_ticket.legs || [], index, false);
-    if (offer.ludi_ticket) outcomes.ludi = resolveLegsOutcome(offer.ludi_ticket.legs || [], index, true);
+    if (offer.standard_ticket) {
+      const legOut = resolveLegOutcomes(offer.standard_ticket.legs || [], index, false);
+      if (!backfillOnly) outcomes.ticket = legsOutcomeFromLegs(legOut);
+      if (!Array.isArray(outcomes.ticketLegs) || outcomes.ticketLegs.length !== legOut.length) outcomes.ticketLegs = legOut;
+    }
+    if (offer.ludi_ticket) {
+      const legOut = resolveLegOutcomes(offer.ludi_ticket.legs || [], index, true);
+      if (!backfillOnly) outcomes.ludi = legsOutcomeFromLegs(legOut);
+      if (!Array.isArray(outcomes.ludiLegs) || outcomes.ludiLegs.length !== legOut.length) outcomes.ludiLegs = legOut;
+    }
     const present = [];
     if (offer.single_tip) present.push('single');
     if (offer.standard_ticket) present.push('ticket');
@@ -1180,7 +1206,13 @@
 
   async function resolveOffers(offers, today) {
     if (!HAS_DB) return offers;
-    const pending = offers.filter((o) => o && o.id && !o.resolved && String(o.offer_date) <= today);
+    const pending = offers.filter((o) => {
+      if (!o || !o.id || String(o.offer_date) > today) return false;
+      const out = o.outcomes || {};
+      const missingLegs = (o.standard_ticket && !Array.isArray(out.ticketLegs)) ||
+        (o.ludi_ticket && !Array.isArray(out.ludiLegs));
+      return !o.resolved || missingLegs;
+    });
     if (!pending.length) return offers;
     let settled;
     try {
@@ -1191,7 +1223,7 @@
     const index = buildResultsIndex(settled);
     for (let i = 0; i < pending.length; i++) {
       const o = pending[i];
-      const res = computeOutcomes(o, index);
+      const res = computeOutcomes(o, index, !!o.resolved);
       const sameOutcomes = JSON.stringify(res.outcomes) === JSON.stringify(o.outcomes || {});
       if (sameOutcomes && res.resolved === !!o.resolved) continue;
       const saved = await saveOutcomes(o, res.outcomes, res.resolved);
