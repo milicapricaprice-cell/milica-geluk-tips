@@ -196,8 +196,8 @@
     };
     var refreshTips = debounce(function () { applyTipCards(); runBadges(); });
     var refreshTickets = debounce(function () { applyTicketCards(); runBadges(); });
-    var refreshTicketCards = refreshTickets;
-    watch('#vipArea', function () { refreshTips(); setTimeout(refreshTicketCards, 80); });
+    var scheduleTicketRefresh = refreshTickets; // alias za kasnije pozivanje
+    watch('#vipArea', function () { refreshTips(); setTimeout(scheduleTicketRefresh, 80); });
     watch('#freeTipsGrid', refreshTips);
     watch('#autoFreeGrid', runBadges);
     watch('#vipHistory', runBadges);
