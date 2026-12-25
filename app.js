@@ -939,16 +939,20 @@
       el.innerHTML =
         '<button class="btn btn-ghost btn-sm" type="button" data-open-auth="login">Prijava</button>' +
         '<button class="btn btn-primary btn-sm btn-hide-sm" type="button" data-open-auth="register">Registracija</button>';
+      if (window.MGNotif && typeof window.MGNotif.reset === 'function') window.MGNotif.reset();
       return;
     }
     const tag = isAdmin() ? 'Admin' : (hasActiveMembership() ? 'VIP' : 'Nalog');
     const displayName = (state.profile.full_name || state.profile.email || '').trim();
     el.innerHTML =
+      '<button class="notif-bell" id="notifBell" type="button" aria-label="Obaveštenja" aria-expanded="false" title="Obaveštenja">' + BELL_ICON +
+        '<span class="notif-count" id="notifCount" hidden></span></button>' +
       '<div class="user-chip" title="' + esc(state.profile.email || '') + '">' +
         '<span class="avatar" aria-hidden="true">' + esc(initialsOf(state.profile)) + '</span>' +
         '<span class="user-meta"><span class="user-name">' + esc(displayName) + '</span><span class="user-tag">' + esc(tag) + '</span></span>' +
       '</div>' +
       '<button class="btn btn-ghost btn-sm btn-logout" type="button" data-logout>Odjava</button>';
+    if (window.MGNotif && typeof window.MGNotif.refresh === 'function') window.MGNotif.refresh();
   }
 
   function renderNotice() {
@@ -970,6 +974,11 @@
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle>' +
     '<path d="M12 7v5l3 2"></path></svg>';
+
+  const BELL_ICON =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>' +
+    '<path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>';
 
   const SHARE_ICON =
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" ' +

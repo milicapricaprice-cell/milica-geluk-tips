@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#07110f">
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
   <link rel="stylesheet" href="./analiza.css?v=5">
   <style>
     /* Automatska ponuda: uspešnost */
@@ -597,6 +597,9 @@
         <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Prijava se</button>
         <p class="modal-foot" style="margin-top:10px"><button type="button" id="authForgot" style="background:none;border:none;color:#2563eb;cursor:pointer;text-decoration:underline;padding:0;font:inherit">Zaboravljena lozinka?</button></p>
       </form>
+      <div class="auth-divider"><span>ili</span></div>
+      <button type="button" class="btn btn-fb btn-block" id="authFacebook">Nastavi preko Fejsbuka</button>
+      <p class="auth-fb-note" id="authFacebookNote">Prijava ili nov nalog preko Fejsbuka.</p>
       <p class="modal-foot" id="authFoot"></p>
     </div>
   </div>
@@ -604,7 +607,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./config.js?v=13"></script>
-  <script src="./app.js?v=20"></script>
+  <script src="./facebook.js?v=1"></script>
+  <script src="./app.js?v=21"></script>
+  <script src="./obavestenja.js?v=1"></script>
   <script src="./kontakt.js?v=17"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=7"></script>

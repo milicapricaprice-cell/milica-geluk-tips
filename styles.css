@@ -601,3 +601,76 @@ img, svg { display: block; max-width: 100%; }
 .share-btn svg { flex-shrink: 0; }
 
 .tip-card.is-shared-highlight { outline: 2px solid var(--gold, #f2c14e); box-shadow: 0 0 0 4px rgba(242,193,78,.25); transition: box-shadow .3s; }
+
+/* ---------- OBAVEŠTENJA (ZVONCE) ---------- */
+.notif-bell {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 999px; flex-shrink: 0;
+  border: 1px solid var(--line, rgba(255,255,255,0.12)); background: rgba(255, 255, 255, 0.04);
+  color: var(--text, #e9efe9); cursor: pointer; padding: 0;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.notif-bell:hover, .notif-bell[aria-expanded="true"] {
+  background: rgba(31, 201, 138, 0.14); color: var(--green, #1fc98a); border-color: rgba(31, 201, 138, 0.45);
+}
+.notif-bell.has-new { color: var(--gold, #f2c14e); border-color: rgba(242, 193, 78, 0.5); }
+.notif-bell svg { display: block; }
+.notif-count {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+  line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.notif-count[hidden] { display: none; }
+
+.notif-panel {
+  position: fixed; top: 70px; right: 14px; z-index: 90;
+  width: min(370px, calc(100vw - 24px)); max-height: min(72vh, 540px); overflow-y: auto;
+  background: linear-gradient(170deg, var(--card-2, #0f201c), var(--card, #0b1815));
+  border: 1px solid var(--line, rgba(255,255,255,0.12)); border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); padding: 12px; color: var(--text, #e9efe9);
+}
+.notif-panel[hidden] { display: none; }
+.notif-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 10px; }
+.notif-head strong { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold, #f2c14e); }
+.notif-close {
+  background: none; border: 1px solid var(--line, rgba(255,255,255,0.14)); color: var(--text, #e9efe9);
+  width: 28px; height: 28px; border-radius: 999px; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.notif-close:hover { color: var(--green, #1fc98a); border-color: rgba(31, 201, 138, 0.45); }
+.notif-list { display: grid; gap: 8px; }
+.notif-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line, rgba(255,255,255,0.09)); background: rgba(0, 0, 0, 0.22);
+  color: var(--text, #e9efe9); text-decoration: none;
+}
+.notif-item:hover { border-color: rgba(31, 201, 138, 0.45); background: rgba(31, 201, 138, 0.08); }
+.notif-item.is-new { border-color: rgba(242, 193, 78, 0.5); box-shadow: inset 3px 0 0 var(--gold, #f2c14e); }
+.notif-icon { flex-shrink: 0; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(242, 193, 78, 0.14); color: var(--gold, #f2c14e); font-size: 12px; }
+.notif-text { display: grid; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.45; }
+.notif-text strong { font-size: 13.5px; }
+.notif-text span { color: var(--muted, #9fb4ad); overflow-wrap: anywhere; }
+.notif-text em { font-style: normal; font-size: 11px; color: var(--muted, #9fb4ad); opacity: .8; }
+.notif-empty { margin: 4px 2px 6px; color: var(--muted, #9fb4ad); font-size: 13px; line-height: 1.5; }
+.notif-push { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, rgba(255,255,255,0.1)); }
+.notif-push-btn {
+  width: 100%; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(31, 201, 138, 0.45); background: rgba(31, 201, 138, 0.12);
+  color: var(--green, #1fc98a); font-size: 12.5px; font-weight: 800;
+}
+.notif-push-btn:disabled { opacity: .65; cursor: default; }
+.notif-push-on { margin: 0; font-size: 12px; color: var(--muted, #9fb4ad); }
+
+/* ---------- PRIJAVA PREKO FEJSBUKA ---------- */
+.auth-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: var(--muted, #9fb4ad); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line, rgba(255,255,255,0.12)); }
+.btn-fb {
+  background: #1877f2; border-color: #1877f2; color: #fff; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-fb:hover { background: #166fe5; border-color: #166fe5; color: #fff; }
+.btn-fb:disabled { opacity: .7; cursor: wait; }
+.auth-fb-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--muted, #9fb4ad); }
+@media (max-width: 720px) {
+  .notif-panel { top: 64px; right: 8px; left: 8px; width: auto; }
+}
