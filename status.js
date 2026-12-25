@@ -199,7 +199,6 @@
     watch('#vipArea', function () { refreshTips(); setTimeout(tixLater, 80); });
     watch('#freeTipsGrid', refreshTips);
     watch('#autoFreeGrid', runBadges);
-    watch('#vipHistory', runBadges);
     watch('#adminTicketsBody', function () { loadAdminTicketOutcomes(); runBadges(); });
   }
 

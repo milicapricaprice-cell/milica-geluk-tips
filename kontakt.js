@@ -210,7 +210,7 @@
     el.innerHTML = '';
   }
 
-  /* ---------- Ishodi VIP tipova (javna statistika, znakovi ishoda i istorija) ---------- */
+  /* ---------- Ishodi VIP tipova (javna statistika i znakovi ishoda) ---------- */
 
   function outcomeBadgeHtml(outcome) {
     const key = String(outcome || 'na cekanju');
@@ -230,11 +230,6 @@
     try {
       const rows = await rest('rpc/public_vip_history', { method: 'POST', body: {} });
       const list = Array.isArray(rows) ? rows : [];
-      let ticketList = [];
-      try {
-        const tRows = await rest('rpc/public_vip_ticket_history', { method: 'POST', body: {} });
-        ticketList = Array.isArray(tRows) ? tRows : [];
-      } catch (e) { ticketList = []; }
       if (el) {
         const wins = list.filter((r) => r.outcome === 'dobitak').length;
         const losses = list.filter((r) => r.outcome === 'gubitak').length;
@@ -248,53 +243,6 @@
         const topEl = $('#vipStatsTop');
         if (topEl) topEl.innerHTML = el.innerHTML;
         el.hidden = false;
-      }
-
-      const hist = $('#vipHistory');
-      if (hist) {
-        const hasAny = list.length || ticketList.length;
-        hist.hidden = !hasAny;
-        let html = '';
-        if (list.length) {
-          html +=
-            '<div class="vip-history-box">' +
-              '<h3>Istorija VIP tipova</h3>' +
-              '<div class="vip-history-list">' +
-                list.map((t) => (
-                  '<article class="vip-history-item">' +
-                    '<div class="vip-history-head"><strong>' + esc(t.title || 'VIP tip') + '</strong>' + outcomeBadgeHtml(t.outcome) + '</div>' +
-                    '<div class="vip-history-sub">' + esc(t.match || '') + ' • Tip: ' + esc(t.selection || '') + ' • Kvota: ' + Number(t.odds || 0).toFixed(2) + '</div>' +
-                    '<div class="vip-history-date">' + (t.outcome_at ? 'Ishod: ' + esc(fmtDate(t.outcome_at)) : 'Datum: ' + esc(fmtDate(t.created_at))) + '</div>' +
-                  '</article>'
-                )).join('') +
-              '</div>' +
-            '</div>';
-        }
-        if (ticketList.length) {
-          const tWins = ticketList.filter((r) => r.outcome === 'dobitak').length;
-          const tLosses = ticketList.filter((r) => r.outcome === 'gubitak').length;
-          const tResolved = tWins + tLosses;
-          const tPct = tResolved ? Math.round((tWins / tResolved) * 100) : null;
-          html +=
-            '<div class="vip-history-box">' +
-              '<h3>Istorija VIP tiketa (2 tipa)</h3>' +
-              '<div class="vip-stats-line"><strong>Uspešnost VIP tiketa:</strong> ' +
-                (tResolved ? esc(tPct) + '% (' + tWins + ' dobitaka od ' + tResolved + ' rešenih)' : 'Još nema rešenih VIP tiketa.') +
-              '</div>' +
-              '<div class="vip-history-list">' +
-                ticketList.map((t) => (
-                  '<article class="vip-history-item">' +
-                    '<div class="vip-history-head"><strong>' + esc(t.title || 'VIP tiket (2 tipa)') + '</strong>' + outcomeBadgeHtml(t.outcome) + '</div>' +
-                    '<div class="vip-history-sub">1) ' + esc(t.leg1_match || '') + ' — ' + esc(t.leg1_selection || '') + ' @ ' + Number(t.leg1_odds || 0).toFixed(2) +
-                      ' • 2) ' + esc(t.leg2_match || '') + ' — ' + esc(t.leg2_selection || '') + ' @ ' + Number(t.leg2_odds || 0).toFixed(2) +
-                      ' • Ukupna: ' + Number(t.total_odds || 0).toFixed(2) + '</div>' +
-                    '<div class="vip-history-date">' + (t.outcome_at ? 'Ishod: ' + esc(fmtDate(t.outcome_at)) : 'Datum: ' + esc(fmtDate(t.created_at))) + '</div>' +
-                  '</article>'
-                )).join('') +
-              '</div>' +
-            '</div>';
-        }
-        hist.innerHTML = html;
       }
     } catch (err) {
       if (el) el.hidden = true;
