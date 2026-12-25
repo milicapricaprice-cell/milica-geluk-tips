@@ -989,7 +989,7 @@
     return label + ' ' + stat.pct + '% (' + stat.wins + '/' + stat.resolved + ')';
   }
 
-  function renderStats(rows) {
+  function renderStats(rows, freeStat) {
     const el = byId('autoFreeStats');
     if (!el) return;
     const list = (rows || []).filter(Boolean);
@@ -1002,11 +1002,29 @@
       statLineText('Dnevni tiket', ticket),
       statLineText('Ludi tiket', ludi)
     ];
+    const my = freeStat || { wins: 0, losses: 0, resolved: 0, pct: null };
+    const myText = my.resolved
+      ? 'Uspešnost mojih analiza: ' + my.pct + '% (' + my.wins + ' dobitaka od ' + my.resolved + ' rešenih)'
+      : 'Uspešnost mojih analiza: još nema rešenih';
+    const dailyText = 'Uspešnost dnevnih predloga: ' +
+      (anyResolved ? parts.join(' • ') : 'još nema rešenih.');
     el.hidden = false;
     el.innerHTML =
-      '<p class="auto-stats-line">Uspešnost dnevnih predloga: ' +
-      (anyResolved ? esc(parts.join(' • ')) : 'još nema rešenih.') +
-      '</p>';
+      '<p class="auto-stats-line">' + esc(myText + ' • ' + dailyText) + '</p>';
+  }
+
+  async function fetchFreeAnalysis() {
+    if (!HAS_DB) return null;
+    try {
+      const rows = await supa('/rest/v1/tips?select=outcome&status=eq.published&access=eq.free');
+      const list = Array.isArray(rows) ? rows : [];
+      const wins = list.filter((t) => t.outcome === 'dobitak').length;
+      const losses = list.filter((t) => t.outcome === 'gubitak').length;
+      const resolved = wins + losses;
+      return { wins: wins, losses: losses, resolved: resolved, pct: resolved ? Math.round((wins / resolved) * 100) : null };
+    } catch (err) {
+      return null;
+    }
   }
 
   async function fetchStatsRows() {
@@ -1374,7 +1392,9 @@
     let statsRows = [];
     try { statsRows = await fetchStatsRows(); } catch (e) { statsRows = []; }
     if (!statsRows.length) statsRows = offers;
-    renderStats(statsRows);
+    let freeStat = null;
+    try { freeStat = await fetchFreeAnalysis(); } catch (e) { freeStat = null; }
+    renderStats(statsRows, freeStat);
     scrollToSharedTip();
   }
 
