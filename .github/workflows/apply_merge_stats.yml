@@ -1,0 +1,21 @@
+name: Merge analysis stats into daily line
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          echo 'H4sIAGBDLmsC/81Z63LbNhb+76dAld2QjERK1M2WZDmx06TJruNkYqczOzs7GYiEJNgUwYKQbCX1TF+l+y59kX2SHgAEL5KsuNv9sZ2JBQIfzjk4d6AhnU6R686oQLiJk8S7TtEkGxzQOCR3iBx2SL9NPK81aA2C4Aj5rVa/2z1wXTffc1Cv14t9L14gd+B3G4eoLn/66MWLAyT/4wQo8jcEw1/bGZUnL5igAdmYfM0JuaJJKqfd6vSlwCLdgP9Ik42Z0yBgy1hszoYLGl+SQFAWyyUpr+93B412C9VhcFQSOWVcvCYkPKepsCP4o0ndHyAp0XQZKyrbgqGvWuKAxalAJEJj9BfbejI1iCuWWOZUdIrs70jkABWx5PGovFPA8WFvCnuIN830gX7+Gf3zXxXcLY0lTsK9KY0EKNgWDhqfIOGxpQjYgqDxeIyskE2owDeW40Uknol5hUrE0pQ8js5suYcOJymLViQESkqweka5AkoCAes59Dl6h8Xc42Cw0LbVtma+6qBn0u8cNETxMooyOiTyaByDR129O0djPYeQdRzSFQoinKbj2oomrlRe6kY0JrWT41RwFs9OPqUJ+e3XmIEcC3ZN5wjHOKJf8PC4mSGQheqGJEJ2SU4peB1Zf0U2QMwBLZRpFiMWyr3FyeQiB24kpnPHgiNYf2O//YpissD5vOHvWU7B1jpuwlFOLHXc+wNXel7ucnCycxbckPCNWETK4VDZkLMZCd/GoOAzxiKCY1u7EBghhd0mIDInI3fSFGbTQVjOCgCZ0plODPk4yw1BH3f96cDz2uFht3+4kRsKtE4PxbeOuE6j25cB12l0IN6kIkN2651++PD55fuL129/AJHUoUiUEsSXKlbRvaN+DtzmM/SB0xv8haLlA8ZE' > /tmp/p.b64
+          echo 'S5SSm4BeU1R7mwrG6TVGMoikf7MVrnnoWfPAtXOdmrjNJxY6fZhoXmEOFPXSGAweLBckFt6MiFcRkcOz9dvQthR1Wo1vsw1C98F91eywkQ8k7wDzsMw44ASMmtGwLXCWnKmEeioILrCMWWRJB3DltFWGpGIdES9I0yvtBNYC8xmN3QkTgi2G/lFyN5rg4GamAnMIUtiuotJ40pq2fT9wRhPGIfkN/eQO0mVEQ6RBMuAafDbBdrvXa5h/LagjjtnjchzSZTr028AlwWFI45liidqt5K4i585An3eQkn9c01IPW6iFpMRTFgs3pV/I0O/Cp3RwV3Acp1PGF8NlkhAe4JSMIiIgxblpggPJ2msdkcUoYBHj2UkXS0HgqIPppItDp/Zg3jhuzjsnVjl0ZRKi4bhWNmrNiKtZPAkn5JD4ZWl7RvhbQmdzMey3WpC0SmlAO8KMU+kImVN5Py0JX1+SCD4Zz8qMLBQ/ACz3COVAQBqDXfjDm70cU3FgxfHpU8XZSzAUPHHBQuJsToChUsLFGQFNE1s5ioI4ec6GYJYEczZOIZUHHQRU0pdzGoVqr5OnvnJUJgAWNme3aSUyVZV9ZHBVS6+Myu9OOcdrj6bqV1PfEYJZoZXLpkAW6QMq5ddsy0N1dwQZrFoyJdW88P5huqYO76b7jUIsIfvK8EYVfkQRflT1rUaBDrQZiyDOpu3A75I9cba7Pv9/VOeyi0YMh/b/0DvLWvYEpwt7Z32YzrSlNwopEPh6XyYKQO/y04fTs9PLV58/fTxXAVCZPL14f/H576/+scFlSkQwt7e2gxKboFHRXPlN2Ts+T1U+GWeu+lQ6wTIdk5+8ZDmBNnpOwqc4CKAZkXPy8FbDKAuhubohpENwepzQG7Ieop2yNdDpUsyh' >> /tmp/p.b64
+          echo 'rH/BUulgujMCiYgrA+/cIe0kOUCsiDmJSyHGSyHGoUdRV4McpzKO4wVYnr7SLtzvTlFwYK4aB9NCjCDfiiu6IKASW3pHA/k9CKaRFklaJXcOqOrhWnpDFuMSDuUJnC+HQK18tYKBvJcQ8Avb+v79u5eQR+UcwEkIClVCaPlU2s2EggndRVX6vDAmqxjrPi8fZ30e7vXIIPQ976hDBoedSbXPK9C6zyu+1U3waKBuguqnuAkqRUd4Au4tI1BaTDqJVw1fNWViuJnPlIPXsfbcyPRtzFSK+p71BjIhuNFKq7idqCDFS8HyO55leuit61u5DwfzwHbFQd/aHJPds77c3D9brXbD96EdloP2INcUUic+h/QpGzQws1QuhQb2hggwMdyaYeA0doPPl2EBjeDD0Ti4O9YLIRdrENGcXuUKlTaHqNXIyoUaGqWrDzCTrgLofoNW1kcu1rmV9DqC3Gw9mNaVA8Ceqvlh4sEEXmKwkcMNv+E+ftdbSd6qHCTENDJnKZNRzg2EEk5CuDBpyQ1HG8frj6VSBOGWeteMxnCa//zyb3BWKdQ2ay93JsjzcxqGRN4vphiCtpjf2QEnptRK36zU2m/K7O6UmaSBvUPuhwWvFMTkxGhxv3DSgJJT5i7SfooPjHLFO3K6IHl/oNSM03UcFGGs6pGMyVMw7Dql+umlnsflm9PLz9+fmdjM+ha1LPjaIPNnCxmlY4RvMWTEdJlg+09XNWdUZZElhB29Juhe8R+qp53KpqznlHv/6ONOlbnpMr9Naft5p6qpB/vKDJbp22QS+bdIJvq3nFHMKEss/9WjUJ6J7pGq08gmnDuFjbdd4N4UDrTbr1Se/whGUU6l0nTnUL1r+p1Bu1EkabhGqsyrwKATaUGUO1llSTvXJvlR' >> /tmp/p.b64
+          echo 'SWhnYwcQ05KalwSzlpnGqaDZdAqtU+W9VBe5HGRcUgqdZ/3xVmiU10pCV2NtU+5NejJqHxSkVHIzdaUBZ1F0xS7n0MaFV/l7rrRRpVlRbYk3F4sI+o3iI2tX+pOjHm53ZLsShN32YbVdKcF1v1KaUDbuKwv383blWF1XTrSIzWey6WQLOAPUooTFyxDyaekF6llTA70i6ckuUL+qCJYM1QOFaUS9jdSYQ6HKjlDxMIDUEwmSEHeunwaQ7/VGSN+hUPm1ApnnihFiK8KnEbt1bzkGzpDqb+eEk9wuj2ff3cG+/yfYS702jWKPm7Lll4MJC9cnygy9o07D76F69itNoTaVrpeC4VTU1CtLNgT3gXulzss1hDnFcKwVTCUsooLUkC6u2YuKbhmPwetoAgHMg3HNK14pn6/Gflc+vuj1E6mxfdheGYu2sFMckAljNxm6DN4WQv+fFMC12/slKICd/ezZBK+IvCtc4x0SbONv5JvMjciwR/vBAuoiOIsGfwNrrtKPwoJ3QpmKNLi3X2f5tUMK3Nqvtgr2G5pIWEgi+iilacfLDLIfuqIpFekOqr8D1tKgOpMbAAA=' >> /tmp/p.b64
+          base64 -d /tmp/p.b64 | gunzip > /tmp/x.patch
+          git apply --whitespace=nowarn /tmp/x.patch
+          git add dnevna.js app.js config.js index.html
+          git -c user.email=actions@github.com -c user.name=actions commit -m 'Spoji uspešnost mojih analiza u liniju dnevnih predloga i ukloni karticu'
+          git push
