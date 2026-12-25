@@ -1158,8 +1158,8 @@
     const resolved = wins + losses;
     const pct = resolved ? Math.round((wins / resolved) * 100) : null;
     el.innerHTML =
-      '<div class="vip-stats-line"><strong>Uspesnost besplatnih tipova:</strong> ' +
-        (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' resenih)' : 'Jos nema resenih besplatnih tipova.') +
+      '<div class="vip-stats-line"><strong>Uspešnost mojih analiza:</strong> ' +
+        (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih analiza.') +
       '</div>';
   }
 

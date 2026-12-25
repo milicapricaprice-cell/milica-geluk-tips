@@ -113,7 +113,7 @@ window.APP_CONFIG = {
   else run();
 })();
 
-/* Prikazi uspesnost besplatnih tipova u sekciji "Istorija free tipova". */
+/* Prikazi uspešnost mojih analiza u sekciji "Istorija free tipova". */
 (function () {
   function mount() {
     var section = document.getElementById('tipovi');
@@ -122,7 +122,7 @@ window.APP_CONFIG = {
     card.className = 'stat-card';
     card.style.cssText = 'margin-bottom:18px;background:var(--card,#0f211c);border:1px solid var(--line,rgba(255,255,255,0.09));border-radius:12px;padding:18px 20px';
     card.innerHTML =
-      '<h3 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#9fb4ad)">Uspesnost besplatnih tipova</h3>' +
+      '<h3 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#9fb4ad)">Uspešnost mojih analiza</h3>' +
       '<div id="freeStatsTop" style="color:#dbe7e1;font-size:15px;font-weight:600"></div>';
     var grid = section.querySelector('#freeTipsGrid');
     var container = section.querySelector('.container');
@@ -137,8 +137,8 @@ window.APP_CONFIG = {
     var losses = rows.filter(function (t) { return t.outcome === 'gubitak'; }).length;
     var resolved = wins + losses;
     var pct = resolved ? Math.round(wins / resolved * 100) : null;
-    el.innerHTML = '<div class="vip-stats-line"><strong style="color:var(--gold,#f2c14e)">Uspesnost besplatnih tipova:</strong> ' +
-      (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' resenih)' : 'Jos nema resenih besplatnih tipova.') +
+    el.innerHTML = '<div class="vip-stats-line"><strong style="color:var(--gold,#f2c14e)">Uspešnost mojih analiza:</strong> ' +
+      (resolved ? pct + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih analiza.') +
       '</div>';
   }
 
