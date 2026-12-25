@@ -984,18 +984,9 @@
     return { wins, losses, voided, resolved, pct: resolved ? Math.round((wins / resolved) * 100) : null };
   }
 
-  function statCardHtml(label, isLudi, stat) {
-    const main = stat.resolved ? stat.pct + '%' : '–';
-    const sub = stat.resolved
-      ? 'dobitaka: ' + stat.wins + ', gubitaka: ' + stat.losses + (stat.voided ? ', vraćeno: ' + stat.voided : '')
-      : 'još nema rešenih';
-    return (
-      '<div class="auto-stat' + (isLudi ? ' is-ludi' : '') + '">' +
-        '<span class="auto-stat-label">' + esc(label) + '</span>' +
-        '<strong>' + esc(main) + '</strong>' +
-        '<span class="auto-stat-sub">' + esc(sub) + '</span>' +
-      '</div>'
-    );
+  function statLineText(label, stat) {
+    if (!stat.resolved) return label + ' –';
+    return label + ' ' + stat.pct + '% (' + stat.wins + '/' + stat.resolved + ')';
   }
 
   function renderStats(rows) {
@@ -1006,16 +997,16 @@
     const ticket = statFor(list, 'ticket');
     const ludi = statFor(list, 'ludi');
     const anyResolved = single.resolved || ticket.resolved || ludi.resolved;
+    const parts = [
+      statLineText('Dnevni tip', single),
+      statLineText('Dnevni tiket', ticket),
+      statLineText('Ludi tiket', ludi)
+    ];
     el.hidden = false;
     el.innerHTML =
-      '<div class="auto-stats-title">Uspešnost automatskih predloga</div>' +
-      (anyResolved
-        ? '<div class="auto-stats-grid">' +
-            statCardHtml('Dnevni tip', false, single) +
-            statCardHtml('Dnevni tiket', false, ticket) +
-            statCardHtml('Ludi tiket', true, ludi) +
-          '</div>'
-        : '<p class="auto-stats-empty">Još nema rešenih automatskih predloga. Uspešnost se prikazuje kada se utakmice odigraju.</p>');
+      '<p class="auto-stats-line">Uspešnost dnevnih predloga: ' +
+      (anyResolved ? esc(parts.join(' • ')) : 'još nema rešenih.') +
+      '</p>';
   }
 
   async function fetchStatsRows() {

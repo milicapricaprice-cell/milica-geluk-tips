@@ -108,8 +108,10 @@
   background: rgba(255, 255, 255, 0.08); font-size: 12px; font-weight: 800;
 }
 .an-tab.is-active .an-tab-count { background: rgba(0, 0, 0, 0.18); }
+.an-panels { max-height: 70vh; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
 .an-panel h3 { font-size: 18px; margin-bottom: 6px; }
-.an-panel .an-list-scroll { max-height: 520px; }
+.an-panel + .an-panel { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.an-panel .an-list-scroll { max-height: none; overflow: visible; padding-right: 0; }
 .an-detail { margin-top: 18px; margin-bottom: 0; }
 .an-state {
   display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 999px;
@@ -129,5 +131,5 @@
   .an-card { padding: 18px; }
   .an-list-scroll { max-height: 460px; }
   .an-window { padding: 14px; }
-  .an-panel .an-list-scroll { max-height: 60vh; }
+  .an-panels { max-height: 75vh; }
 }

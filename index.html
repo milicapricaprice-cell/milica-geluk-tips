@@ -11,20 +11,12 @@
   <meta name="theme-color" content="#07110f">
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=13">
-  <link rel="stylesheet" href="./analiza.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./analiza.css?v=6">
   <style>
     /* Automatska ponuda: uspešnost */
-    .auto-stats { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line, rgba(255,255,255,0.09)); border-radius: 14px; background: rgba(0, 0, 0, 0.22); }
-    .auto-stats-title { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--green, #1fc98a); margin-bottom: 10px; }
-    .auto-stats-grid { display: flex; flex-wrap: wrap; gap: 10px; }
-    .auto-stat { flex: 1 1 160px; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line, rgba(255,255,255,0.09)); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
-    .auto-stat.is-ludi { border-color: rgba(255, 107, 107, 0.3); }
-    .auto-stat-label { font-size: 12px; color: var(--muted, #9fb4ad); }
-    .auto-stat strong { font-size: 20px; font-weight: 800; color: var(--text, #e9efe9); }
-    .auto-stat.is-ludi strong { color: #ff8f8f; }
-    .auto-stat-sub { font-size: 11.5px; color: var(--muted, #9fb4ad); }
-    .auto-stats-empty { color: var(--muted, #9fb4ad); font-size: 13px; }
+    .auto-stats { margin-top: 8px; }
+    .auto-stats-line { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted, #9fb4ad); overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -141,61 +133,49 @@
               <strong>Analiza za izabrani datum</strong>
               <span class="an-window-date" id="anWindowDate"></span>
             </div>
-            <div class="an-tabs" id="anTabs" role="tablist" aria-label="Kategorije analize">
-              <button class="an-tab is-active" type="button" role="tab" id="anTab-three" aria-selected="true" aria-controls="anPanel-three" data-panel="anPanel-three">3+ golova <span class="an-tab-count" data-count-for="anThree">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-gg" aria-selected="false" aria-controls="anPanel-gg" data-panel="anPanel-gg">GG <span class="an-tab-count" data-count-for="anGg">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-htgg" aria-selected="false" aria-controls="anPanel-htgg" data-panel="anPanel-htgg">H1 GG <span class="an-tab-count" data-count-for="anHtgg">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-streaks" aria-selected="false" aria-controls="anPanel-streaks" data-panel="anPanel-streaks">Nizovi timova <span class="an-tab-count" data-count-for="anStreaks">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-h2hfav" aria-selected="false" aria-controls="anPanel-h2hfav" data-panel="anPanel-h2hfav">H2H favorit <span class="an-tab-count" data-count-for="anH2hFav">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-comeback" aria-selected="false" aria-controls="anPanel-comeback" data-panel="anPanel-comeback">Veliki prelazi <span class="an-tab-count" data-count-for="anComeback">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-draws" aria-selected="false" aria-controls="anPanel-draws" data-panel="anPanel-draws">Nerešeni <span class="an-tab-count" data-count-for="anDraws">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-under" aria-selected="false" aria-controls="anPanel-under" data-panel="anPanel-under">Under <span class="an-tab-count" data-count-for="anUnder">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-fixtures" aria-selected="false" aria-controls="anPanel-fixtures" data-panel="anPanel-fixtures">Utakmice datuma <span class="an-tab-count" data-count-for="anFixtures">–</span></button>
-              <button class="an-tab" type="button" role="tab" id="anTab-h2h" aria-selected="false" aria-controls="anPanel-h2h" data-panel="anPanel-h2h">H2H pregled <span class="an-tab-count" data-count-for="anH2h">–</span></button>
-            </div>
             <div class="an-panels">
-              <section class="an-panel" id="anPanel-three" role="tabpanel" aria-labelledby="anTab-three">
+              <section class="an-panel" id="anPanel-three">
                 <h3>3+ golova</h3>
                 <div id="anThree" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-gg" role="tabpanel" aria-labelledby="anTab-gg" hidden>
+              <section class="an-panel" id="anPanel-gg">
                 <h3>GG (oba tima gol)</h3>
                 <div id="anGg" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-htgg" role="tabpanel" aria-labelledby="anTab-htgg" hidden>
+              <section class="an-panel" id="anPanel-htgg">
                 <h3>H1 GG (GG prvo poluvreme)</h3>
                 <div id="anHtgg" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-streaks" role="tabpanel" aria-labelledby="anTab-streaks" hidden>
+              <section class="an-panel" id="anPanel-streaks">
                 <h3>Nizovi timova</h3>
                 <p class="an-hint">Timovi koji su pred izabrani datum vezali 5 ili više pobeda ili poraza.</p>
                 <div id="anStreaks" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-h2hfav" role="tabpanel" aria-labelledby="anTab-h2hfav" hidden>
+              <section class="an-panel" id="anPanel-h2hfav">
                 <h3>H2H favorit</h3>
                 <p class="an-hint">Parovi u kojima je jedan tim u poslednjih do 6 međusobnih susreta ostvario najmanje 3 pobede i najmanje 2 pobede više od protivnika.</p>
                 <div id="anH2hFav" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-comeback" role="tabpanel" aria-labelledby="anTab-comeback" hidden>
+              <section class="an-panel" id="anPanel-comeback">
                 <h3>Veliki prelazi</h3>
                 <p class="an-hint">Parovi koji su u međusobnim susretima imali preokret: HT/FT 1/2 ili 2/1 (jedan tim je vodio na poluvremenu, drugi je pobedio na kraju).</p>
                 <div id="anComeback" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-draws" role="tabpanel" aria-labelledby="anTab-draws" hidden>
+              <section class="an-panel" id="anPanel-draws">
                 <h3>Nerešeni</h3>
                 <p class="an-hint">Timovi sa puno nerešenih: bar 4 nerešene u poslednjih do 10 utakmica (minimum 5 odigranih).</p>
                 <div id="anDraws" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-under" role="tabpanel" aria-labelledby="anTab-under" hidden>
+              <section class="an-panel" id="anPanel-under">
                 <h3>Under (malo primljenih golova)</h3>
                 <p class="an-hint">Timovi koji u poslednjih do 5 utakmica primaju u proseku 0-1 gol po meču (minimum 3 odigrane).</p>
                 <div id="anUnder" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-fixtures" role="tabpanel" aria-labelledby="anTab-fixtures" hidden>
+              <section class="an-panel" id="anPanel-fixtures">
                 <h3>Utakmice izabranog datuma</h3>
                 <div id="anFixtures" class="an-list an-list-scroll"></div>
               </section>
-              <section class="an-panel" id="anPanel-h2h" role="tabpanel" aria-labelledby="anTab-h2h" hidden>
+              <section class="an-panel" id="anPanel-h2h">
                 <h3>H2H pregled</h3>
                 <div id="anH2h" class="an-list an-list-scroll"></div>
               </section>
@@ -609,9 +589,9 @@
   <script src="./obavestenja.js?v=1"></script>
   <script src="./kontakt.js?v=18"></script>
   <script src="./telefon.js?v=8"></script>
-  <script src="./analiza.js?v=7"></script>
+  <script src="./analiza.js?v=8"></script>
   <script src="./autofill.js?v=5"></script>
-  <script src="./dnevna.js?v=9"></script>
+  <script src="./dnevna.js?v=10"></script>
   <script src="./podeli.js?v=1"></script>
   <script src="./status.js?v=2"></script>
   <script src="./visits.js?v=1"></script>
