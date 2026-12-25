@@ -903,10 +903,10 @@
    * 6. RENDEROVANJE
    * ========================================================= */
   function renderLoadingState() {
-    const spinner = '<div class="skeleton"><div class="spinner"></div>Učitavanje…</div>';
-    const freeGrid = $('#freeTipsGrid');
+    const spinner = '<p class="auto-loading" data-feed="loading">Učitavanje…</p>';
+    const freeList = $('#freeFeedList');
     const vipArea = $('#vipArea');
-    if (freeGrid) freeGrid.innerHTML = spinner;
+    if (freeList) freeList.innerHTML = spinner;
     if (vipArea) vipArea.innerHTML = spinner;
   }
 
@@ -995,7 +995,7 @@
     return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
   }
 
-  function tipCardHtml(tip) {
+  function tipCardHtml(tip, extraAttrs) {
     const vip = tip.access === 'vip';
     const analysis = String(tip.analysis || '').trim();
     const shareId = tip.id != null ? 'tip-' + String(tip.id) : null;
@@ -1010,7 +1010,10 @@
       window.__SHARE_TEXTS[shareId] = shareText;
     }
     return (
-      '<article class="tip-card' + (vip ? ' is-vip' : '') + '" id="' + esc(shareId) + '">' +
+      '<article class="tip-card' + (vip ? ' is-vip' : '') + '" id="' + esc(shareId) + '"' + (extraAttrs || '') + '>' +
+        '<div class="tip-top"><span class="auto-badges">' +
+          (vip ? '<span class="ticket-badge">VIP tip</span>' : '') + outcomeBadgeHtml(tip.outcome) +
+        '</span></div>' +
         '<p class="tip-match">' + esc(tip.match) + '</p>' +
         '<div class="tip-pick">' +
           '<div><span>Tip</span><strong>' + esc(tip.selection) + '</strong></div>' +
@@ -1085,7 +1088,8 @@
     );
     return (
       '<article class="tip-card is-vip ticket-card">' +
-        '<div class="tip-top"><span class="ticket-badge">VIP tiket • 2 tipa</span></div>' +
+        '<div class="tip-top"><span class="auto-badges"><span class="ticket-badge">VIP tiket • 2 tipa</span>' +
+          outcomeBadgeHtml(ticket.outcome || 'na cekanju') + '</span></div>' +
         '<h3 class="tip-title">' + esc(title) + '</h3>' +
         '<div class="ticket-legs">' +
           leg(ticket.leg1_match, ticket.leg1_selection, ticket.leg1_odds, ticket.leg1_kickoff_at) +
@@ -1097,21 +1101,43 @@
     );
   }
 
-  function renderFreeTips() {
-    const grid = $('#freeTipsGrid');
-    const countBadge = $('#freeCount');
-    if (!grid) return;
+  function feedDateOf(value) {
+    return String(value || '').slice(0, 10);
+  }
 
-    const tips = state.freeTips;
+  function sortFeedList(list) {
+    if (!list) return;
+    Array.prototype.slice.call(list.children)
+      .filter((n) => n.hasAttribute && n.hasAttribute('data-feed-date'))
+      .sort((a, b) => String(b.getAttribute('data-feed-date') || '').localeCompare(String(a.getAttribute('data-feed-date') || '')))
+      .forEach((n) => list.appendChild(n));
+  }
+
+  function renderFreeTips() {
+    const list = $('#freeFeedList');
+    const countBadge = $('#freeCount');
+    if (!list) return;
+
+    const tips = state.freeTips || [];
     if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
 
+    Array.prototype.slice.call(list.querySelectorAll('[data-feed="free"], [data-feed="free-empty"]')).forEach((n) => n.remove());
+    const loading = list.querySelector('[data-feed="loading"]');
+    if (loading) loading.remove();
+
     if (!tips.length) {
-      grid.innerHTML =
-        '<div class="empty-state"><strong>Još nema objavljenih besplatnih tipova.</strong>' +
-        'Milica objavljuje novi besplatni tip svakog dana. Vrati se uskoro.</div>';
+      if (!list.querySelector('[data-feed="auto"]')) {
+        list.insertAdjacentHTML('beforeend',
+          '<div class="empty-state" data-feed="free-empty"><strong>Još nema objavljenih besplatnih tipova.</strong>' +
+          'Milica objavljuje novi besplatni tip svakog dana. Vrati se uskoro.</div>');
+      }
       return;
     }
-    grid.innerHTML = tips.map(tipCardHtml).join('');
+    tips.forEach((tip) => {
+      const day = feedDateOf(tip.kickoff_at || tip.created_at);
+      list.insertAdjacentHTML('beforeend', tipCardHtml(tip, ' data-feed="free" data-feed-date="' + esc(day) + '"'));
+    });
+    sortFeedList(list);
   }
 
   function renderFreeStats() {
@@ -1160,7 +1186,19 @@
           'VIP tipovi koje administrator objavi pojaviće se ovde.</div>';
         return;
       }
-      area.innerHTML = tickets.map(ticketCardHtml).join('') + state.vipTips.map(tipCardHtml).join('');
+      const vipFeed = []
+        .concat(tickets.map((t) => ({
+          date: feedDateOf(ticketStart(t) || t.created_at),
+          created: String(t.created_at || ''),
+          html: ticketCardHtml(t)
+        })))
+        .concat(state.vipTips.map((t) => ({
+          date: feedDateOf(t.kickoff_at || t.created_at),
+          created: String(t.created_at || ''),
+          html: tipCardHtml(t, ' data-feed="vip"')
+        })));
+      vipFeed.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created).localeCompare(String(a.created)));
+      area.innerHTML = vipFeed.map((i) => i.html).join('');
     } else {
       if (status) status.textContent = 'Zaključano';
       area.innerHTML = vipLockedHtml() + vipLockedHtml();

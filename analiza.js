@@ -106,6 +106,71 @@
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
+  function emptyNode(html) {
+    const t = document.createElement('div');
+    t.innerHTML = html;
+    return t.firstChild;
+  }
+
+  /* ---------- Tabovi i status utakmice ---------- */
+
+  function selectTab(tab) {
+    const bar = byId('anTabs');
+    if (!bar || !tab) return;
+    Array.from(bar.querySelectorAll('.an-tab')).forEach((btn) => {
+      const active = btn === tab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      const panel = byId(btn.getAttribute('data-panel') || '');
+      if (panel) panel.hidden = !active;
+    });
+  }
+
+  function initTabs() {
+    const bar = byId('anTabs');
+    if (!bar) return;
+    bar.addEventListener('click', (event) => {
+      const tab = event.target.closest ? event.target.closest('.an-tab') : null;
+      if (tab && bar.contains(tab)) selectTab(tab);
+    });
+    bar.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      const tabs = Array.from(bar.querySelectorAll('.an-tab'));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      event.preventDefault();
+      const next = tabs[(idx + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      selectTab(next);
+    });
+  }
+
+  function setTabCount(outputId, count) {
+    const bar = byId('anTabs');
+    if (!bar) return;
+    const badge = bar.querySelector('[data-count-for="' + outputId + '"]');
+    if (badge) badge.textContent = typeof count === 'number' ? String(count) : '–';
+  }
+
+  function resetTabCounts() {
+    document.querySelectorAll('#anTabs [data-count-for]').forEach((badge) => { badge.textContent = '–'; });
+  }
+
+  function fixtureResult(fixture) {
+    if (!lastState) return null;
+    const date = String(fixture.date || '').slice(0, 10);
+    if (!date) return null;
+    return lastState.history.find((x) => String(x.date || '').slice(0, 10) === date
+      && samePair(fixture.home, fixture.away, x.home, x.away)
+      && x.ft_home !== '' && x.ft_away !== '' && x.ft_home != null && x.ft_away != null) || null;
+  }
+
+  function fixtureStateHtml(fixture) {
+    const res = fixtureResult(fixture);
+    if (res) return '<span class="an-state an-state-done">Prošlo • ' + String(res.ft_home) + ':' + String(res.ft_away) + '</span>';
+    return '<span class="an-state an-state-pending">Na čekanju</span>';
+  }
+
   function belgradeDate() {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -160,6 +225,7 @@
       });
       card.appendChild(el('h4', '', fixture.home + ' – ' + fixture.away));
       card.appendChild(el('div', 'an-meta', (fixture.league || 'Takmičenje') + ' • ' + (fixture.date || '') + (fixture.time ? ' • ' + fixture.time : '')));
+      card.appendChild(emptyNode(fixtureStateHtml(fixture)));
       rows.forEach((x) => card.appendChild(el('div', 'an-result', options.rowText(x))));
       card.appendChild(el('span', 'an-badge', options.badge(rows.length, entry)));
       card.appendChild(el('div', 'an-cue', 'Dodirni za kompletnu statistiku i H2H'));
@@ -182,6 +248,7 @@
       const card = el('div', 'an-match');
       card.appendChild(el('h4', '', f.home + ' – ' + f.away));
       card.appendChild(el('div', 'an-meta', 'Susret: ' + (f.date || '') + (f.time ? ' · ' + f.time : '') + ' · ' + (f.league || 'Takmičenje')));
+      card.appendChild(emptyNode(fixtureStateHtml(f)));
       if (!meetings.length) {
         card.appendChild(el('p', 'an-empty', 'Nema pronađenih međusobnih rezultata u dostupnim bazama.'));
       } else {
@@ -205,6 +272,7 @@
       const btn = el('button', 'an-fixture-btn',
         f.home + ' – ' + f.away + ' · ' + (f.league || 'Takmičenje') + (f.time ? ' · ' + f.time : ''));
       btn.type = 'button';
+      btn.appendChild(emptyNode(fixtureStateHtml(f)));
       btn.addEventListener('click', () => openDetails(f));
       box.appendChild(btn);
     });
@@ -468,8 +536,11 @@
     if (!btn || !statusEl || !dateInput) return;
     const date = dateInput.value;
     if (!date) { statusEl.textContent = 'Izaberi datum.'; return; }
+    const windowDate = byId('anWindowDate');
+    if (windowDate) windowDate.textContent = date.split('-').reverse().join('.') + '.';
 
     resetOutputs();
+    resetTabCounts();
     btn.disabled = true;
     statusEl.textContent = '1/3 Učitavam spisak takmičenja…';
     if (outThree) outThree.textContent = 'Učitavam i obrađujem utakmice…';
@@ -499,6 +570,7 @@
       const failedFixtures = fixtureSettled.filter((x) => x.status === 'rejected').length;
 
       if (!fixtures.length) {
+        ['anThree', 'anGg', 'anHtgg', 'anStreaks', 'anH2hFav', 'anComeback', 'anDraws', 'anUnder', 'anFixtures', 'anH2h'].forEach((id) => setTabCount(id, 0));
         if (outThree) outThree.textContent = 'Nema utakmica za izabrani datum u rasporedu ove baze.';
         if (outGg) outGg.textContent = 'Nema utakmica za izabrani datum.';
         if (outHtgg) outHtgg.textContent = 'Nema utakmica za izabrani datum.';
@@ -567,6 +639,8 @@
       // H2H pregled za svaku utakmicu izabranog datuma.
       renderH2h(fixtures, history);
       renderFixtures(fixtures);
+      setTabCount('anFixtures', fixtures.length);
+      setTabCount('anH2h', fixtures.length);
 
       // Izdvajanje parova: 3+, GG i GG prvo poluvreme (H1 GG).
       const hits = [];
@@ -616,6 +690,7 @@
             '  (' + (Number(x.ft_home) + Number(x.ft_away)) + ' gola)',
           badge: (n) => n + ' pronađenih H2H utakmica 3+'
         });
+        setTabCount('anThree', hits.length);
       }
       if (outGg) {
         renderHits(outGg, ggHits, {
@@ -623,6 +698,7 @@
           rowText: (x) => (x.date || 'Datum nije naveden') + ': ' + x.home + ' ' + x.ft_home + ':' + x.ft_away + ' ' + x.away + ' (GG)',
           badge: (n) => n + ' pronađenih GG utakmica'
         });
+        setTabCount('anGg', ggHits.length);
       }
       if (outHtgg) {
         renderHits(outHtgg, htGgHits, {
@@ -630,6 +706,7 @@
           rowText: (x) => (x.date || 'Datum nije naveden') + ': poluvreme ' + x.home + ' ' + x.ht_home + ':' + x.ht_away + ' ' + x.away + ' (GG na poluvremenu) • kraj ' + x.ft_home + ':' + x.ft_away,
           badge: (n) => n + ' pronađenih H1 GG utakmica'
         });
+        setTabCount('anHtgg', htGgHits.length);
       }
 
       if (outStreaks) {
@@ -638,6 +715,7 @@
           rowText: (x) => x,
           badge: (n, entry) => entry.streaks.map((s) => s.team + ' – ' + s.count + (s.type === 'win' ? ' pobeda u nizu' : ' poraza u nizu')).join(' • ')
         });
+        setTabCount('anStreaks', streakHits.length);
       }
       if (outH2hFav) {
         renderHits(outH2hFav, favHits, {
@@ -648,6 +726,7 @@
             return fav.team + ' – H2H favorit (' + fav.wins + ' pobeda od ' + fav.total + ' poslednjih susreta)';
           }
         });
+        setTabCount('anH2hFav', favHits.length);
       }
 
       if (outComeback) {
@@ -657,6 +736,7 @@
             ' (poluvreme ' + x.ht_home + ':' + x.ht_away + ' – preokret)',
           badge: (n) => n + ' H2H preokreta (HT/FT 1/2 ili 2/1)'
         });
+        setTabCount('anComeback', comebackHits.length);
       }
       if (outDraws) {
         renderHits(outDraws, drawHits, {
@@ -664,6 +744,7 @@
           rowText: (x) => x,
           badge: (n, entry) => entry.drawTeams.map((d) => d.team + ' – ' + d.draws + ' nerešenih u poslednjih ' + d.total + ' utakmica').join(' • ')
         });
+        setTabCount('anDraws', drawHits.length);
       }
       if (outUnder) {
         renderHits(outUnder, underHits, {
@@ -671,6 +752,7 @@
           rowText: (x) => x,
           badge: (n, entry) => entry.underTeams.map((u) => u.team + ' – prima ' + u.avg.toFixed(2).replace('.', ',') + ' gola po utakmici (' + u.total + ' meča)').join(' • ')
         });
+        setTabCount('anUnder', underHits.length);
       }
 
       const warnings = (failedFixtures || failedResults || failedArchive)
@@ -687,6 +769,7 @@
         '\nPrikazani parovi 3+ imaju najmanje jedan H2H susret sa 3 ili više golova. Podaci nisu potpuna svetska istorija. GG znači da su oba tima postigla najmanje po jedan gol. GG prvo poluvreme (H1 GG) prikazuje samo utakmice za koje je izvor sačuvao rezultat na poluvremenu; takvih podataka može biti manje.';
     } catch (err) {
       const message = err && err.message ? err.message : String(err);
+      resetTabCounts();
       statusEl.textContent = 'Greška pri učitavanju podataka: ' + message + '\nProveri internet vezu i pokušaj ponovo.';
       if (outThree) outThree.textContent = 'Pretraga nije završena.';
       if (outGg) outGg.textContent = 'Pretraga nije završena.';
@@ -709,6 +792,7 @@
     if (!dateInput.value) dateInput.value = belgradeDate();
     const btn = byId('anRun');
     if (btn) btn.addEventListener('click', run);
+    initTabs();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

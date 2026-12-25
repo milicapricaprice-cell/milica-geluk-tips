@@ -867,54 +867,99 @@
     }).join('');
   }
 
-  function historyRowHtml(tag, isLudi, mainText, legs, outcome, legOutcomes) {
+  function historyRowHtml(tag, isLudi, mainText, legs, outcome, legOutcomes, share) {
     const detail = legs && legs.length
       ? '<div class="auto-history-legs">' + historyLegsHtml(legs, legOutcomes) + '</div>'
       : '';
+    const shareBtn = share && share.id && share.text
+      ? '<button type="button" class="share-btn" data-share-id="' + esc(share.id) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>'
+      : '';
     return (
-      '<div class="auto-history-row"><div class="auto-history-row-main">' +
-        '<span class="auto-history-tag' + (isLudi ? ' is-ludi' : '') + '">' + esc(tag) + '</span>' +
-        '<span>' + esc(mainText) + '</span>' + detail +
-      '</div>' + outcomeBadge(outcome) + '</div>'
+      '<div class="auto-history-row"' + (share && share.id ? ' id="' + esc(share.id) + '"' : '') + '>' +
+        '<div class="auto-history-row-main">' +
+          '<span class="auto-history-tag' + (isLudi ? ' is-ludi' : '') + '">' + esc(tag) + '</span>' +
+          '<span>' + esc(mainText) + '</span>' + detail +
+        '</div>' +
+        '<div class="auto-history-side">' + outcomeBadge(outcome) + shareBtn + '</div>' +
+      '</div>'
     );
+  }
+
+  function registerShare(id, text) {
+    if (!id || !text) return null;
+    window.__SHARE_TEXTS = window.__SHARE_TEXTS || {};
+    window.__SHARE_TEXTS[id] = text;
+    return { id: id, text: text };
   }
 
   function historyItemHtml(o) {
     const out = o.outcomes || {};
     const rows = [];
+    const dayKey = String(o.offer_date || '');
     if (o.single_tip) {
       const m = o.single_tip.match || {};
+      const singleId = 'auto-single-' + (m.home || '') + '-' + (m.away || '') + '-' + (m.date || '');
+      const singleShare = registerShare(singleId, [
+        m.home + ' – ' + m.away, o.single_tip.label ? 'Tip: ' + o.single_tip.label : '',
+        'Kvota: ' + Number(o.single_tip.odds).toFixed(2),
+        m.date ? 'Početak: ' + fmtKickoff(m.date, m.time) : '',
+        o.single_tip.analysis || ''
+      ].filter(Boolean).join('\n\n'));
       rows.push(historyRowHtml('Dnevni tip', false,
         m.home + ' – ' + m.away + ': ' + o.single_tip.label + ' @ ' + Number(o.single_tip.odds).toFixed(2),
-        null, out.single));
+        null, out.single, null, singleShare));
     }
     if (o.standard_ticket && (o.standard_ticket.legs || []).length) {
+      const stdId = 'auto-tiket-' + dayKey;
       rows.push(historyRowHtml('Tiket', false,
         tipCountText(o.standard_ticket.legs.length) + ' • ukupna kvota ' + Number(o.standard_ticket.total).toFixed(2),
-        o.standard_ticket.legs, out.ticket, out.ticketLegs));
+        o.standard_ticket.legs, out.ticket, out.ticketLegs,
+        registerShare(stdId, ticketShareText('Dnevni tiket (' + fmtDateSr(o.offer_date) + ')', o.standard_ticket))));
     }
     if (o.ludi_ticket && (o.ludi_ticket.legs || []).length) {
+      const ludiId = 'auto-ludi-' + dayKey;
       rows.push(historyRowHtml('Ludi tiket', true,
         comboCountText(o.ludi_ticket.legs.length) + ' • ukupna kvota ' + Number(o.ludi_ticket.total).toFixed(2),
-        o.ludi_ticket.legs, out.ludi, out.ludiLegs));
+        o.ludi_ticket.legs, out.ludi, out.ludiLegs,
+        registerShare(ludiId, ticketShareText('Ludi tiket (' + fmtDateSr(o.offer_date) + ')', o.ludi_ticket))));
     }
     if (!rows.length) return '';
     return (
-      '<article class="auto-history-item">' +
+      '<article class="auto-history-item" data-feed="auto" data-feed-date="' + esc(dayKey) + '">' +
         '<div class="auto-history-head"><strong>' + esc(fmtDateSr(o.offer_date)) + '</strong></div>' +
         rows.join('') +
       '</article>'
     );
   }
 
-  function renderHistory(offers, today) {
-    const wrap = byId('autoFreeHistory');
-    const listEl = byId('autoFreeHistoryList');
-    if (!wrap || !listEl) return;
-    const items = (offers || []).filter((o) => o && (String(o.offer_date) < today || o.resolved));
-    if (!items.length) { wrap.hidden = true; listEl.innerHTML = ''; return; }
-    wrap.hidden = false;
-    listEl.innerHTML = items.map(historyItemHtml).join('');
+  function sortFeedList(list) {
+    if (!list) return;
+    Array.prototype.slice.call(list.children)
+      .filter((n) => n.hasAttribute && n.hasAttribute('data-feed-date'))
+      .sort((a, b) => String(b.getAttribute('data-feed-date') || '').localeCompare(String(a.getAttribute('data-feed-date') || '')))
+      .forEach((n) => list.appendChild(n));
+  }
+
+  function renderFeed(today, offer, offers, failed) {
+    const listEl = byId('freeFeedList');
+    if (!listEl) return;
+    Array.prototype.slice.call(listEl.querySelectorAll('[data-feed="auto"], [data-feed="loading"]')).forEach((n) => n.remove());
+    const all = (offers || []).slice();
+    if (offer && offer.offer_date && !all.some((o) => o && o.offer_date === offer.offer_date)) all.push(offer);
+    const items = all
+      .filter((o) => o && (o.single_tip || o.standard_ticket || o.ludi_ticket))
+      .sort((a, b) => String(b.offer_date || '').localeCompare(String(a.offer_date || '')));
+    if (!items.length) {
+      listEl.insertAdjacentHTML('beforeend',
+        '<p class="auto-loading" data-feed="auto">' + (failed
+          ? 'Dnevna ponuda trenutno nije dostupna. Proveri internet vezu i osveži stranu.'
+          : 'Danas nema utakmica u dnevnoj ponudi za automatski izbor.') + '</p>');
+      return;
+    }
+    const oldEmpty = listEl.querySelector('[data-feed="free-empty"]');
+    if (oldEmpty) oldEmpty.remove();
+    listEl.insertAdjacentHTML('beforeend', items.map(historyItemHtml).join(''));
+    sortFeedList(listEl);
   }
 
   function ticketShareText(headline, ticket) {
@@ -984,35 +1029,9 @@
   }
 
   function render(today, offer, offers, failed) {
-    const grid = byId('autoFreeGrid');
     const dateEl = byId('autoFreeDate');
-    if (!grid) return;
     if (dateEl) dateEl.textContent = fmtDateSr(offer ? offer.offer_date : today);
-
-    if (!offer) {
-      grid.innerHTML = failed
-        ? '<p class="auto-loading">Dnevna ponuda trenutno nije dostupna. Proveri internet vezu i osveži stranu.</p>'
-        : '<p class="auto-loading">Danas nema utakmica u dnevnoj ponudi za automatski izbor.</p>';
-    } else {
-      const out = offer.outcomes || {};
-      const parts = [];
-      const dayKey = String(offer.offer_date || today || '');
-      if (offer.single_tip) parts.push(singleCardHtml(offer.single_tip, out.single));
-      if (offer.standard_ticket) parts.push(ticketCardHtml(
-        'Dnevni tiket', 'Tiket • kvota 5–10', offer.standard_ticket, out.ticket, '', 'Procenjene kvote',
-        'auto-tiket-' + dayKey,
-        ticketShareText('Dnevni tiket (' + fmtDateSr(offer.offer_date) + ')', offer.standard_ticket)
-      ));
-      if (offer.ludi_ticket) parts.push(ticketCardHtml(
-        'Ludi tiket (kombinovani tipovi)', 'Ludi tiket', offer.ludi_ticket, out.ludi, 'is-ludi', 'Kombinovani tipovi na isti meč',
-        'auto-ludi-' + dayKey,
-        ticketShareText('Ludi tiket (' + fmtDateSr(offer.offer_date) + ')', offer.ludi_ticket)
-      ));
-      grid.innerHTML = parts.length
-        ? parts.join('')
-        : '<p class="auto-loading">Dnevna ponuda trenutno ne može da napravi izbor. Pokušaj ponovo kasnije.</p>';
-    }
-    renderHistory(offers, today);
+    renderFeed(today, offer, offers, failed);
   }
 
   /* ---------- Beleženje ishoda ---------- */
@@ -1337,9 +1356,8 @@
   }
 
   async function init() {
-    const grid = byId('autoFreeGrid');
-    if (!grid) return;
-    grid.innerHTML = '<p class="auto-loading">Učitavam dnevnu ponudu i rezultate…</p>';
+    const listEl = byId('freeFeedList');
+    if (!listEl) return;
     const today = belgradeDate();
     let offer = null, offers = [], failed = false;
     try {
