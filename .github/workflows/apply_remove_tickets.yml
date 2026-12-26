@@ -1,0 +1,20 @@
+name: Remove daily tickets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          echo 'H4sIABX6L2sC/71YzXLbNhC++ykQdVqSI5GWLPk3luw0aZJO3Rzi9JTJZEABlCCRAIeA5MhJZvICPfXa6Uz6ID01L5In6QIgJVCyZedSH0xi+WH/vuViKcKSBIXhiCmEdwmnc46jiUTx6n6HcULfoaMuPT7sxlG018PdNm6jTrt90OvthGHo7txpNpu13efnKDxuH7f22qiprwfo/HwHVX9ZNBYZRU3koa+f/oD/TRDhK7zQohOzFpFkfJTSt4rlUYpjmhr4uXn4YpbFtPBrGEGIDCIlnrJ3lPh7QWtljs/StIXETJX4Vimxq8sxLmgQPLT4jzuhvrAEafUKc4ILAgaGU6rQDz/cII1SOpLowwf0+k0A93ykxgF6b9UgNBRcKiQV+ZmgPvLwTIlQMdgW6kAIXvxCFw8rcCGuZJTP5NgfM6lEsXgprp6rLPW9V3qL10IJTiVtVXiEIPLHYsbVK/pO3eLa0ieb7r/RbDrLOUbTuVB4LZ1r2xUg0npSl5ZvNmbTbAXu/YV+ttpc0BEESAuTe99kp4Us0ohMON4TXU4MmXQhX3uaZOoJVvRSOyuShBZvCSxNaAFkZ8OnINDEhhvEpjPC6qQ6kvsQquEOo3r5bYRewA4bGfitiplL6lBksXBpXXfuGyh1t26nc92IpU9LV3dbabQ5uYHHVaz3ZNFxpcYgqhh8YBJbZaGgalZw5HnlO1yu/aoDeKe4AG0pRcMUS9lvGM5KRkKmaNYA4hQOE0qJfeoIQu1cv6Edp3LoW4aNs40BCG2r6x22DqHTdbtwqTqdrRScplAmvolzWVUyZUPqVz3H1KR+rmvR3Dhp0bIHoCSS0DJ9XwSoP0DCIF1Uv9/f2BoE2rqtPyOtDFrPdOASfANMRWmUsBT4rJmptVkd' > /tmp/p.b64
+          echo 'wGZfNMIaaTvN2xW6+oKKIwivUL6PWyg2yEtVAMiP3RjBjOfBKymGOKWPRZbrqiuBeBMYuPl9YKJ1XufSbgpV8FMaMS5poR6RCR5Srp6/+vXC92KaiIJSTryWJfm4Z8+zo3ars7ek2WinaVWGtRRr7Zp9Xa4V92VGfhQipZjXKbGJgR2QYfVUFL5W0EKelXvVm2DBZfI3wFa+BtbsbEK1dA2I+eIllSKdU93erOGoqCQQQ9kiXJFWsxTUtAFFStfY66rCtAMXjK93+NyrjuNVU7oFWrZMW2i3gGvdVXsXWNybWrazBXiWAMWXsFnH8R5dQSGcoDZsElJSe1sFZhb5UJ2Y8QF9XNOlLYO+bLHMRFVjZ8j7Teb0y2cuNFJM2BjSjFN2je2wA3tAr24p39sOCQLtienvRMRM4SlGglTgZe718wIUU87GgVfZO9lmbyK+fEacZni50asFQjBLq1hcNWa2A0V5QUkqRtbzKvu+WzVnlvVoIhj37fnkBdqpTdORLr6yVfjrtXZ2j2LZotYopWk0ZoRQrpnWs9NKzjinhX7TUX91UOS1I0Lbl2EKHphWb/p/SXR18tpDv0yZORVOd/MBpJS4I7YZpqMxnPwwJa8WyyF7SHp7hzBkx8MDmqwN2Q7cTtmOQLelw27rCDXNf3fGRuiUsHktHF3q4Zhi0hi4OItcE4FwmQtJh4oJHk71O1c0Bo9AWQaZgZq0Ez/KBZ8RrCNfDQellnF3sCKuVY4BDK3e0NNdgGxs2zAuZ3FjcIkn0CTneCpGkHUwLHGGYlZgNKGw1iZAVBa7yBC7th5S6yFM/hVOeyHtxAS4ffgM6bTBLfv466e/Vv59/fSnQcJQxriYY84y6Ansmv37O2cTlmmjYs6g/HyeFxHqQBE8exZE' >> /tmp/p.b64
+          echo '6FL7RlP65R8GmpkcC0Ijk6PmthzZfDT/l3yAX9L10vGxbn53s0JOZQ4WSq9iTEY0lCJRDcTKGeoplJue8xqD012Nre0vNeoC3j860Odps7zaIj6Vw4LlEFwx7DeiXehNCRvBl+XZvN/ZNxrN88EN2ATO8FiIaYneDsZ5bnF7XRcYbgBFjOcUhl0+wTcobt6N39vuyFRw6PKq1H20HayAsERwC74DW3b++2GBNphPUgve356R5de+dviObNSwd2QihxpM2b3Y0w16Ju+V3zmTTMkbtNYadZ01aLZ1Qdmw252EdHokivYPe93jo169Ya9tsU17TajrvtM90h8N9uK27ildwLFmTpUT+1vIarZ1ftZQi5xWOM+RDwsKQPIIBhURlYu3WNV+NVCp3vpCzMtz/bbmDHqb23e5lmNBtOdP3EMBXdsv0vKjb/OTD1oVEvEEz9MJhRJx9Y0LmoC+72yHXc43H+F0/w9gZmKHwhIAAA==' >> /tmp/p.b64
+          base64 -d /tmp/p.b64 | gunzip > /tmp/x.patch
+          git apply --whitespace=nowarn /tmp/x.patch
+          git add dnevna.js index.html obavestenja.js
+          git -c user.email=actions@github.com -c user.name=actions commit -m 'Ukloni dnevni i Ludi tiket sa sajta'
+          git push
