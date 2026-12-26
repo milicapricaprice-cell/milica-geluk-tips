@@ -909,20 +909,6 @@
         m.home + ' – ' + m.away + ': ' + o.single_tip.label + ' @ ' + Number(o.single_tip.odds).toFixed(2),
         null, out.single, null, singleShare));
     }
-    if (o.standard_ticket && (o.standard_ticket.legs || []).length) {
-      const stdId = 'auto-tiket-' + dayKey;
-      rows.push(historyRowHtml('Tiket', false,
-        tipCountText(o.standard_ticket.legs.length) + ' • ukupna kvota ' + Number(o.standard_ticket.total).toFixed(2),
-        o.standard_ticket.legs, out.ticket, out.ticketLegs,
-        registerShare(stdId, ticketShareText('Dnevni tiket (' + fmtDateSr(o.offer_date) + ')', o.standard_ticket))));
-    }
-    if (o.ludi_ticket && (o.ludi_ticket.legs || []).length) {
-      const ludiId = 'auto-ludi-' + dayKey;
-      rows.push(historyRowHtml('Ludi tiket', true,
-        comboCountText(o.ludi_ticket.legs.length) + ' • ukupna kvota ' + Number(o.ludi_ticket.total).toFixed(2),
-        o.ludi_ticket.legs, out.ludi, out.ludiLegs,
-        registerShare(ludiId, ticketShareText('Ludi tiket (' + fmtDateSr(o.offer_date) + ')', o.ludi_ticket))));
-    }
     if (!rows.length) return '';
     return (
       '<article class="auto-history-item" data-feed="auto" data-feed-date="' + esc(dayKey) + '">' +
@@ -947,7 +933,7 @@
     const all = (offers || []).slice();
     if (offer && offer.offer_date && !all.some((o) => o && o.offer_date === offer.offer_date)) all.push(offer);
     const items = all
-      .filter((o) => o && (o.single_tip || o.standard_ticket || o.ludi_ticket))
+      .filter((o) => o && o.single_tip)
       .sort((a, b) => String(b.offer_date || '').localeCompare(String(a.offer_date || '')));
     if (!items.length) {
       listEl.insertAdjacentHTML('beforeend',
@@ -994,20 +980,12 @@
     if (!el) return;
     const list = (rows || []).filter(Boolean);
     const single = statFor(list, 'single');
-    const ticket = statFor(list, 'ticket');
-    const ludi = statFor(list, 'ludi');
-    const anyResolved = single.resolved || ticket.resolved || ludi.resolved;
-    const parts = [
-      statLineText('Dnevni tip', single),
-      statLineText('Dnevni tiket', ticket),
-      statLineText('Ludi tiket', ludi)
-    ];
     const my = freeStat || { wins: 0, losses: 0, resolved: 0, pct: null };
     const myText = my.resolved
       ? 'Uspešnost mojih analiza: ' + my.pct + '% (' + my.wins + ' dobitaka od ' + my.resolved + ' rešenih)'
       : 'Uspešnost mojih analiza: još nema rešenih';
     const dailyText = 'Uspešnost dnevnih predloga: ' +
-      (anyResolved ? parts.join(' • ') : 'još nema rešenih.');
+      (single.resolved ? statLineText('Dnevni tip', single) : 'još nema rešenih.');
     el.hidden = false;
     el.innerHTML =
       '<p class="auto-stats-line">' + esc(myText + ' • ' + dailyText) + '</p>';
