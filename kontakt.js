@@ -230,14 +230,26 @@
     try {
       const rows = await rest('rpc/public_vip_history', { method: 'POST', body: {} });
       const list = Array.isArray(rows) ? rows : [];
+      let ticketList = [];
+      try {
+        const tRows = await rest('rpc/public_vip_ticket_history', { method: 'POST', body: {} });
+        ticketList = Array.isArray(tRows) ? tRows : [];
+      } catch (e) { ticketList = []; }
       if (el) {
         const wins = list.filter((r) => r.outcome === 'dobitak').length;
         const losses = list.filter((r) => r.outcome === 'gubitak').length;
         const resolved = wins + losses;
         const pct = resolved ? Math.round((wins / resolved) * 100) : null;
+        const tWins = ticketList.filter((r) => r.outcome === 'dobitak').length;
+        const tLosses = ticketList.filter((r) => r.outcome === 'gubitak').length;
+        const tResolved = tWins + tLosses;
+        const tPct = tResolved ? Math.round((tWins / tResolved) * 100) : null;
         el.innerHTML =
           '<div class="vip-stats-line"><strong>Uspešnost VIP tipova:</strong> ' +
             (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
+          '</div>' +
+          '<div class="vip-stats-line"><strong>Uspešnost VIP tiketa:</strong> ' +
+            (tResolved ? esc(tPct) + '% (' + tWins + ' dobitaka od ' + tResolved + ' rešenih)' : 'Još nema rešenih VIP tiketa.') +
           '</div>' +
           (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
         const topEl = $('#vipStatsTop');
