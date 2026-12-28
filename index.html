@@ -221,18 +221,8 @@
               <input type="text" id="chatMatch" maxlength="80" placeholder="npr. Sampdorija - Verona" autocomplete="off" required>
             </label>
             <label class="field">
-              <span>Tip</span>
-              <select id="chatPick" required>
-                <option value="">Izaberi tip</option>
-                <option value="1">1 — domaćin pobeđuje</option>
-                <option value="X">X — nerešeno</option>
-                <option value="2">2 — gost pobeđuje</option>
-                <option value="1X">1X — domaćin ili nerešeno</option>
-                <option value="12">12 — bez nerešenog</option>
-                <option value="X2">X2 — nerešeno ili gost</option>
-                <option value="GG">GG — oba tima daju gol</option>
-                <option value="3+">3+ — tri ili više golova</option>
-              </select>
+              <span>Tip (upiši sam)</span>
+              <input type="text" id="chatPick" maxlength="40" placeholder="npr. 2, GG, domaćin pobeđuje" autocomplete="off" required>
             </label>
             <label class="field">
               <span>Kvota</span>
@@ -635,7 +625,7 @@
   <script src="./facebook.js?v=1"></script>
   <script src="./app.js?v=23"></script>
   <script src="./obavestenja.js?v=2"></script>
-  <script src="./chat.js?v=1"></script>
+  <script src="./chat.js?v=3"></script>
   <script src="./kontakt.js?v=19"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=8"></script>
