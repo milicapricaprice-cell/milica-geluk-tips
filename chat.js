@@ -208,7 +208,7 @@
     }
     loadBusy = true;
     try {
-      const rows = await rest('chat_picks?select=*&order=created_at.desc&limit=30');
+      const rows = await rest('chat_picks?select=*&order=created_at.desc&limit=50');
       lastList = Array.isArray(rows) ? rows : [];
       const isAdmin = await checkAdmin();
       if (count) count.textContent = lastList.length ? srPlural(lastList.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
