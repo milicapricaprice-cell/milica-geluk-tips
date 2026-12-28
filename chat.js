@@ -1,7 +1,7 @@
 /* MILICA GELUK | Football Tips — chat kanal (tipovi zajednice)
  *
- * Gost ili prijavljen korisnik šalje SAMO: meč, tip i kvotu.
- * Nema slobodnog teksta, imena ni email-a. Forma i baza zajedno ograničavaju unos.
+ * Gost ili prijavljen korisnik šalje SAMO: meč, tip (upisuje ga sam) i kvotu.
+ * Nema imena ni email-a. Forma i baza zajedno ograničavaju unos.
  * Admin može da obriše nepoželjan unos.
  */
 (function () {
@@ -14,15 +14,10 @@
   const SESSION_KEY = 'mg_supabase_session_v1';
   const COOLDOWN_KEY = 'mg_chat_cooldown_v1';
   const COOLDOWN_MS = 15000;
-  const PICKS = ['1', 'X', '2', '1X', '12', 'X2', 'GG', '3+'];
-  const PICK_LABELS = {
-    '1': '1', 'X': 'X', '2': '2',
-    '1X': '1X', '12': '12', 'X2': 'X2',
-    'GG': 'GG', '3+': '3+'
-  };
   const MATCH_SIDE = "[\\p{L}\\p{N}][\\p{L}\\p{N} .,'&()\\/]{1,38}";
   const MATCH_RE = new RegExp('^' + MATCH_SIDE + '\\s*[-–]\\s*' + MATCH_SIDE + '$', 'u');
   const MATCH_CHARS_RE = /^[\p{L}\p{N} .,'&()\/–-]+$/u;
+  const PICK_CHARS_RE = /^[\p{L}\p{N} .,'&()\/+–-]+$/u;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
 
@@ -141,8 +136,10 @@
   }
 
   function validatePick(value) {
-    const pick = String(value || '').trim();
-    if (!PICKS.includes(pick)) return { error: 'Izaberi tip iz liste (1, X, 2, 1X, 12, X2, GG ili 3+).' };
+    const pick = String(value || '').replace(/\s+/g, ' ').trim();
+    if (!pick) return { error: 'Upiši tip, npr. 2, GG ili domaćin pobeđuje.' };
+    if (pick.length < 1 || pick.length > 40) return { error: 'Tip može imati najviše 40 znakova.' };
+    if (!PICK_CHARS_RE.test(pick)) return { error: 'Tip može da sadrži samo slova, brojeve i znakove . , \' & ( ) / + -' };
     return { value: pick };
   }
 
@@ -178,7 +175,7 @@
 
   function itemHtml(row, isAdmin) {
     const pick = String(row.pick || '');
-    const label = PICK_LABELS[pick] || pick;
+    const label = pick;
     const odds = Number(row.odds);
     return (
       '<article class="chat-item" data-chat-id="' + esc(row.id) + '">' +
