@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var SITE_URL = 'https://milicapricaprice-cell.github.io/milica-geluk-tips/';
+  var SITE_URL = 'https://milicapricaprice-cell.github.io/milica-geluk-tips/?v=2';
   var SITE_TITLE = 'MILICA GELUK | Football Tips';
   var SITE_TEXT = 'MILICA GELUK | Football Tips — besplatni fudbalski tipovi, analize i VIP tipovi.';
   var fullText = SITE_TEXT + '\n' + SITE_URL;
