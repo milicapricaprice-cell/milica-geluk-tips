@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-30T21:23:51.590Z",
+  "updated_at": "2026-12-30T21:29:04.126Z",
   "timezone": "Europe/Belgrade",
   "news": [
     {
@@ -53,14 +53,14 @@
       "summary": "Former Napoli midfielder Massimo Mauro believes Massimiliano Allegri has been let down by his most..."
     },
     {
-      "title": "Duran restores Celtc's lead vs Dundee Utd, Rangers two up vs 10-man Dundee LIVE!",
+      "title": "Duran restores Celtc's lead vs Dundee Utd, Rangers three up vs 10-man Dundee LIVE!",
       "link": "https://www.skysports.com/football/live-blog/12040/13628098/scottish-premiership-live-rangers-and-celtic-in-action-as-part-of-full-midweek-card",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-30T18:25:00.000Z",
       "summary": ""
     },
     {
-      "title": "Comeback complete! Gibbs-White pulls Forest level at Newcastle LIVE!",
+      "title": "Burn sent off for Newcastle after Forest comeback to level up LIVE!",
       "link": "https://www.skysports.com/football/newcastle-united-vs-nottingham-forest/live/559622",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-30T18:16:00.000Z",
@@ -81,21 +81,21 @@
       "summary": "Former Glentoran manager Declan Devine says he \"hit a brick wall\" and was struggling to cope with the physical demands of the job before his departure from the east Belfast club."
     },
     {
-      "title": "Caicedo makes breakthrough for Chelsea at Ipswich LIVE!",
+      "title": "Another set piece, another Caicedo goal as Blues double lead at Ipswich LIVE!",
       "link": "https://www.skysports.com/football/ipswich-town-vs-chelsea/live/559620",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-30T18:00:00.000Z",
       "summary": ""
     },
     {
-      "title": "Carvalho adds another for Brentford at 10-man Coventry LIVE!",
+      "title": "Brentford beat 10-man Coventry LIVE!",
       "link": "https://www.skysports.com/football/coventry-city-vs-brentford/live/559615",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-30T18:00:00.000Z",
       "summary": ""
     },
     {
-      "title": "Fernandes atones for penalty miss as Man Utd lead Sunderland LIVE!",
+      "title": "Man Utd beat Sunderland to move further clear of relegation zone LIVE!",
       "link": "https://www.skysports.com/football/manchester-united-vs-sunderland/live/559621",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-30T18:00:00.000Z",
@@ -172,11 +172,353 @@
       "summary": "What was the greatest EFL story of the year?"
     }
   ],
-  "availability": null,
+  "availability": {
+    "date": "2026-12-30",
+    "timezone": "Europe/Belgrade",
+    "injuries_available": true,
+    "suspensions_available": true,
+    "postponed_available": true,
+    "total_injuries": 82,
+    "total_suspensions": 0,
+    "total_postponed": 3,
+    "injuries": [
+      {
+        "key": "1593731|38831|injury|Missing Fixture",
+        "player": "B. Kaltack",
+        "team": "Perth Glory",
+        "league": "A-League",
+        "fixture_id": 1593731,
+        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Knee Injury"
+      },
+      {
+        "key": "1593731|631671|injury|Missing Fixture",
+        "player": "E. Shaw",
+        "team": "Brisbane Roar",
+        "league": "A-League",
+        "fixture_id": 1593731,
+        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Leg Injury"
+      },
+      {
+        "key": "1593731|216806|injury|Missing Fixture",
+        "player": "J. Kucharski",
+        "team": "Perth Glory",
+        "league": "A-League",
+        "fixture_id": 1593731,
+        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1593731|384488|injury|Missing Fixture",
+        "player": "M. Dench",
+        "team": "Perth Glory",
+        "league": "A-League",
+        "fixture_id": 1593731,
+        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Foot Injury"
+      },
+      {
+        "key": "1593731|94352|injury|Missing Fixture",
+        "player": "S. Sutton",
+        "team": "Perth Glory",
+        "league": "A-League",
+        "fixture_id": 1593731,
+        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Knee Injury"
+      },
+      {
+        "key": "1557544|19446|injury|Missing Fixture",
+        "player": "A. Browne",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Ankle Injury"
+      },
+      {
+        "key": "1557538|44871|injury|Missing Fixture",
+        "player": "A. Hickey",
+        "team": "Brentford",
+        "league": "Premier League",
+        "fixture_id": 1557538,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1557539|361485|injury|Missing Fixture",
+        "player": "A. Toth",
+        "team": "Bournemouth",
+        "league": "Premier League",
+        "fixture_id": 1557539,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1557544|38750|injury|Missing Fixture",
+        "player": "B. Brobbey",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Thigh Injury"
+      },
+      {
+        "key": "1557539|2933|injury|Questionable",
+        "player": "B. Chilwell",
+        "team": "Crystal Palace",
+        "league": "Premier League",
+        "fixture_id": 1557539,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Calf Injury"
+      },
+      {
+        "key": "1557541|21566|injury|Missing Fixture",
+        "player": "B. Lecomte",
+        "team": "Fulham",
+        "league": "Premier League",
+        "fixture_id": 1557541,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Achilles Tendon Injury"
+      },
+      {
+        "key": "1557541|1460|injury|Questionable",
+        "player": "B. Saka",
+        "team": "Arsenal",
+        "league": "Premier League",
+        "fixture_id": 1557541,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Thigh Injury"
+      },
+      {
+        "key": "1557544|115589|injury|Missing Fixture",
+        "player": "B. Sesko",
+        "team": "Manchester United",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Leg Injury"
+      },
+      {
+        "key": "1557544|356041|injury|Missing Fixture",
+        "player": "C. Baleba",
+        "team": "Manchester United",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1557539|3339|injury|Questionable",
+        "player": "C. Doucoure",
+        "team": "Crystal Palace",
+        "league": "Premier League",
+        "fixture_id": 1557539,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Injury"
+      },
+      {
+        "key": "1557539|278898|injury|Missing Fixture",
+        "player": "C. Riad",
+        "team": "Crystal Palace",
+        "league": "Premier League",
+        "fixture_id": 1557539,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Knee Injury - ACL"
+      },
+      {
+        "key": "1557544|339201|injury|Questionable",
+        "player": "C. Rigg",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Injury"
+      },
+      {
+        "key": "1557544|336659|injury|Missing Fixture",
+        "player": "C. Talbi",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Muscle Injury"
+      },
+      {
+        "key": "1557538|2939|injury|Missing Fixture",
+        "player": "C. Wilson",
+        "team": "Brentford",
+        "league": "Premier League",
+        "fixture_id": 1557538,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Foot Injury"
+      },
+      {
+        "key": "1557545|18931|injury|Missing Fixture",
+        "player": "C. Wood",
+        "team": "Nottingham Forest",
+        "league": "Premier League",
+        "fixture_id": 1557545,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Muscle Injury"
+      },
+      {
+        "key": "1557545|13736|injury|Questionable",
+        "player": "D. Munoz",
+        "team": "Nottingham Forest",
+        "league": "Premier League",
+        "fixture_id": 1557545,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Knee Injury"
+      },
+      {
+        "key": "1557545|329640|injury|Missing Fixture",
+        "player": "E. Jaouen",
+        "team": "Newcastle",
+        "league": "Premier League",
+        "fixture_id": 1557545,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Muscle Injury"
+      },
+      {
+        "key": "1557544|20638|injury|Questionable",
+        "player": "E. Le Fee",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Questionable",
+        "availability_raw": "Questionable",
+        "reason": "Muscle Injury"
+      },
+      {
+        "key": "1557544|1464|injury|Missing Fixture",
+        "player": "G. Xhaka",
+        "team": "Sunderland",
+        "league": "Premier League",
+        "fixture_id": 1557544,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Calf Injury"
+      },
+      {
+        "key": "1557539|453906|injury|Missing Fixture",
+        "player": "H. Ahanor",
+        "team": "Crystal Palace",
+        "league": "Premier League",
+        "fixture_id": 1557539,
+        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      }
+    ],
+    "suspensions": [],
+    "postponed": [
+      {
+        "key": "fixture-1630700",
+        "id": 1630700,
+        "home": "Chirundu Utd",
+        "away": "Mufulira Wanderers",
+        "league": "Super League",
+        "date": "2026-12-30T14:00:00+01:00",
+        "status": "PST"
+      },
+      {
+        "key": "fixture-1659605",
+        "id": 1659605,
+        "home": "Ponte Preta",
+        "away": "Uniao Barbarense",
+        "league": "Friendlies Clubs",
+        "date": "2026-12-30T14:00:00+01:00",
+        "status": "CANC"
+      },
+      {
+        "key": "fixture-1667544",
+        "id": 1667544,
+        "home": "Al Ahli Obied",
+        "away": "Haidob En Nahud",
+        "league": "Sudani Premier League",
+        "date": "2026-12-30T14:00:00+01:00",
+        "status": "PST"
+      }
+    ],
+    "note": "Nema evidentiranih suspenzija u podacima za datum."
+  },
   "api_football": {
     "enabled": true,
-    "status": "error",
-    "message": "Podaci iz API-Football servisa trenutno nisu dostupni (povrede/suspenzije: Error/Missing application key. Go to https://www.api-football.com/documentation-v3 to learn how to get your API application key.; utakmice: Error/Missing application key. Go to https://www.api-football.com/documentation-v3 to learn how to get your API application key.).",
+    "status": "ok",
+    "message": "",
     "calls_this_run": 2
   },
   "sources": {
@@ -185,7 +527,7 @@
         "name": "BBC Sport (Football)",
         "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
         "status": "ok",
-        "items": 70
+        "items": 69
       },
       {
         "name": "The Guardian (Football)",
@@ -218,8 +560,234 @@
   "history": [
     {
       "date": "2026-12-30",
-      "captured_at": "2026-12-30T21:23:51.590Z",
-      "new_availability": [],
+      "captured_at": "2026-12-30T21:29:04.126Z",
+      "new_availability": [
+        {
+          "player": "B. Kaltack",
+          "team": "Perth Glory",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Knee Injury",
+          "fixture_date": "2026-12-30T09:40:00+01:00"
+        },
+        {
+          "player": "E. Shaw",
+          "team": "Brisbane Roar",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Leg Injury",
+          "fixture_date": "2026-12-30T09:40:00+01:00"
+        },
+        {
+          "player": "J. Kucharski",
+          "team": "Perth Glory",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-30T09:40:00+01:00"
+        },
+        {
+          "player": "M. Dench",
+          "team": "Perth Glory",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Foot Injury",
+          "fixture_date": "2026-12-30T09:40:00+01:00"
+        },
+        {
+          "player": "S. Sutton",
+          "team": "Perth Glory",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Knee Injury",
+          "fixture_date": "2026-12-30T09:40:00+01:00"
+        },
+        {
+          "player": "A. Browne",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Ankle Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "A. Hickey",
+          "team": "Brentford",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "A. Toth",
+          "team": "Bournemouth",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "B. Brobbey",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Thigh Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "B. Chilwell",
+          "team": "Crystal Palace",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Calf Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "B. Lecomte",
+          "team": "Fulham",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Achilles Tendon Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "B. Saka",
+          "team": "Arsenal",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Thigh Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "B. Sesko",
+          "team": "Manchester United",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Leg Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Baleba",
+          "team": "Manchester United",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Doucoure",
+          "team": "Crystal Palace",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Riad",
+          "team": "Crystal Palace",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Knee Injury - ACL",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Rigg",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Talbi",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Muscle Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Wilson",
+          "team": "Brentford",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Foot Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "C. Wood",
+          "team": "Nottingham Forest",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Muscle Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "D. Munoz",
+          "team": "Nottingham Forest",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Knee Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "E. Jaouen",
+          "team": "Newcastle",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Muscle Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "E. Le Fee",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Questionable",
+          "reason": "Muscle Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "G. Xhaka",
+          "team": "Sunderland",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Calf Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        },
+        {
+          "player": "H. Ahanor",
+          "team": "Crystal Palace",
+          "league": "Premier League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-30T20:30:00+01:00"
+        }
+      ],
       "headlines": [
         {
           "title": "Picked ahead of Welbeck and Estevao - who is Chelsea teenager Ezenwata?",
@@ -236,11 +804,76 @@
           "source": "Football Italia",
           "link": "https://football-italia.net/besiktas-close-in-on-deal-for-napoli-rrahmani/"
         }
+      ],
+      "injuries_count": 82,
+      "suspensions_count": 0,
+      "postponed_count": 3,
+      "postponed": [
+        {
+          "home": "Chirundu Utd",
+          "away": "Mufulira Wanderers",
+          "league": "Super League",
+          "date": "2026-12-30T14:00:00+01:00",
+          "status": "PST"
+        },
+        {
+          "home": "Ponte Preta",
+          "away": "Uniao Barbarense",
+          "league": "Friendlies Clubs",
+          "date": "2026-12-30T14:00:00+01:00",
+          "status": "CANC"
+        },
+        {
+          "home": "Al Ahli Obied",
+          "away": "Haidob En Nahud",
+          "league": "Sudani Premier League",
+          "date": "2026-12-30T14:00:00+01:00",
+          "status": "PST"
+        }
       ]
     }
   ],
   "tracked": {
-    "availability": {},
-    "postponed": {}
+    "availability": {
+      "1593731|38831|injury|Missing Fixture": "2026-12-30",
+      "1593731|631671|injury|Missing Fixture": "2026-12-30",
+      "1593731|216806|injury|Missing Fixture": "2026-12-30",
+      "1593731|384488|injury|Missing Fixture": "2026-12-30",
+      "1593731|94352|injury|Missing Fixture": "2026-12-30",
+      "1557544|19446|injury|Missing Fixture": "2026-12-30",
+      "1557538|44871|injury|Missing Fixture": "2026-12-30",
+      "1557539|361485|injury|Missing Fixture": "2026-12-30",
+      "1557544|38750|injury|Missing Fixture": "2026-12-30",
+      "1557539|2933|injury|Questionable": "2026-12-30",
+      "1557541|21566|injury|Missing Fixture": "2026-12-30",
+      "1557541|1460|injury|Questionable": "2026-12-30",
+      "1557544|115589|injury|Missing Fixture": "2026-12-30",
+      "1557544|356041|injury|Missing Fixture": "2026-12-30",
+      "1557539|3339|injury|Questionable": "2026-12-30",
+      "1557539|278898|injury|Missing Fixture": "2026-12-30",
+      "1557544|339201|injury|Questionable": "2026-12-30",
+      "1557544|336659|injury|Missing Fixture": "2026-12-30",
+      "1557538|2939|injury|Missing Fixture": "2026-12-30",
+      "1557545|18931|injury|Missing Fixture": "2026-12-30",
+      "1557545|13736|injury|Questionable": "2026-12-30",
+      "1557545|329640|injury|Missing Fixture": "2026-12-30",
+      "1557544|20638|injury|Questionable": "2026-12-30",
+      "1557544|1464|injury|Missing Fixture": "2026-12-30",
+      "1557539|453906|injury|Missing Fixture": "2026-12-30"
+    },
+    "postponed": {
+      "fixture-1630700": {
+        "first_seen": "2026-12-30",
+        "status": "PST"
+      },
+      "fixture-1659605": {
+        "first_seen": "2026-12-30",
+        "status": "CANC"
+      },
+      "fixture-1667544": {
+        "first_seen": "2026-12-30",
+        "status": "PST"
+      }
+    }
   }
 }
