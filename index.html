@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./styles.css?v=16">
   <link rel="stylesheet" href="./chat.css?v=1">
   <link rel="stylesheet" href="./analiza.css?v=6">
+  <link rel="stylesheet" href="./info.css?v=1">
   <style>
     /* Automatska ponuda: uspešnost */
     .auto-stats { margin-top: 8px; }
@@ -48,6 +49,7 @@
         <a href="#pocetna">Početna</a>
         <a href="#tipovi">Besplatni tipovi</a>
         <a href="#mojitipovi">Moji tipovi</a>
+        <a href="#infokutak">Info kutak</a>
         <a href="#analiza">Analiza</a>
         <a href="#chat">Chat</a>
         <a href="#admin" id="adminNavLink" hidden>Admin</a>
@@ -118,6 +120,41 @@
           <div class="feed-list" id="mojiArea" aria-live="polite"></div>
         </div>
         <div class="moji-stats" id="mojiStats" hidden></div>
+      </div>
+    </section>
+
+    <!-- INFO KUTAK -->
+    <section class="section" id="infokutak">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Fudbalske informacije</p>
+            <h2>Info kutak</h2>
+            <p class="section-sub">Važne i aktuelne fudbalske informacije: vesti sa javnih izvora, povrede, suspenzije i odložene utakmice. Sajt podatke osvežava automatski.</p>
+          </div>
+          <span class="badge-soft" id="infoUpdated" hidden></span>
+        </div>
+        <div class="info-layout">
+          <div class="info-card" id="infoApiCard">
+            <div class="info-card-head">
+              <h3>Povrede, suspenzije i odložene utakmice</h3>
+              <span class="badge-soft" id="infoApiDate" hidden></span>
+            </div>
+            <div class="info-body" id="infoApiBody" aria-live="polite"><p class="auto-loading">Učitavam Info kutak…</p></div>
+          </div>
+          <div class="info-card" id="infoNewsCard">
+            <div class="info-card-head">
+              <h3>Važne fudbalske vesti</h3>
+              <span class="info-item-sub">Naslovi su na jeziku izvora.</span>
+            </div>
+            <div class="info-body" id="infoNewsBody" aria-live="polite"><p class="auto-loading">Učitavam vesti…</p></div>
+          </div>
+        </div>
+        <details class="info-history" id="infoHistory">
+          <summary>Stanje kroz vreme (poslednjih 7 dana)</summary>
+          <div class="info-history-list" id="infoHistoryBody"><p class="info-empty">Učitavanje…</p></div>
+        </details>
+        <p class="auto-free-note">Podaci se preuzimaju sa javnih sportskih izvora i sa API-Football servisa kada je dostupan. Ako podatak nije dostupan, piše „nije dostupno“.</p>
       </div>
     </section>
 
@@ -392,6 +429,7 @@
       <div class="footer-links">
         <a href="#tipovi">Besplatni tipovi</a>
         <a href="#mojitipovi">Moji tipovi</a>
+        <a href="#infokutak">Info kutak</a>
         <a href="#chat">Chat</a>
       </div>
       <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
@@ -447,6 +485,7 @@
   <script src="./dnevna.js?v=13"></script>
   <script src="./podeli.js?v=3"></script>
   <script src="./status.js?v=3"></script>
+  <script src="./info.js?v=1"></script>
   <script src="./visits.js?v=1"></script>
 </body>
 </html>
