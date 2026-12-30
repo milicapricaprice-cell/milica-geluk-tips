@@ -624,13 +624,23 @@
   }
 
   async function refreshTips() {
-    const free = await backend.fetchFreeTips();
-    state.freeTips = sortTipsNewest(free);
-    try {
-      state.mojiTips = sortTipsNewest(await backend.fetchMojiTips());
-    } catch (e) {
-      state.mojiTips = [];
-    }
+    const results = await Promise.all([
+      backend.fetchFreeTips().catch(() => []),
+      backend.fetchMojiTips().catch(() => [])
+    ]);
+    const free = Array.isArray(results[0]) ? results[0] : [];
+    const moji = Array.isArray(results[1]) ? results[1] : [];
+    const seen = {};
+    const all = [];
+    free.concat(moji).forEach((t) => {
+      if (!t || t.id == null) return;
+      const key = String(t.id);
+      if (seen[key]) return;
+      seen[key] = true;
+      all.push(t);
+    });
+    state.freeTips = [];
+    state.mojiTips = sortTipsNewest(all);
   }
 
   async function loadAdminData() {
@@ -721,7 +731,6 @@
   function renderAll() {
     renderHeader();
     renderNotice();
-    renderFreeTips();
     renderMoji();
     renderAdminSection();
   }
@@ -904,32 +913,7 @@
       .forEach((n) => list.appendChild(n));
   }
 
-  function renderFreeTips() {
-    const list = $('#freeFeedList');
-    const countBadge = $('#freeCount');
-    if (!list) return;
 
-    const tips = state.freeTips || [];
-    if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
-
-    Array.prototype.slice.call(list.querySelectorAll('[data-feed="free"], [data-feed="free-empty"]')).forEach((n) => n.remove());
-    const loading = list.querySelector('[data-feed="loading"]');
-    if (loading) loading.remove();
-
-    if (!tips.length) {
-      if (!list.querySelector('[data-feed="auto"]')) {
-        list.insertAdjacentHTML('beforeend',
-          '<div class="empty-state" data-feed="free-empty"><strong>Još nema objavljenih besplatnih tipova.</strong>' +
-          'Milica objavljuje novi besplatni tip svakog dana. Vrati se uskoro.</div>');
-      }
-      return;
-    }
-    tips.forEach((tip) => {
-      const day = feedDateOf(tip.kickoff_at || tip.created_at);
-      list.insertAdjacentHTML('beforeend', tipCardHtml(tip, ' data-feed="free" data-feed-date="' + esc(day) + '"'));
-    });
-    sortFeedList(list);
-  }
 
 
 
@@ -957,6 +941,39 @@
     return cleanAnalysisText(tip && tip.analysis);
   }
 
+  function mojiRowHtml(tip) {
+    const id = tip.id != null ? 'tip-' + String(tip.id) : null;
+    const analysis = cleanAnalysisText(tip.analysis);
+    const odds = tip.odds ? ' @ ' + Number(tip.odds).toFixed(2) : '';
+    const shareText = [
+      tip.match, tip.selection ? 'Tip: ' + tip.selection : '',
+      tip.odds ? 'Kvota: ' + Number(tip.odds).toFixed(2) : '',
+      tip.kickoff_at ? 'Početak: ' + fmtDateTime(tip.kickoff_at) : '',
+      analysis
+    ].filter(Boolean).join('\n\n');
+    if (id && shareText) {
+      window.__SHARE_TEXTS = window.__SHARE_TEXTS || {};
+      window.__SHARE_TEXTS[id] = shareText;
+    }
+    const outcome = (tip.outcome === 'dobitak' || tip.outcome === 'gubitak' || tip.outcome === 'vraceno')
+      ? tip.outcome : 'na cekanju';
+    const detail = analysis
+      ? '<div class="auto-history-legs"><div class="auto-history-leg"><span class="auto-history-leg-text">' + esc(analysis) + '</span></div></div>'
+      : '';
+    return (
+      '<div class="auto-history-row"' + (id ? ' id="' + esc(id) + '"' : '') + '>' +
+        '<div class="auto-history-row-main">' +
+          '<span class="auto-history-tag">Moj tip</span>' +
+          '<span>' + esc(tip.match) + ': ' + esc(tip.selection) + esc(odds) + '</span>' +
+          detail +
+        '</div>' +
+        '<div class="auto-history-side">' + outcomeBadgeHtml(outcome) +
+          (id ? '<button type="button" class="share-btn" data-share-id="' + esc(id) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderMoji() {
     const area = $('#mojiArea');
     const countBadge = $('#mojiCount');
@@ -976,8 +993,18 @@
         'Milica će ovde dodati svoje tipove. Vrati se uskoro.</div>';
       return;
     }
-    area.innerHTML = tips.map((t) => (
-      tipCardHtml(Object.assign({}, t, { analysis: mojiAnalysis(t) }), ' data-feed="moji"')
+    const byDay = {};
+    tips.forEach((t) => {
+      const day = feedDateOf(t.kickoff_at || t.created_at) || '';
+      if (!byDay[day]) byDay[day] = [];
+      byDay[day].push(t);
+    });
+    const days = Object.keys(byDay).sort((a, b) => String(b).localeCompare(String(a)));
+    area.innerHTML = days.map((day) => (
+      '<article class="auto-history-item" data-feed="moji" data-feed-date="' + esc(day) + '">' +
+        '<div class="auto-history-head"><strong>' + esc(fmtDate(day)) + '</strong></div>' +
+        byDay[day].map(mojiRowHtml).join('') +
+      '</article>'
     )).join('');
   }
 

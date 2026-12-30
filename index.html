@@ -27,8 +27,9 @@
     .auto-stats { margin-top: 8px; }
     .auto-stats-line { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted, #9fb4ad); overflow-wrap: anywhere; }
     /* Moji tipovi: uspešnost */
-    .moji-stats { margin: -10px 0 20px; display: grid; gap: 8px; }
+    .moji-stats { margin: 14px 0 0; display: grid; gap: 8px; }
     .moji-stats-line { color: #dbe7e1; font-size: 15px; font-weight: 600; }
+    .moji-stats .moji-stats-line:first-child { margin-top: 0; }
     .moji-stats-line strong { color: var(--gold); }
   </style>
 </head>
@@ -81,7 +82,6 @@
             <h2>Istorija free tipova</h2>
             <p class="section-sub">Jedan ili više besplatnih fudbalskih tipova svakog dana. Bez registracije.</p>
           </div>
-          <span class="badge-soft" id="freeCount"></span>
         </div>
         <div class="auto-free" id="autoFreeArea" aria-live="polite">
           <div class="auto-free-head">
@@ -94,7 +94,7 @@
           </div>
           <div class="feed-window" id="freeFeedWindow">
             <div class="feed-list" id="freeFeedList" aria-live="polite">
-              <p class="auto-loading" data-feed="loading">Učitavam dnevnu ponudu i tipove…</p>
+              <p class="auto-loading" data-feed="loading">Učitavam dnevnu ponudu…</p>
             </div>
           </div>
           <div class="auto-stats" id="autoFreeStats" hidden></div>
@@ -110,14 +110,14 @@
           <div>
             <p class="section-kicker">Otvoreno za sve</p>
             <h2>Moji tipovi</h2>
-            <p class="section-sub">Milica je ove tipove ranije čuvala u posebnom delu. Sada su svi besplatni i njihova uspešnost ulazi u statistiku sajta.</p>
+            <p class="section-sub">Svi Milicini tipovi na jednom mestu, poređani po datumima, sa ishodima i uspešnošću.</p>
           </div>
           <span class="badge-soft" id="mojiCount"></span>
         </div>
-        <div class="moji-stats" id="mojiStats" hidden></div>
         <div class="feed-window" id="mojiFeedWindow">
           <div class="feed-list" id="mojiArea" aria-live="polite"></div>
         </div>
+        <div class="moji-stats" id="mojiStats" hidden></div>
       </div>
     </section>
 
@@ -437,14 +437,14 @@
 
   <script src="./config.js?v=16"></script>
   <script src="./facebook.js?v=1"></script>
-  <script src="./app.js?v=24"></script>
+  <script src="./app.js?v=25"></script>
   <script src="./obavestenja.js?v=3"></script>
   <script src="./chat.js?v=3"></script>
   <script src="./kontakt.js?v=20"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=8"></script>
   <script src="./autofill.js?v=5"></script>
-  <script src="./dnevna.js?v=12"></script>
+  <script src="./dnevna.js?v=13"></script>
   <script src="./podeli.js?v=3"></script>
   <script src="./status.js?v=3"></script>
   <script src="./visits.js?v=1"></script>

@@ -942,8 +942,6 @@
           : 'Danas nema utakmica u dnevnoj ponudi za automatski izbor.') + '</p>');
       return;
     }
-    const oldEmpty = listEl.querySelector('[data-feed="free-empty"]');
-    if (oldEmpty) oldEmpty.remove();
     listEl.insertAdjacentHTML('beforeend', items.map(historyItemHtml).join(''));
     sortFeedList(listEl);
   }
@@ -970,39 +968,18 @@
     return { wins, losses, voided, resolved, pct: resolved ? Math.round((wins / resolved) * 100) : null };
   }
 
-  function statLineText(label, stat) {
-    if (!stat.resolved) return label + ' –';
-    return label + ' ' + stat.pct + '% (' + stat.wins + '/' + stat.resolved + ')';
-  }
-
-  function renderStats(rows, freeStat) {
+  function renderStats(rows) {
     const el = byId('autoFreeStats');
     if (!el) return;
     const list = (rows || []).filter(Boolean);
     const single = statFor(list, 'single');
-    const my = freeStat || { wins: 0, losses: 0, resolved: 0, pct: null };
-    const myText = my.resolved
-      ? 'Uspešnost mojih analiza: ' + my.pct + '% (' + my.wins + ' dobitaka od ' + my.resolved + ' rešenih)'
-      : 'Uspešnost mojih analiza: još nema rešenih';
     const dailyText = 'Uspešnost dnevnih predloga: ' +
-      (single.resolved ? statLineText('Dnevni tip', single) : 'još nema rešenih.');
+      (single.resolved
+        ? single.pct + '% (' + single.wins + ' dobitaka od ' + single.resolved + ' rešenih)'
+        : 'još nema rešenih.');
     el.hidden = false;
     el.innerHTML =
-      '<p class="auto-stats-line">' + esc(myText + ' • ' + dailyText) + '</p>';
-  }
-
-  async function fetchFreeAnalysis() {
-    if (!HAS_DB) return null;
-    try {
-      const rows = await supa('/rest/v1/tips?select=outcome&status=eq.published&access=eq.free');
-      const list = Array.isArray(rows) ? rows : [];
-      const wins = list.filter((t) => t.outcome === 'dobitak').length;
-      const losses = list.filter((t) => t.outcome === 'gubitak').length;
-      const resolved = wins + losses;
-      return { wins: wins, losses: losses, resolved: resolved, pct: resolved ? Math.round((wins / resolved) * 100) : null };
-    } catch (err) {
-      return null;
-    }
+      '<p class="auto-stats-line">' + esc(dailyText) + '</p>';
   }
 
   async function fetchStatsRows() {
@@ -1370,9 +1347,7 @@
     let statsRows = [];
     try { statsRows = await fetchStatsRows(); } catch (e) { statsRows = []; }
     if (!statsRows.length) statsRows = offers;
-    let freeStat = null;
-    try { freeStat = await fetchFreeAnalysis(); } catch (e) { freeStat = null; }
-    renderStats(statsRows, freeStat);
+    renderStats(statsRows);
     scrollToSharedTip();
   }
 
