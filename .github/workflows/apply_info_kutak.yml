@@ -16,52 +16,53 @@ jobs:
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          section = '''    <!-- INFO KUTAK -->
-    <section class="section" id="infokutak">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Fudbalske informacije</p>
-            <h2>Info kutak</h2>
-            <p class="section-sub">Važne i aktuelne fudbalske informacije: vesti sa javnih izvora, povrede, suspenzije i odložene utakmice. Sajt podatke osvežava automatski.</p>
-          </div>
-          <span class="badge-soft" id="infoUpdated" hidden></span>
-        </div>
-        <div class="info-layout">
-          <div class="info-card" id="infoApiCard">
-            <div class="info-card-head">
-              <h3>Povrede, suspenzije i odložene utakmice</h3>
-              <span class="badge-soft" id="infoApiDate" hidden></span>
-            </div>
-            <div class="info-body" id="infoApiBody" aria-live="polite"><p class="auto-loading">Učitavam Info kutak…</p></div>
-          </div>
-          <div class="info-card" id="infoNewsCard">
-            <div class="info-card-head">
-              <h3>Važne fudbalske vesti</h3>
-              <span class="info-item-sub">Naslovi su na jeziku izvora.</span>
-            </div>
-            <div class="info-body" id="infoNewsBody" aria-live="polite"><p class="auto-loading">Učitavam vesti…</p></div>
-          </div>
-        </div>
-        <details class="info-history" id="infoHistory">
-          <summary>Stanje kroz vreme (poslednjih 7 dana)</summary>
-          <div class="info-history-list" id="infoHistoryBody"><p class="info-empty">Učitavanje…</p></div>
-        </details>
-        <p class="auto-free-note">Podaci se preuzimaju sa javnih sportskih izvora i sa API-Football servisa kada je dostupan. Ako podatak nije dostupan, piše „nije dostupno“.</p>
-      </div>
-    </section>
-
-'''
+          section = '\n'.join([
+              '    <!-- INFO KUTAK -->',
+              '    <section class="section" id="infokutak">',
+              '      <div class="container">',
+              '        <div class="section-head">',
+              '          <div>',
+              '            <p class="section-kicker">Fudbalske informacije</p>',
+              '            <h2>Info kutak</h2>',
+              '            <p class="section-sub">Važne i aktuelne fudbalske informacije: vesti sa javnih izvora, povrede, suspenzije i odložene utakmice. Sajt podatke osvežava automatski.</p>',
+              '          </div>',
+              '          <span class="badge-soft" id="infoUpdated" hidden></span>',
+              '        </div>',
+              '        <div class="info-layout">',
+              '          <div class="info-card" id="infoApiCard">',
+              '            <div class="info-card-head">',
+              '              <h3>Povrede, suspenzije i odložene utakmice</h3>',
+              '              <span class="badge-soft" id="infoApiDate" hidden></span>',
+              '            </div>',
+              '            <div class="info-body" id="infoApiBody" aria-live="polite"><p class="auto-loading">Učitavam Info kutak…</p></div>',
+              '          </div>',
+              '          <div class="info-card" id="infoNewsCard">',
+              '            <div class="info-card-head">',
+              '              <h3>Važne fudbalske vesti</h3>',
+              '              <span class="info-item-sub">Naslovi su na jeziku izvora.</span>',
+              '            </div>',
+              '            <div class="info-body" id="infoNewsBody" aria-live="polite"><p class="auto-loading">Učitavam vesti…</p></div>',
+              '          </div>',
+              '        </div>',
+              '        <details class="info-history" id="infoHistory">',
+              '          <summary>Stanje kroz vreme (poslednjih 7 dana)</summary>',
+              '          <div class="info-history-list" id="infoHistoryBody"><p class="info-empty">Učitavanje…</p></div>',
+              '        </details>',
+              '        <p class="auto-free-note">Podaci se preuzimaju sa javnih sportskih izvora i sa API-Football servisa kada je dostupan. Ako podatak nije dostupan, piše „nije dostupno“.</p>',
+              '      </div>',
+              '    </section>',
+              '',
+          ]) + '\n'
           reps = [
-            ('  <link rel="stylesheet" href="./analiza.css?v=6">\n',
-             '  <link rel="stylesheet" href="./analiza.css?v=6">\n  <link rel="stylesheet" href="./info.css?v=1">\n'),
-            ('        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#analiza">Analiza</a>',
-             '        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#infokutak">Info kutak</a>\n        <a href="#analiza">Analiza</a>'),
-            ('    <!-- BESPLATNI ALAT: 3+, GG, H1 GG -->', section + '    <!-- BESPLATNI ALAT: 3+, GG, H1 GG -->'),
-            ('        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#chat">Chat</a>\n      </div>',
-             '        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#infokutak">Info kutak</a>\n        <a href="#chat">Chat</a>\n      </div>'),
-            ('  <script src="./status.js?v=3"></script>\n  <script src="./visits.js?v=1"></script>',
-             '  <script src="./status.js?v=3"></script>\n  <script src="./info.js?v=1"></script>\n  <script src="./visits.js?v=1"></script>'),
+              ('  <link rel="stylesheet" href="./analiza.css?v=6">\n',
+               '  <link rel="stylesheet" href="./analiza.css?v=6">\n  <link rel="stylesheet" href="./info.css?v=1">\n'),
+              ('        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#analiza">Analiza</a>',
+               '        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#infokutak">Info kutak</a>\n        <a href="#analiza">Analiza</a>'),
+              ('    <!-- BESPLATNI ALAT: 3+, GG, H1 GG -->', section + '    <!-- BESPLATNI ALAT: 3+, GG, H1 GG -->'),
+              ('        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#chat">Chat</a>\n      </div>',
+               '        <a href="#mojitipovi">Moji tipovi</a>\n        <a href="#infokutak">Info kutak</a>\n        <a href="#chat">Chat</a>\n      </div>'),
+              ('  <script src="./status.js?v=3"></script>\n  <script src="./visits.js?v=1"></script>',
+               '  <script src="./status.js?v=3"></script>\n  <script src="./info.js?v=1"></script>\n  <script src="./visits.js?v=1"></script>'),
           ]
           for old, new in reps:
               assert s.count(old) == 1, 'anchor count != 1: ' + old[:60]
