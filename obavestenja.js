@@ -2,11 +2,8 @@
  *
  * Radi bez servera i bez plaćenih servisa:
  *  - zvonce u zaglavlju sa crvenim brojem novih stavki (samo za prijavljene),
- *  - panel sa listom novih tipova, dnevne ponude, analize i VIP kvota,
+ *  - panel sa listom novih tipova, dnevne ponude i analize,
  *  - browser obaveštenje dok je stranica otvorena (korisnik sam dozvoli).
- *
- * Ne prikazuje sadržaj VIP analize: za VIP stavke pokazuje samo naziv tipa i kvote
- * (preko bezbedne funkcije public_vip_alerts).
  */
 (function () {
   'use strict';
@@ -119,7 +116,7 @@
     return data;
   }
 
-  function buildItems(freeTips, offers, vipRows) {
+  function buildItems(freeTips, offers) {
     var items = [];
     (freeTips || []).forEach(function (t) {
       if (!t || !t.created_at) return;
@@ -151,32 +148,6 @@
         href: '#analiza'
       });
     });
-    (vipRows || []).forEach(function (v) {
-      if (!v || !v.created_at) return;
-      if (v.kind === 'tiket') {
-        var parts = [];
-        if (v.leg1_selection) parts.push(String(v.leg1_selection) + ' — kvota ' + money(v.leg1_odds));
-        if (v.leg2_selection) parts.push(String(v.leg2_selection) + ' — kvota ' + money(v.leg2_odds));
-        if (v.total_odds) parts.push('ukupna kvota ' + money(v.total_odds));
-        items.push({
-          key: 'vip:tiket:' + v.id,
-          type: 'vip',
-          createdAt: v.created_at,
-          title: 'Postavljen je novi VIP tiket',
-          body: 'Kvote: ' + parts.join(' • ') + '. Sadržaj tiketa je vidljiv samo VIP članovima.',
-          href: '#vip'
-        });
-      } else {
-        items.push({
-          key: 'vip:tip:' + v.id,
-          type: 'vip',
-          createdAt: v.created_at,
-          title: 'Postavljen je novi VIP tip',
-          body: (v.selection ? 'Tip: ' + String(v.selection) + ' — ' : '') + 'kvota ' + money(v.odds) + '. Sadržaj analize je vidljiv samo VIP članovima.',
-          href: '#vip'
-        });
-      }
-    });
     items.sort(function (a, b) { return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(); });
     return items;
   }
@@ -184,13 +155,11 @@
   async function fetchItems() {
     var results = await Promise.allSettled([
       getJson('/rest/v1/tips?select=id,match,selection,odds,created_at&status=eq.published&access=eq.free&order=created_at.desc&limit=20'),
-      getJson('/rest/v1/daily_offers?select=offer_date,created_at&order=offer_date.desc&limit=14'),
-      getJson('/rest/v1/rpc/public_vip_alerts', { method: 'POST', body: {} })
+      getJson('/rest/v1/daily_offers?select=offer_date,created_at&order=offer_date.desc&limit=14')
     ]);
     var freeTips = results[0].status === 'fulfilled' && Array.isArray(results[0].value) ? results[0].value : [];
     var offers = results[1].status === 'fulfilled' && Array.isArray(results[1].value) ? results[1].value : [];
-    var vipRows = results[2].status === 'fulfilled' && Array.isArray(results[2].value) ? results[2].value : [];
-    return buildItems(freeTips, offers, vipRows);
+    return buildItems(freeTips, offers);
   }
 
   function newItems() {
@@ -253,10 +222,10 @@
     if (state.loading && !items.length) {
       listHtml = '<p class="notif-empty">Učitavam obaveštenja…</p>';
     } else if (!items.length) {
-      listHtml = '<p class="notif-empty">Još nema obaveštenja. Kada se pojave novi tipovi, dnevna ponuda, analiza ili VIP tiket, videćeš ih ovde.</p>';
+      listHtml = '<p class="notif-empty">Još nema obaveštenja. Kada se pojave novi tipovi, dnevna ponuda ili analiza, videćeš ih ovde.</p>';
     } else {
       listHtml = '<div class="notif-list">' + items.map(function (i) {
-        var icon = i.type === 'vip' ? '★' : (i.type === 'analysis' ? '📊' : (i.type === 'daily' ? '⚽' : '•'));
+        var icon = i.type === 'analysis' ? '📊' : (i.type === 'daily' ? '⚽' : '•');
         return '<a class="notif-item' + (newSet[i.key] ? ' is-new' : '') + '" href="' + esc(i.href) + '" data-notif-href="' + esc(i.href) + '">' +
           '<span class="notif-icon" aria-hidden="true">' + icon + '</span>' +
           '<span class="notif-text"><strong>' + esc(i.title) + '</strong><span>' + esc(i.body) + '</span>' +

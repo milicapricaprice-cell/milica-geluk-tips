@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MILICA GELUK | Football Tips — svakodnevni besplatni fudbalski tipovi, detaljne analize i ekskluzivni VIP tipovi.">
+  <meta name="description" content="MILICA GELUK | Football Tips — svakodnevni besplatni fudbalski tipovi i detaljne analize.">
   <meta property="og:title" content="MILICA GELUK | Football Tips">
-  <meta property="og:description" content="Svakodnevni besplatni fudbalski tipovi, detaljne analize i ekskluzivni VIP tipovi.">
+  <meta property="og:description" content="Svakodnevni besplatni fudbalski tipovi i detaljne analize.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://milicapricaprice-cell.github.io/milica-geluk-tips/?v=2">
   <meta property="og:image" content="https://milicapricaprice-cell.github.io/milica-geluk-tips/og-image.jpg">
@@ -19,13 +19,17 @@
   <meta name="theme-color" content="#07110f">
   <title>MILICA GELUK | Football Tips</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a16'/%3E%3Cpath d='M14 46V18h6l12 16 12-16h6v28h-6V29L32 45 20 29v17z' fill='%23f2c14e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./styles.css?v=16">
   <link rel="stylesheet" href="./chat.css?v=1">
   <link rel="stylesheet" href="./analiza.css?v=6">
   <style>
     /* Automatska ponuda: uspešnost */
     .auto-stats { margin-top: 8px; }
     .auto-stats-line { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted, #9fb4ad); overflow-wrap: anywhere; }
+    /* Moji tipovi: uspešnost */
+    .moji-stats { margin: -10px 0 20px; display: grid; gap: 8px; }
+    .moji-stats-line { color: #dbe7e1; font-size: 15px; font-weight: 600; }
+    .moji-stats-line strong { color: var(--gold); }
   </style>
 </head>
 <body>
@@ -42,7 +46,7 @@
       <nav class="main-nav" id="mainNav" aria-label="Glavna navigacija">
         <a href="#pocetna">Početna</a>
         <a href="#tipovi">Besplatni tipovi</a>
-        <a href="#vip">VIP</a>
+        <a href="#mojitipovi">Moji tipovi</a>
         <a href="#analiza">Analiza</a>
         <a href="#chat">Chat</a>
         <a href="#admin" id="adminNavLink" hidden>Admin</a>
@@ -99,22 +103,21 @@
       </div>
     </section>
 
-    <!-- VIP -->
-    <section class="section section-vip" id="vip">
+    <!-- MOJI TIPOVI -->
+    <section class="section" id="mojitipovi">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker gold">Samo za članove</p>
-            <h2>VIP tipovi</h2>
-            <p class="section-sub">Ekskluzivni tipovi sa najvećom vrednošću. Sadržaj je vidljiv samo aktivnim VIP članovima.</p>
+            <p class="section-kicker">Otvoreno za sve</p>
+            <h2>Moji tipovi</h2>
+            <p class="section-sub">Milica je ove tipove ranije čuvala u posebnom delu. Sada su svi besplatni i njihova uspešnost ulazi u statistiku sajta.</p>
           </div>
-          <span class="badge-soft" id="vipCount"></span>
-          <div id="vipStatsTop"></div>
+          <span class="badge-soft" id="mojiCount"></span>
         </div>
-        <div class="feed-window" id="vipFeedWindow">
-          <div class="feed-list" id="vipArea" aria-live="polite"></div>
+        <div class="moji-stats" id="mojiStats" hidden></div>
+        <div class="feed-window" id="mojiFeedWindow">
+          <div class="feed-list" id="mojiArea" aria-live="polite"></div>
         </div>
-        <div id="vipStats" hidden></div>
       </div>
     </section>
 
@@ -198,19 +201,6 @@
       </div>
     </section>
 
-    <!-- VIP KLUB -->
-    <section class="section" id="vipklub">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker gold">VIP klub</p>
-          </div>
-        </div>
-        <div class="account-box" id="accountBox" aria-live="polite"></div>
-        <div class="plans-grid" id="plansGrid" style="margin-top:16px"></div>
-      </div>
-    </section>
-
     <!-- CHAT -->
     <section class="section" id="chat">
       <div class="container">
@@ -218,7 +208,7 @@
           <div>
             <p class="section-kicker">Otvoreno za sve</p>
             <h2>Chat — tipovi zajednice</h2>
-            <p class="section-sub">Pošalji svoj tip bez registracije i bez uplate. Forma prima samo meč, tip i kvotu — ništa više.</p>
+            <p class="section-sub">Pošalji svoj tip bez registracije. Forma prima samo meč, tip i kvotu — ništa više.</p>
           </div>
           <span class="badge-soft" id="chatCount"></span>
         </div>
@@ -264,11 +254,8 @@
 
         <div class="admin-tabs" id="adminTabs">
           <button class="admin-tab is-active" data-tab="tips" type="button">Tipovi</button>
-          <button class="admin-tab" data-tab="tiket" type="button">VIP tiket</button>
           <button class="admin-tab" data-tab="users" type="button">Korisnici</button>
-          <button class="admin-tab" data-tab="members" type="button">Članarine</button>
           <button class="admin-tab" data-tab="messages" type="button">Poruke</button>
-          <button class="admin-tab" data-tab="requests" type="button">Zahtevi</button>
           <button class="admin-tab" data-tab="posete" type="button">Posete</button>
         </div>
 
@@ -304,13 +291,6 @@
                   <input type="datetime-local" id="tipKickoff" name="kickoff_at">
                 </div>
                 <div class="field">
-                  <span>Pristup</span>
-                  <select id="tipAccess" name="access">
-                    <option value="free">Besplatno</option>
-                    <option value="vip">VIP</option>
-                  </select>
-                </div>
-                <div class="field">
                   <span>Status</span>
                   <select id="tipStatus" name="status">
                     <option value="draft">Nacrt</option>
@@ -339,7 +319,6 @@
               <thead>
                 <tr>
                   <th>Meč</th>
-                  <th>Pristup</th>
                   <th>Status</th>
                   <th>Kvota</th>
                   <th>Početak</th>
@@ -348,100 +327,6 @@
                 </tr>
               </thead>
               <tbody id="adminTipsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- VIP TIKET (2 TIPA) -->
-        <div class="admin-panel" id="adminTicketPanel" hidden>
-          <div class="admin-form-card">
-            <h3 id="ticketFormTitle">Novi VIP tiket (2 tipa)</h3>
-            <form id="ticketForm" novalidate>
-              <input type="hidden" id="ticketId" value="">
-              <div class="form-grid">
-                <div class="field field-full">
-                  <span>Naslov</span>
-                  <input type="text" id="ticketTitle" name="title" maxlength="120" placeholder="npr. VIP tiket dana (opciono)">
-                </div>
-              </div>
-              <div class="ticket-form-legs">
-                <div class="form-grid">
-                  <div class="field">
-                    <span>1. par / meč</span>
-                    <input type="text" id="ticketMatch1" maxlength="120" placeholder="npr. Arsenal – Chelsea">
-                    <span class="field-hint" id="ticketTimeHint1">Unesi par i vreme se povlači iz rasporeda.</span>
-                  </div>
-                  <div class="field">
-                    <span>1. tip (opcija)</span>
-                    <input type="text" id="ticketSelection1" maxlength="160" placeholder="npr. 1 ili GG">
-                  </div>
-                  <div class="field">
-                    <span>1. kvota</span>
-                    <input type="number" id="ticketOdds1" step="0.01" min="1" max="1000" placeholder="1.65">
-                  </div>
-                  <div class="field">
-                    <span>1. početak meča</span>
-                    <input type="datetime-local" id="ticketKickoff1">
-                  </div>
-                </div>
-                <div class="form-grid">
-                  <div class="field">
-                    <span>2. par / meč</span>
-                    <input type="text" id="ticketMatch2" maxlength="120" placeholder="npr. Real Madrid – Sevilla">
-                    <span class="field-hint" id="ticketTimeHint2">Unesi par i vreme se povlači iz rasporeda.</span>
-                  </div>
-                  <div class="field">
-                    <span>2. tip (opcija)</span>
-                    <input type="text" id="ticketSelection2" maxlength="160" placeholder="npr. X2 ili 3+">
-                  </div>
-                  <div class="field">
-                    <span>2. kvota</span>
-                    <input type="number" id="ticketOdds2" step="0.01" min="1" max="1000" placeholder="1.80">
-                  </div>
-                  <div class="field">
-                    <span>2. početak meča</span>
-                    <input type="datetime-local" id="ticketKickoff2">
-                  </div>
-                </div>
-              </div>
-              <div class="form-grid" style="margin-top:16px">
-                <div class="field">
-                  <span>Ukupna kvota (računa se automatski)</span>
-                  <output id="ticketTotalOdds" class="ticket-total-output">—</output>
-                </div>
-                <div class="field">
-                  <span>Status</span>
-                  <select id="ticketStatus" name="status">
-                    <option value="draft">Nacrt</option>
-                    <option value="published">Objavljen</option>
-                  </select>
-                </div>
-              </div>
-              <p class="form-error" id="ticketFormError" role="alert" hidden></p>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="ticketSubmitBtn">Objavi tiket</button>
-                <button type="button" class="btn btn-ghost" id="ticketCancelBtn" hidden>Odustani</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="admin-list-head">
-            <h3>VIP tiketi</h3>
-            <span class="badge-soft" id="adminTicketsCount"></span>
-          </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table" id="adminTicketsTable">
-              <thead>
-                <tr>
-                  <th>Naslov / tipovi</th>
-                  <th>Ukupna kvota</th>
-                  <th>Početak</th>
-                  <th>Status</th>
-                  <th>Ishod</th>
-                  <th>Akcije</th>
-                </tr>
-              </thead>
-              <tbody id="adminTicketsBody"></tbody>
             </table>
           </div>
         </div>
@@ -460,75 +345,10 @@
                   <th>Email</th>
                   <th>Telefon</th>
                   <th>Uloga</th>
-                  <th>Članstvo</th>
                   <th>Registracija</th>
                 </tr>
               </thead>
               <tbody id="adminUsersBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- CLANARINE -->
-        <div class="admin-panel" id="adminMembersPanel" hidden>
-          <div class="admin-form-card">
-            <h3 id="membershipFormTitle">Nova članarina</h3>
-            <form id="membershipForm" novalidate>
-              <input type="hidden" id="membershipId" value="">
-              <div class="form-grid">
-                <div class="field">
-                  <span>Korisnik</span>
-                  <select id="membershipUser" name="user_id"></select>
-                </div>
-                <div class="field">
-                  <span>Plan</span>
-                  <select id="membershipPlan" name="plan">
-                    <option value="weekly">Nedeljna</option>
-                    <option value="monthly">Mesečna</option>
-                    <option value="season">Sezonska</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <span>Početak</span>
-                  <input type="date" id="membershipStart" name="starts_at">
-                </div>
-                <div class="field">
-                  <span>Istek</span>
-                  <input type="date" id="membershipEnd" name="expires_at">
-                </div>
-                <div class="field">
-                  <span>Status</span>
-                  <select id="membershipStatus" name="status">
-                    <option value="active">Aktivna</option>
-                    <option value="cancelled">Otkazana</option>
-                  </select>
-                </div>
-              </div>
-              <p class="form-error" id="membershipFormError" role="alert" hidden></p>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="membershipSubmitBtn">Sačuvaj članarinu</button>
-                <button type="button" class="btn btn-ghost" id="membershipCancelBtn" hidden>Odustani</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="admin-list-head">
-            <h3>Članarine</h3>
-            <span class="badge-soft" id="adminMembersCount"></span>
-          </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table" id="adminMembersTable">
-              <thead>
-                <tr>
-                  <th>Korisnik</th>
-                  <th>Plan</th>
-                  <th>Početak</th>
-                  <th>Istek</th>
-                  <th>Status</th>
-                  <th>Akcije</th>
-                </tr>
-              </thead>
-              <tbody id="adminMembersBody"></tbody>
             </table>
           </div>
         </div>
@@ -540,20 +360,6 @@
             <span class="badge-soft" id="adminMessagesCount"></span>
           </div>
           <div id="adminMessagesList"></div>
-        </div>
-
-        <!-- ZAHTEVI -->
-        <div class="admin-panel" id="adminRequestsPanel" hidden>
-          <div class="admin-list-head">
-            <h3>Zahtevi za članstvo — na čekanju</h3>
-            <span class="badge-soft" id="adminRequestsCount"></span>
-          </div>
-          <div id="adminRequestsList"></div>
-          <div class="admin-list-head" style="margin-top:24px">
-            <h3>Rešeni zahtevi</h3>
-            <span class="badge-soft" id="adminDoneCount"></span>
-          </div>
-          <div id="adminDoneList"></div>
         </div>
 
         <!-- POSETE -->
@@ -585,7 +391,7 @@
       </div>
       <div class="footer-links">
         <a href="#tipovi">Besplatni tipovi</a>
-        <a href="#vip">VIP tipovi</a>
+        <a href="#mojitipovi">Moji tipovi</a>
         <a href="#chat">Chat</a>
       </div>
       <p class="footer-legal">© <span id="year"></span> MILICA GELUK | Football Tips. 18+ — klađenje nosi rizik. Igrajte odgovorno.</p>
@@ -629,18 +435,18 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./config.js?v=15"></script>
+  <script src="./config.js?v=16"></script>
   <script src="./facebook.js?v=1"></script>
-  <script src="./app.js?v=23"></script>
-  <script src="./obavestenja.js?v=2"></script>
+  <script src="./app.js?v=24"></script>
+  <script src="./obavestenja.js?v=3"></script>
   <script src="./chat.js?v=3"></script>
-  <script src="./kontakt.js?v=19"></script>
+  <script src="./kontakt.js?v=20"></script>
   <script src="./telefon.js?v=8"></script>
   <script src="./analiza.js?v=8"></script>
   <script src="./autofill.js?v=5"></script>
   <script src="./dnevna.js?v=12"></script>
-  <script src="./podeli.js?v=2"></script>
-  <script src="./status.js?v=2"></script>
+  <script src="./podeli.js?v=3"></script>
+  <script src="./status.js?v=3"></script>
   <script src="./visits.js?v=1"></script>
 </body>
 </html>

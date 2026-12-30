@@ -4,7 +4,7 @@
  *  1) Supabase režim  — kada su SUPABASE_URL i SUPABASE_ANON_KEY podešeni u config.js.
  *  2) Lokalni demo režim — kada nema Supabase podataka; sve se čuva u localStorage.
  *
- * Frontend koristi samo anon ključ. Pristup VIP sadržaju i admin funkcijama
+ * Frontend koristi samo anon ključ. Pristup admin funkcijama
  * u Supabase režimu štiti baza preko RLS pravila (vidi supabase/migrations).
  */
 (function () {
@@ -14,9 +14,6 @@
    * 1. KONFIGURACIJA I POMOĆNE FUNKCIJE
    * ========================================================= */
   const CFG = window.APP_CONFIG || {};
-  const PLANS = Array.isArray(CFG.PLANS) ? CFG.PLANS : [];
-  const PLAN_NAMES = { weekly: 'Nedeljna', monthly: 'Mesečna', season: 'Sezonska' };
-  const PLAN_DAYS = { weekly: 7, monthly: 30, season: 180 };
   const SUPABASE_URL = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const SUPABASE_ANON_KEY = String(CFG.SUPABASE_ANON_KEY || '').trim();
   const IS_SUPABASE = /^https?:\/\/[^\s]+$/i.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20;
@@ -163,14 +160,10 @@
   const state = {
     session: null,        // { user: { id, email } }
     profile: null,        // { id, email, full_name, role, ... }
-    membership: null,     // aktivna članarina ili poslednja
     freeTips: [],
-    vipTips: [],
-    vipTickets: [],
+    mojiTips: [],
     adminTips: [],
-    adminTickets: [],
     profiles: [],
-    memberships: [],
     unreadMessages: 0,
     authView: 'login',
     loading: true
@@ -178,14 +171,7 @@
 
   function isAdmin() { return Boolean(state.profile && state.profile.role === 'admin'); }
 
-  function hasActiveMembership() {
-    const m = state.membership;
-    if (!m || m.status !== 'active') return false;
-    const today = todayStr();
-    return String(m.starts_at).slice(0, 10) <= today && String(m.expires_at).slice(0, 10) >= today;
-  }
 
-  function canSeeVip() { return isAdmin() || hasActiveMembership(); }
 
   /* =========================================================
    * 3. SUPABASE BACKEND (Auth REST + PostgREST, bez eksternih biblioteka)
@@ -350,36 +336,19 @@
       return Array.isArray(rows) && rows.length ? rows[0] : null;
     },
 
-    async fetchMyMembership() {
-      if (!state.session) return null;
-      const rows = await supaRest(`memberships?user_id=eq.${encodeURIComponent(state.session.user.id)}&select=*&order=expires_at.desc`);
-      const list = Array.isArray(rows) ? rows : [];
-      const today = todayStr();
-      const active = list.find((m) => m.status === 'active' && String(m.starts_at).slice(0, 10) <= today && String(m.expires_at).slice(0, 10) >= today);
-      return active || list[0] || null;
-    },
 
     async fetchFreeTips() {
       const rows = await supaRest('tips?select=*&status=eq.published&access=eq.free&order=kickoff_at.asc.nullslast');
       return Array.isArray(rows) ? rows : [];
     },
 
-    async fetchVipTips() {
-      // RLS vraća VIP tipove samo članovima sa aktivnom članarinom i adminima.
-      const rows = await supaRest('tips?select=*&status=eq.published&access=eq.vip&order=kickoff_at.asc.nullslast');
+    async fetchMojiTips() {
+      const rows = await supaRest('rpc/public_moji_tipovi', { method: 'POST', body: {} });
       return Array.isArray(rows) ? rows : [];
     },
 
-    async fetchVipTickets() {
-      // RLS vraća VIP tikete samo članovima sa aktivnom članarinom i adminima.
-      const rows = await supaRest('vip_tickets?select=*&status=eq.published&order=created_at.desc');
-      return Array.isArray(rows) ? rows : [];
-    },
 
-    async fetchAllTickets() {
-      const rows = await supaRest('vip_tickets?select=*&order=created_at.desc');
-      return Array.isArray(rows) ? rows : [];
-    },
+
 
     async fetchAllTips() {
       const rows = await supaRest('tips?select=*&order=created_at.desc');
@@ -408,69 +377,15 @@
       await supaRest(`tips?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
     },
 
-    async saveVipTicket(payload, id) {
-      const clean = Object.assign({}, payload, {
-        leg1_odds: Number(payload.leg1_odds),
-        leg2_odds: Number(payload.leg2_odds),
-        total_odds: Number(payload.total_odds)
-      });
-      if (id) {
-        const rows = await supaRest(`vip_tickets?id=eq.${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: clean,
-          headers: { Prefer: 'return=representation' }
-        });
-        return Array.isArray(rows) ? rows[0] : rows;
-      }
-      const rows = await supaRest('vip_tickets', {
-        method: 'POST',
-        body: clean,
-        headers: { Prefer: 'return=representation' }
-      });
-      return Array.isArray(rows) ? rows[0] : rows;
-    },
 
-    async deleteVipTicket(id) {
-      await supaRest(`vip_tickets?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-    },
 
     async fetchProfiles() {
       const rows = await supaRest('profiles?select=*&order=created_at.desc');
       return Array.isArray(rows) ? rows : [];
     },
 
-    async fetchAllMemberships() {
-      const rows = await supaRest('memberships?select=*&order=created_at.desc');
-      return Array.isArray(rows) ? rows : [];
-    },
 
-    async saveMembership(payload, id) {
-      const clean = {
-        user_id: payload.user_id,
-        plan: payload.plan,
-        starts_at: payload.starts_at,
-        expires_at: payload.expires_at,
-        status: payload.status
-      };
-      if (id) {
-        const rows = await supaRest(`memberships?id=eq.${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          body: clean,
-          headers: { Prefer: 'return=representation' }
-        });
-        return Array.isArray(rows) ? rows[0] : rows;
-      }
-      const rows = await supaRest('memberships', {
-        method: 'POST',
-        body: clean,
-        headers: { Prefer: 'return=representation' }
-      });
-      return Array.isArray(rows) ? rows[0] : rows;
-    },
 
-    async deleteMembership(id) {
-      await supaRest(`memberships?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-    }
   };
 
   /* =========================================================
@@ -488,14 +403,7 @@
       },
       {
         id: 'demo-clan', email: 'clan@milicageluk.rs', password: 'ClanDemo2026!',
-        full_name: 'Demo Član', role: 'user', created_at: iso(-24 * 10)
-      }
-    ];
-
-    const memberships = [
-      {
-        id: 'demo-membership-1', user_id: 'demo-clan', plan: 'monthly',
-        starts_at: d(-5), expires_at: d(25), status: 'active', created_at: iso(-24 * 5)
+        full_name: 'Demo Korisnik', role: 'user', created_at: iso(-24 * 10)
       }
     ];
 
@@ -529,21 +437,21 @@
         created_at: iso(-12), updated_at: iso(-12)
       },
       {
-        id: 'demo-tip-5', title: 'VIP: Zlatni tip vikenda', competition: 'Premier League',
+        id: 'demo-tip-5', title: 'Zlatni tip vikenda', competition: 'Premier League',
         match: 'Liverpool – Manchester City', selection: 'Liverpool pobeda', odds: 2.10,
         analysis: 'Anfield je tvrđava, a Liverpool u poslednjih deset utakmica kod kuće ima sedam pobeda. City igra bez dva ključna igrača u vezi. Vrednost je na domaćinu.',
         access: 'vip', status: 'published', kickoff_at: iso(28), created_by: 'demo-admin',
         created_at: iso(-15), updated_at: iso(-15)
       },
       {
-        id: 'demo-tip-6', title: 'VIP: Derbi Madrida', competition: 'La Liga',
+        id: 'demo-tip-6', title: 'Derbi Madrida', competition: 'La Liga',
         match: 'Real Madrid – Atletico Madrid', selection: 'Real Madrid pobeda uz oba tima da daju gol', odds: 2.35,
         analysis: 'Real je kvalitetniji u napadu i igra pred svojom publikom. Atletico gotovo uvek pronađe gol iz prekida, pa očekujem pobedu Reala uz golove na obe strane.',
         access: 'vip', status: 'published', kickoff_at: iso(52), created_by: 'demo-admin',
         created_at: iso(-14), updated_at: iso(-14)
       },
       {
-        id: 'demo-tip-7', title: 'VIP: Nacrt za sledeće kolo', competition: 'Bundesliga',
+        id: 'demo-tip-7', title: 'Nacrt za sledeće kolo', competition: 'Bundesliga',
         match: 'Borussia Dortmund – Leipzig', selection: 'Više od 2.5 gola', odds: 1.72,
         analysis: 'Nacrt — vidljiv samo administratoru dok se ne objavi.',
         access: 'vip', status: 'draft', kickoff_at: iso(120), created_by: 'demo-admin',
@@ -551,7 +459,7 @@
       }
     ];
 
-    return { version: 1, users, memberships, tips, tickets: [] };
+    return { version: 1, users, tips };
   }
 
   function loadDemoDb() {
@@ -559,8 +467,7 @@
     if (raw) {
       try {
         const db = JSON.parse(raw);
-        if (db && db.version === 1 && Array.isArray(db.users) && Array.isArray(db.tips) && Array.isArray(db.memberships)) {
-          if (!Array.isArray(db.tickets)) db.tickets = [];
+        if (db && db.version === 1 && Array.isArray(db.users) && Array.isArray(db.tips)) {
           return db;
         }
       } catch (e) { /* ponovo kreiraj bazu */ }
@@ -596,14 +503,6 @@
     return user;
   }
 
-  function demoFindMembership(db, userId) {
-    const today = todayStr();
-    const mine = db.memberships
-      .filter((m) => m.user_id === userId)
-      .sort((a, b) => String(b.expires_at).localeCompare(String(a.expires_at)));
-    const active = mine.find((m) => m.status === 'active' && m.starts_at <= today && m.expires_at >= today);
-    return active || mine[0] || null;
-  }
 
   const demoBackend = {
     mode: 'demo',
@@ -654,40 +553,19 @@
       return demoProfileOf(demoUser());
     },
 
-    async fetchMyMembership() {
-      const user = demoUser();
-      if (!user) return null;
-      return clone(demoFindMembership(loadDemoDb(), user.id));
-    },
 
     async fetchFreeTips() {
       const db = loadDemoDb();
       return clone(db.tips.filter((t) => t.status === 'published' && t.access === 'free'));
     },
 
-    async fetchVipTips() {
-      // Isto ponašanje kao RLS: VIP sadržaj dobija samo ovlašćen korisnik.
-      const user = demoUser();
-      if (!user) return [];
+    async fetchMojiTips() {
       const db = loadDemoDb();
-      const allowed = user.role === 'admin' || Boolean(demoFindMembership(db, user.id));
-      if (!allowed) return [];
       return clone(db.tips.filter((t) => t.status === 'published' && t.access === 'vip'));
     },
 
-    async fetchVipTickets() {
-      const user = demoUser();
-      if (!user) return [];
-      const db = loadDemoDb();
-      const allowed = user.role === 'admin' || Boolean(demoFindMembership(db, user.id));
-      if (!allowed) return [];
-      return clone(db.tickets.filter((t) => t.status === 'published'));
-    },
 
-    async fetchAllTickets() {
-      demoRequireAdmin();
-      return clone(loadDemoDb().tickets).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-    },
+
 
     async fetchAllTips() {
       demoRequireAdmin();
@@ -720,65 +598,15 @@
       saveDemoDb(db);
     },
 
-    async saveVipTicket(payload, id) {
-      const admin = demoRequireAdmin();
-      const db = loadDemoDb();
-      const now = new Date().toISOString();
-      if (id) {
-        const ticket = db.tickets.find((t) => t.id === id);
-        if (!ticket) throw demoError('VIP tiket nije pronađen.');
-        Object.assign(ticket, payload, { updated_at: now });
-        saveDemoDb(db);
-        return clone(ticket);
-      }
-      const ticket = Object.assign({ id: makeId() }, payload, {
-        created_by: admin.id, created_at: now, updated_at: now
-      });
-      db.tickets.push(ticket);
-      saveDemoDb(db);
-      return clone(ticket);
-    },
 
-    async deleteVipTicket(id) {
-      demoRequireAdmin();
-      const db = loadDemoDb();
-      db.tickets = db.tickets.filter((t) => t.id !== id);
-      saveDemoDb(db);
-    },
 
     async fetchProfiles() {
       demoRequireAdmin();
       return clone(loadDemoDb().users.map(demoProfileOf));
     },
 
-    async fetchAllMemberships() {
-      demoRequireAdmin();
-      return clone(loadDemoDb().memberships).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-    },
 
-    async saveMembership(payload, id) {
-      demoRequireAdmin();
-      const db = loadDemoDb();
-      const now = new Date().toISOString();
-      if (id) {
-        const membership = db.memberships.find((m) => m.id === id);
-        if (!membership) throw demoError('Članarina nije pronađena.');
-        Object.assign(membership, payload, { updated_at: now });
-        saveDemoDb(db);
-        return clone(membership);
-      }
-      const membership = Object.assign({ id: makeId() }, payload, { created_at: now, updated_at: now });
-      db.memberships.push(membership);
-      saveDemoDb(db);
-      return clone(membership);
-    },
 
-    async deleteMembership(id) {
-      demoRequireAdmin();
-      const db = loadDemoDb();
-      db.memberships = db.memberships.filter((m) => m.id !== id);
-      saveDemoDb(db);
-    }
   };
 
   const backend = IS_SUPABASE ? supaBackend : demoBackend;
@@ -787,56 +615,37 @@
    * 5. UČITAVANJE PODATAKA
    * ========================================================= */
   async function refreshSessionData() {
-    if (!state.session) { state.profile = null; state.membership = null; return; }
-    const results = await Promise.allSettled([backend.fetchProfile(), backend.fetchMyMembership()]);
-    const profile = results[0].status === 'fulfilled' ? results[0].value : null;
-    const membership = results[1].status === 'fulfilled' ? results[1].value : null;
+    if (!state.session) { state.profile = null; return; }
+    let profile = null;
+    try { profile = await backend.fetchProfile(); } catch (e) { profile = null; }
     state.profile = profile || {
       id: state.session.user.id, email: state.session.user.email || '', full_name: '', role: 'user'
     };
-    state.membership = membership;
   }
 
   async function refreshTips() {
     const free = await backend.fetchFreeTips();
     state.freeTips = sortTipsNewest(free);
-    if (canSeeVip()) {
-      try {
-        state.vipTips = sortTips(await backend.fetchVipTips());
-      } catch (e) {
-        state.vipTips = [];
-      }
-      try {
-        const tickets = await backend.fetchVipTickets();
-        state.vipTickets = Array.isArray(tickets) ? tickets : [];
-      } catch (e) {
-        state.vipTickets = [];
-      }
-    } else {
-      state.vipTips = [];
-      state.vipTickets = [];
+    try {
+      state.mojiTips = sortTipsNewest(await backend.fetchMojiTips());
+    } catch (e) {
+      state.mojiTips = [];
     }
   }
 
   async function loadAdminData() {
     if (!isAdmin()) {
       state.adminTips = [];
-      state.adminTickets = [];
       state.profiles = [];
-      state.memberships = [];
       return;
     }
     try {
-      const [tips, profiles, memberships, tickets] = await Promise.all([
+      const [tips, profiles] = await Promise.all([
         backend.fetchAllTips(),
-        backend.fetchProfiles(),
-        backend.fetchAllMemberships(),
-        backend.fetchAllTickets()
+        backend.fetchProfiles()
       ]);
       state.adminTips = tips || [];
       state.profiles = profiles || [];
-      state.memberships = memberships || [];
-      state.adminTickets = tickets || [];
     } catch (err) {
       showToast(friendlyError(err), true);
     }
@@ -858,7 +667,7 @@
 
   async function reloadData() {
     if (state.session) await refreshSessionData();
-    else { state.profile = null; state.membership = null; }
+    else { state.profile = null; }
     await refreshTips();
     await loadAdminData();
     renderAll();
@@ -880,7 +689,6 @@
 
   async function init() {
     wireStaticEvents();
-    renderPlans();
     renderLoadingState();
 
     try {
@@ -905,17 +713,16 @@
   function renderLoadingState() {
     const spinner = '<p class="auto-loading" data-feed="loading">Učitavanje…</p>';
     const freeList = $('#freeFeedList');
-    const vipArea = $('#vipArea');
+    const mojiArea = $('#mojiArea');
     if (freeList) freeList.innerHTML = spinner;
-    if (vipArea) vipArea.innerHTML = spinner;
+    if (mojiArea) mojiArea.innerHTML = spinner;
   }
 
   function renderAll() {
     renderHeader();
     renderNotice();
     renderFreeTips();
-    renderVip();
-    renderAccount();
+    renderMoji();
     renderAdminSection();
   }
 
@@ -941,7 +748,7 @@
       if (window.MGNotif && typeof window.MGNotif.reset === 'function') window.MGNotif.reset();
       return;
     }
-    const tag = isAdmin() ? 'Admin' : (hasActiveMembership() ? 'VIP' : 'Nalog');
+    const tag = isAdmin() ? 'Admin' : 'Nalog';
     const displayName = (state.profile.full_name || state.profile.email || '').trim();
     el.innerHTML =
       '<button class="notif-bell" id="notifBell" type="button" aria-label="Obaveštenja" aria-expanded="false" title="Obaveštenja">' + BELL_ICON +
@@ -963,7 +770,7 @@
       '<div class="notice" style="margin-top:24px">' +
         '<span aria-hidden="true">⚙️</span>' +
         '<div><strong>Demo režim.</strong> Supabase nije povezan jer su <code>SUPABASE_URL</code> i ' +
-        '<code>SUPABASE_ANON_KEY</code> prazni u <code>config.js</code>. Svi podaci (nalozi, tipovi, članarine) ' +
+        '<code>SUPABASE_ANON_KEY</code> prazni u <code>config.js</code>. Svi podaci (nalozi, tipovi) ' +
         'se čuvaju samo u ovom pregledaču. Postavi ključeve u <code>config.js</code> za rad sa pravom bazom. ' +
         'Demo nalozi su opisani u <code>README.md</code>.</div>' +
       '</div>';
@@ -1003,9 +810,17 @@
     return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
   }
 
+  function cleanAnalysisText(value) {
+    return String(value || '')
+      .replace(/\bvip\s+izbore\b/gi, 'najbolje izbore')
+      .replace(/\bvip\s+analiza\b/gi, '')
+      .replace(/\bvip\b/gi, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  }
+
   function tipCardHtml(tip, extraAttrs) {
-    const vip = tip.access === 'vip';
-    const analysis = String(tip.analysis || '').trim();
+    const analysis = cleanAnalysisText(tip.analysis);
     const shareId = tip.id != null ? 'tip-' + String(tip.id) : null;
     const shareText = [
       tip.match, tip.selection ? 'Tip: ' + tip.selection : '',
@@ -1018,9 +833,9 @@
       window.__SHARE_TEXTS[shareId] = shareText;
     }
     return (
-      '<article class="tip-card' + (vip ? ' is-vip' : '') + '" id="' + esc(shareId) + '"' + (extraAttrs || '') + '>' +
+      '<article class="tip-card" id="' + esc(shareId) + '"' + (extraAttrs || '') + '>' +
         '<div class="tip-top"><span class="auto-badges">' +
-          (vip ? '<span class="ticket-badge">VIP tip</span>' : '') + outcomeBadgeHtml(tip.outcome) +
+          outcomeBadgeHtml(tip.outcome) +
         '</span></div>' +
         '<p class="tip-match">' + esc(tip.match) + '</p>' +
         '<div class="tip-pick">' +
@@ -1075,39 +890,7 @@
   }
   window.shareAnalysisText = shareAnalysisText;
 
-  function ticketStart(ticket) {
-    const times = [ticket.leg1_kickoff_at, ticket.leg2_kickoff_at]
-      .filter(Boolean)
-      .map((v) => new Date(v).getTime())
-      .filter((n) => !isNaN(n));
-    if (!times.length) return null;
-    return new Date(Math.min.apply(null, times)).toISOString();
-  }
 
-  function ticketCardHtml(ticket) {
-    const title = String(ticket.title || '').trim() || 'VIP tiket (2 tipa)';
-    const leg = (match, selection, odds, kickoff) => (
-      '<div class="ticket-leg">' +
-        '<div class="ticket-leg-head"><strong>' + esc(match) + '</strong>' +
-          '<span class="ticket-leg-odds">' + Number(odds || 0).toFixed(2) + '</span></div>' +
-        '<div class="ticket-leg-meta"><span>Tip: <b>' + esc(selection) + '</b></span>' +
-          '<span class="tip-kickoff">' + CLOCK_ICON + esc(fmtDateTime(kickoff)) + '</span></div>' +
-      '</div>'
-    );
-    return (
-      '<article class="tip-card is-vip ticket-card">' +
-        '<div class="tip-top"><span class="auto-badges"><span class="ticket-badge">VIP tiket • 2 tipa</span>' +
-          outcomeBadgeHtml(ticket.outcome || 'na cekanju') + '</span></div>' +
-        '<h3 class="tip-title">' + esc(title) + '</h3>' +
-        '<div class="ticket-legs">' +
-          leg(ticket.leg1_match, ticket.leg1_selection, ticket.leg1_odds, ticket.leg1_kickoff_at) +
-          leg(ticket.leg2_match, ticket.leg2_selection, ticket.leg2_odds, ticket.leg2_kickoff_at) +
-        '</div>' +
-        '<div class="ticket-total"><span>Ukupna kvota</span><strong>' + Number(ticket.total_odds || 0).toFixed(2) + '</strong></div>' +
-        '<div class="tip-foot"><span class="tip-published">Objavljeno: ' + esc(fmtDateTime(ticket.created_at)) + '</span></div>' +
-      '</article>'
-    );
-  }
 
   function feedDateOf(value) {
     return String(value || '').slice(0, 10);
@@ -1148,116 +931,60 @@
     sortFeedList(list);
   }
 
-  function vipLockedHtml() {
-    const loggedIn = Boolean(state.session);
-    const text = loggedIn
-      ? 'Tvoj nalog trenutno nema aktivno VIP članstvo. Prikaz VIP tipova je zaključan.'
-      : 'VIP tipovi su dostupni samo članovima VIP kluba. Prijavi se ili napravi nalog i aktiviraj članstvo.';
+
+
+
+
+
+  function mojiStatsHtml(tips) {
+    const list = Array.isArray(tips) ? tips.slice() : [];
+    const wins = list.filter((r) => r.outcome === 'dobitak').length;
+    const losses = list.filter((r) => r.outcome === 'gubitak').length;
+    const resolved = wins + losses;
+    const pct = resolved ? Math.round((wins / resolved) * 100) : null;
+    const pending = list.filter((r) => !r.outcome || r.outcome === 'na cekanju').length;
     return (
-      '<div class="vip-locked">' +
-        '<span class="vip-lock-icon">' + LOCK_ICON + '</span>' +
-        '<span class="pill pill-vip">Zaključano</span>' +
-        '<h3>VIP tip</h3>' +
-        '<p>' + text + '</p>' +
-        '<button class="btn btn-gold btn-sm" type="button" data-plan-cta="monthly">' +
-          (loggedIn ? 'Aktiviraj članstvo' : 'Postani VIP član') +
-        '</button>' +
+      '<div class="moji-stats-line"><strong>Uspešnost mojih tipova:</strong> ' +
+        (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih tipova.') +
+      '</div>' +
+      '<div class="moji-stats-line"><strong>Ukupno tipova:</strong> ' + list.length +
+        (pending ? ' (' + pending + ' na čekanju)' : '') +
       '</div>'
     );
   }
 
-  function renderVip() {
-    const area = $('#vipArea');
-    const status = $('#vipStatus');
+  function mojiAnalysis(tip) {
+    return cleanAnalysisText(tip && tip.analysis);
+  }
+
+  function renderMoji() {
+    const area = $('#mojiArea');
+    const countBadge = $('#mojiCount');
+    const statsBox = $('#mojiStats');
     if (!area) return;
 
-    if (canSeeVip()) {
-      if (status) status.textContent = isAdmin() && !hasActiveMembership() ? 'Admin pristup' : 'Pristup odobren';
-      const tickets = state.vipTickets || [];
-      if (!tickets.length && !state.vipTips.length) {
-        area.innerHTML =
-          '<div class="empty-state"><strong>Nema objavljenih VIP tipova.</strong>' +
-          'VIP tipovi koje administrator objavi pojaviće se ovde.</div>';
-        return;
-      }
-      const vipFeed = []
-        .concat(tickets.map((t) => ({
-          date: feedDateOf(ticketStart(t) || t.created_at),
-          created: String(t.created_at || ''),
-          html: ticketCardHtml(t)
-        })))
-        .concat(state.vipTips.map((t) => ({
-          date: feedDateOf(t.kickoff_at || t.created_at),
-          created: String(t.created_at || ''),
-          html: tipCardHtml(t, ' data-feed="vip"')
-        })));
-      vipFeed.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created).localeCompare(String(a.created)));
-      area.innerHTML = vipFeed.map((i) => i.html).join('');
-    } else {
-      if (status) status.textContent = 'Zaključano';
-      area.innerHTML = vipLockedHtml() + vipLockedHtml();
+    const tips = Array.isArray(state.mojiTips) ? state.mojiTips : [];
+    if (countBadge) countBadge.textContent = tips.length ? srPlural(tips.length, 'tip', 'tipa', 'tipova') : 'Nema tipova';
+    if (statsBox) {
+      statsBox.innerHTML = mojiStatsHtml(tips);
+      statsBox.hidden = !tips.length;
     }
-  }
 
-  function renderPlans() {
-    const grid = $('#plansGrid');
-    if (!grid) return;
-    if (!PLANS.length) {
-      grid.innerHTML = '<div class="empty-state">Planovi članstva još nisu podešeni.</div>';
+    if (!tips.length) {
+      area.innerHTML =
+        '<div class="empty-state"><strong>Još nema mojih tipova.</strong>' +
+        'Milica će ovde dodati svoje tipove. Vrati se uskoro.</div>';
       return;
     }
-    grid.innerHTML = PLANS.map((plan) => (
-      '<article class="plan-card' + (plan.featured ? ' is-featured' : '') + '" data-plan-cta="' + esc(plan.id) + '" style="cursor:pointer">' +
-        (plan.featured ? '<span class="plan-flag">Najpopularnije</span>' : '') +
-
-        '<button class="btn ' + (plan.featured ? 'btn-gold' : 'btn-ghost') + '" type="button" data-plan-cta="' + esc(plan.id) + '">' +
-          (hasActiveMembership() ? 'Aktivno članstvo' : (plan.id === 'weekly' ? '7 dana/1000 din' : '30 dana/2000 din')) +
-        '</button>' +
-      '</article>'
+    area.innerHTML = tips.map((t) => (
+      tipCardHtml(Object.assign({}, t, { analysis: mojiAnalysis(t) }), ' data-feed="moji"')
     )).join('');
-  }
-
-  function renderAccount() {
-    const box = $('#accountBox');
-    if (!box) return;
-    if (!state.session || !state.profile) {
-      box.innerHTML =
-        '<div class="account-card">' +
-          '<div><h3>Već imaš nalog?</h3><p>Prijavi se da vidiš status svog članstva i VIP sadržaj.</p></div>' +
-          '<div class="account-actions">' +
-            '<button class="btn btn-ghost btn-sm" type="button" data-open-auth="login">Prijava</button>' +
-            '<button class="btn btn-primary btn-sm" type="button" data-open-auth="register">Registracija</button>' +
-          '</div>' +
-        '</div>';
-      return;
-    }
-
-    const name = state.profile.full_name || state.profile.email || 'član';
-    let statusHtml;
-    if (isAdmin()) {
-      statusHtml = 'Prijavljen si kao <strong>administrator</strong>. Imaš pristup svim tipovima i admin panelu.';
-    } else if (hasActiveMembership()) {
-      const m = state.membership;
-      statusHtml = 'Članstvo: <span class="status-active">' + esc(PLAN_NAMES[m.plan] || m.plan) + ' — aktivno do ' + esc(fmtDate(m.expires_at)) + '</span>';
-    } else {
-      statusHtml = 'Članstvo: <span class="status-inactive">nema aktivne članarine</span>. Izaberi plan ispod i obrati se administratoru za aktivaciju.';
-    }
-
-    box.innerHTML =
-      '<div class="account-card">' +
-        '<div><h3>Zdravo, ' + esc(name) + '</h3><p>' + statusHtml + '</p></div>' +
-        '<div class="account-actions">' +
-          (isAdmin() ? '<a class="btn btn-gold btn-sm" href="#admin">Admin panel</a>' : '') +
-          '<button class="btn btn-ghost btn-sm" type="button" data-logout>Odjava</button>' +
-        '</div>' +
-      '</div>';
   }
 
   function tipRowHtml(tip) {
     return (
       '<tr>' +
         '<td><span class="cell-title">' + esc(tip.title) + '</span><span class="sub">' + esc(tip.match) + ' • ' + esc(tip.selection) + '</span></td>' +
-        '<td><span class="pill ' + (tip.access === 'vip' ? 'pill-vip' : 'pill-free') + '">' + (tip.access === 'vip' ? 'VIP' : 'Besplatno') + '</span></td>' +
         '<td><span class="pill ' + (tip.status === 'published' ? 'pill-active' : 'pill-draft') + '">' + (tip.status === 'published' ? 'Objavljen' : 'Nacrt') + '</span></td>' +
         '<td>' + Number(tip.odds || 0).toFixed(2) + '</td>' +
         '<td>' + esc(fmtDateTime(tip.kickoff_at)) + '</td>' +
@@ -1278,40 +1005,8 @@
     );
   }
 
-  function ticketRowHtml(ticket) {
-    const title = String(ticket.title || '').trim() || 'VIP tiket (2 tipa)';
-    const legLine = (n, match, selection, odds, kickoff) =>
-      '<span class="sub">' + n + ') ' + esc(match) + ' — ' + esc(selection) + ' @ ' + Number(odds || 0).toFixed(2) +
-      (kickoff ? ' • ' + esc(fmtDateTime(kickoff)) : '') + '</span>';
-    return (
-      '<tr>' +
-        '<td><span class="cell-title">' + esc(title) + '</span>' +
-          legLine(1, ticket.leg1_match, ticket.leg1_selection, ticket.leg1_odds, ticket.leg1_kickoff_at) +
-          legLine(2, ticket.leg2_match, ticket.leg2_selection, ticket.leg2_odds, ticket.leg2_kickoff_at) +
-        '</td>' +
-        '<td><strong>' + Number(ticket.total_odds || 0).toFixed(2) + '</strong></td>' +
-        '<td>' + esc(fmtDateTime(ticketStart(ticket))) + '</td>' +
-        '<td><span class="pill ' + (ticket.status === 'published' ? 'pill-active' : 'pill-draft') + '">' + (ticket.status === 'published' ? 'Objavljen' : 'Nacrt') + '</span></td>' +
-        '<td><div class="cell-actions">' +
-          '<button class="btn btn-ghost btn-sm" type="button" data-edit-ticket="' + esc(ticket.id) + '">Izmeni</button>' +
-          '<button class="btn btn-danger btn-sm" type="button" data-delete-ticket="' + esc(ticket.id) + '">Obriši</button>' +
-        '</div></td>' +
-      '</tr>'
-    );
-  }
 
-  function findProfile(userId) {
-    return state.profiles.find((p) => p.id === userId) || null;
-  }
 
-  function membershipStatusText(userId) {
-    const today = todayStr();
-    const mine = state.memberships.filter((m) => m.user_id === userId);
-    const active = mine.find((m) => m.status === 'active' && m.starts_at <= today && m.expires_at >= today);
-    if (active) return '<span class="status-active">Aktivna do ' + esc(fmtDate(active.expires_at)) + '</span>';
-    if (mine.length) return '<span class="status-inactive">Nije aktivna</span>';
-    return '<span class="status-inactive">Nema članstvo</span>';
-  }
 
   function renderAdminSection() {
     const section = $('#admin');
@@ -1326,17 +1021,7 @@
     if (tipsBody) {
       tipsBody.innerHTML = state.adminTips.length
         ? state.adminTips.map(tipRowHtml).join('')
-        : '<tr><td colspan="7" class="table-empty">Još nema tipova. Dodaj prvi tip pomoću forme iznad.</td></tr>';
-    }
-
-    // Tabela VIP tiketa (2 tipa)
-    const ticketsBody = $('#adminTicketsBody');
-    const ticketsCount = $('#adminTicketsCount');
-    if (ticketsCount) ticketsCount.textContent = srPlural(state.adminTickets.length, 'tiket', 'tiketa', 'tiketa');
-    if (ticketsBody) {
-      ticketsBody.innerHTML = state.adminTickets.length
-        ? state.adminTickets.map(ticketRowHtml).join('')
-        : '<tr><td colspan="5" class="table-empty">Još nema VIP tiketa. Napravi prvi tiket pomoću forme iznad.</td></tr>';
+        : '<tr><td colspan="6" class="table-empty">Još nema tipova. Dodaj prvi tip pomoću forme iznad.</td></tr>';
     }
 
     // Tabela korisnika
@@ -1350,52 +1035,13 @@
             '<td><span class="cell-title">' + esc(p.full_name || '—') + '</span></td>' +
             '<td>' + esc(p.email || '—') + '</td>' +
             '<td>' + esc(p.phone || '—') + '</td>' +
-            '<td><span class="pill ' + (p.role === 'admin' ? 'pill-vip' : 'pill-draft') + '">' + (p.role === 'admin' ? 'Admin' : 'Korisnik') + '</span></td>' +
-            '<td>' + membershipStatusText(p.id) + '</td>' +
+            '<td><span class="pill ' + (p.role === 'admin' ? 'pill-free' : 'pill-draft') + '">' + (p.role === 'admin' ? 'Admin' : 'Korisnik') + '</span></td>' +
             '<td>' + esc(fmtDate(p.created_at)) + '</td>' +
           '</tr>'
         )).join('')
-        : '<tr><td colspan="6" class="table-empty">Nema registrovanih korisnika.</td></tr>';
+        : '<tr><td colspan="5" class="table-empty">Nema registrovanih korisnika.</td></tr>';
     }
 
-    // Tabela članarina
-    const membersBody = $('#adminMembersBody');
-    const membersCount = $('#adminMembersCount');
-    if (membersCount) membersCount.textContent = srPlural(state.memberships.length, 'članarina', 'članarine', 'članarina');
-    if (membersBody) {
-      membersBody.innerHTML = state.memberships.length
-        ? state.memberships.map((m) => {
-          const p = findProfile(m.user_id);
-          const who = p ? ((p.full_name ? p.full_name + ' • ' : '') + p.email) : 'Nepoznat korisnik';
-          return (
-            '<tr>' +
-              '<td><span class="cell-title">' + esc(who) + '</span></td>' +
-              '<td>' + esc(PLAN_NAMES[m.plan] || m.plan) + '</td>' +
-              '<td>' + esc(fmtDate(m.starts_at)) + '</td>' +
-              '<td>' + esc(fmtDate(m.expires_at)) + '</td>' +
-              '<td><span class="pill ' + (m.status === 'active' ? 'pill-active' : 'pill-cancelled') + '">' + (m.status === 'active' ? 'Aktivna' : 'Otkazana') + '</span></td>' +
-              '<td><div class="cell-actions">' +
-                '<button class="btn btn-ghost btn-sm" type="button" data-edit-membership="' + esc(m.id) + '">Izmeni</button>' +
-                '<button class="btn btn-danger btn-sm" type="button" data-delete-membership="' + esc(m.id) + '">Obriši</button>' +
-              '</div></td>' +
-            '</tr>'
-          );
-        }).join('')
-        : '<tr><td colspan="6" class="table-empty">Nema članarina. Dodaj prvu članarinu pomoću forme iznad.</td></tr>';
-    }
-
-    // Select korisnika u formi članarine
-    const userSelect = $('#membershipUser');
-    if (userSelect) {
-      const current = userSelect.value;
-      const options = state.profiles
-        .slice()
-        .sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')))
-        .map((p) => '<option value="' + esc(p.id) + '">' + esc((p.full_name ? p.full_name + ' — ' : '') + (p.email || p.id)) + '</option>')
-        .join('');
-      userSelect.innerHTML = options || '<option value="">Nema korisnika</option>';
-      if (current && state.profiles.some((p) => p.id === current)) userSelect.value = current;
-    }
   }
 
   /* =========================================================
@@ -1521,30 +1167,13 @@
     }
     state.session = null;
     state.profile = null;
-    state.membership = null;
-    state.vipTips = [];
-    state.vipTickets = [];
     state.adminTips = [];
-    state.adminTickets = [];
     state.profiles = [];
-    state.memberships = [];
     resetTipForm();
-    resetMembershipForm();
-    resetTicketForm();
     await reloadData();
     showToast('Odjavljen/a si.');
   }
 
-  function onPlanCta(planId) {
-    const plan = PLANS.find((p) => p.id === planId);
-    const name = plan ? plan.name : planId;
-    if (!state.session) { openAuth('register'); return; }
-    if (hasActiveMembership()) {
-      showToast('Već imaš aktivno članstvo do ' + fmtDate(state.membership.expires_at) + '.');
-      return;
-    }
-    showToast('Zahtev za plan „' + name + '“: obrati se administratoru. On aktivira članstvo u admin panelu.');
-  }
 
   /* ---------- Admin: tipovi ---------- */
   function resetTipForm() {
@@ -1566,7 +1195,6 @@
     $('#tipSelection').value = tip.selection || '';
     $('#tipOdds').value = tip.odds != null ? Number(tip.odds) : '';
     $('#tipKickoff').value = toLocalInput(tip.kickoff_at);
-    $('#tipAccess').value = tip.access === 'vip' ? 'vip' : 'free';
     $('#tipStatus').value = tip.status === 'draft' ? 'draft' : 'published';
     $('#tipAnalysis').value = tip.analysis || '';
     const editFormTitleEl = $('#tipFormTitle'); if (editFormTitleEl) editFormTitleEl.textContent = 'Izmena tipa';
@@ -1591,10 +1219,10 @@
       match: $('#tipMatch').value.trim(),
       selection: $('#tipSelection').value.trim(),
       analysis: $('#tipAnalysis').value.trim(),
-      access: $('#tipAccess').value === 'vip' ? 'vip' : 'free',
       status: $('#tipStatus').value === 'draft' ? 'draft' : 'published',
       kickoff_at: null
     };
+    if (!isEdit) payload.access = 'free';
     const oddsRaw = $('#tipOdds').value.trim().replace(',', '.');
     const odds = Number(oddsRaw);
     const kickoffRaw = $('#tipKickoff').value;
@@ -1642,241 +1270,19 @@
     }
   }
 
-  /* ---------- Admin: VIP tiket (2 tipa) ---------- */
-  function parseOddsInput(sel) {
-    const el = $(sel);
-    if (!el) return NaN;
-    return Number(String(el.value || '').trim().replace(',', '.'));
-  }
 
-  function ticketTotalValue() {
-    const o1 = parseOddsInput('#ticketOdds1');
-    const o2 = parseOddsInput('#ticketOdds2');
-    if (!Number.isFinite(o1) || !Number.isFinite(o2) || o1 <= 1 || o2 <= 1) return null;
-    return Math.round(o1 * o2 * 100) / 100;
-  }
 
-  function updateTicketTotal() {
-    const el = $('#ticketTotalOdds');
-    if (!el) return;
-    const total = ticketTotalValue();
-    el.textContent = total === null ? '—' : total.toFixed(2);
-  }
 
-  function resetTicketHints() {
-    [['#ticketKickoff1', '#ticketTimeHint1'], ['#ticketKickoff2', '#ticketTimeHint2']].forEach((item) => {
-      const kickoff = $(item[0]);
-      const hint = $(item[1]);
-      if (kickoff) kickoff.removeAttribute('data-auto');
-      if (hint) hint.textContent = 'Unesi par i vreme se povlači iz rasporeda.';
-    });
-  }
 
-  function resetTicketForm() {
-    const form = $('#ticketForm');
-    if (form) form.reset();
-    const idEl = $('#ticketId'); if (idEl) idEl.value = '';
-    const titleEl = $('#ticketFormTitle'); if (titleEl) titleEl.textContent = 'Novi VIP tiket (2 tipa)';
-    const submitEl = $('#ticketSubmitBtn'); if (submitEl) submitEl.textContent = 'Objavi tiket';
-    const cancelEl = $('#ticketCancelBtn'); if (cancelEl) cancelEl.hidden = true;
-    showFormError('#ticketFormError', '');
-    resetTicketHints();
-    updateTicketTotal();
-  }
 
-  function setKickoffInput(sel, value) {
-    const el = $(sel);
-    if (!el) return;
-    el.value = toLocalInput(value);
-    el.removeAttribute('data-auto');
-  }
 
-  function startEditTicket(id) {
-    const ticket = state.adminTickets.find((t) => t.id === id);
-    if (!ticket) return;
-    resetTicketForm();
-    $('#ticketId').value = ticket.id;
-    $('#ticketTitle').value = ticket.title || '';
-    $('#ticketMatch1').value = ticket.leg1_match || '';
-    $('#ticketSelection1').value = ticket.leg1_selection || '';
-    $('#ticketOdds1').value = ticket.leg1_odds != null ? Number(ticket.leg1_odds) : '';
-    setKickoffInput('#ticketKickoff1', ticket.leg1_kickoff_at);
-    $('#ticketMatch2').value = ticket.leg2_match || '';
-    $('#ticketSelection2').value = ticket.leg2_selection || '';
-    $('#ticketOdds2').value = ticket.leg2_odds != null ? Number(ticket.leg2_odds) : '';
-    setKickoffInput('#ticketKickoff2', ticket.leg2_kickoff_at);
-    $('#ticketStatus').value = ticket.status === 'draft' ? 'draft' : 'published';
-    $('#ticketFormTitle').textContent = 'Izmena VIP tiketa';
-    $('#ticketSubmitBtn').textContent = 'Sačuvaj izmene';
-    $('#ticketCancelBtn').hidden = false;
-    showFormError('#ticketFormError', '');
-    updateTicketTotal();
-    const form = $('#ticketForm');
-    if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 
-  async function onTicketSubmit(event) {
-    event.preventDefault();
-    if (!isAdmin()) return;
-    showFormError('#ticketFormError', '');
 
-    const id = $('#ticketId').value || null;
-    const isEdit = Boolean(id);
-    const titleRaw = $('#ticketTitle').value.trim();
-    const o1 = parseOddsInput('#ticketOdds1');
-    const o2 = parseOddsInput('#ticketOdds2');
-    const payload = {
-      title: titleRaw || 'VIP tiket (2 tipa)',
-      leg1_match: $('#ticketMatch1').value.trim(),
-      leg1_selection: $('#ticketSelection1').value.trim(),
-      leg2_match: $('#ticketMatch2').value.trim(),
-      leg2_selection: $('#ticketSelection2').value.trim(),
-      leg1_kickoff_at: null,
-      leg2_kickoff_at: null,
-      status: $('#ticketStatus').value === 'draft' ? 'draft' : 'published'
-    };
 
-    if (!payload.leg1_match) return showFormError('#ticketFormError', 'Unesi 1. par / meč.');
-    if (!payload.leg1_selection) return showFormError('#ticketFormError', 'Unesi 1. tip (opciju).');
-    if (!Number.isFinite(o1) || o1 <= 1 || o1 > 1000) {
-      return showFormError('#ticketFormError', '1. kvota mora biti broj veći od 1 (npr. 1.65).');
-    }
-    if (!payload.leg2_match) return showFormError('#ticketFormError', 'Unesi 2. par / meč.');
-    if (!payload.leg2_selection) return showFormError('#ticketFormError', 'Unesi 2. tip (opciju).');
-    if (!Number.isFinite(o2) || o2 <= 1 || o2 > 1000) {
-      return showFormError('#ticketFormError', '2. kvota mora biti broj veći od 1 (npr. 1.65).');
-    }
 
-    const kickoffs = [['#ticketKickoff1', 'leg1_kickoff_at', '1.'], ['#ticketKickoff2', 'leg2_kickoff_at', '2.']];
-    for (let i = 0; i < kickoffs.length; i++) {
-      const raw = $(kickoffs[i][0]).value;
-      if (!raw) continue;
-      const d = new Date(raw);
-      if (isNaN(d.getTime())) return showFormError('#ticketFormError', kickoffs[i][2] + ' datum početka meča nije ispravan.');
-      payload[kickoffs[i][1]] = d.toISOString();
-    }
 
-    payload.leg1_odds = Math.round(o1 * 100) / 100;
-    payload.leg2_odds = Math.round(o2 * 100) / 100;
-    payload.total_odds = Math.round(o1 * o2 * 100) / 100;
 
-    const submit = $('#ticketSubmitBtn');
-    setBusy(submit, true, 'Čuvanje…');
-    try {
-      await backend.saveVipTicket(payload, id);
-      resetTicketForm();
-      await reloadData();
-      showToast(isEdit ? 'VIP tiket je izmenjen.' : (payload.status === 'published' ? 'VIP tiket je objavljen.' : 'Nacrt tiketa je sačuvan.'));
-    } catch (err) {
-      showFormError('#ticketFormError', friendlyError(err));
-    } finally {
-      setBusy(submit, false, isEdit ? 'Sačuvaj izmene' : 'Objavi tiket');
-    }
-  }
 
-  async function onDeleteTicket(id) {
-    if (!isAdmin()) return;
-    const ticket = state.adminTickets.find((t) => t.id === id);
-    if (!ticket) return;
-    const title = String(ticket.title || '').trim() || 'VIP tiket (2 tipa)';
-    if (!window.confirm('Obrisati VIP tiket „' + title + '“? Ova akcija se ne može poništiti.')) return;
-    try {
-      await backend.deleteVipTicket(id);
-      const idEl = $('#ticketId');
-      if (idEl && idEl.value === id) resetTicketForm();
-      await reloadData();
-      showToast('VIP tiket je obrisan.');
-    } catch (err) {
-      showToast(friendlyError(err), true);
-    }
-  }
-
-  /* ---------- Admin: članarine ---------- */
-  function resetMembershipForm() {
-    const form = $('#membershipForm');
-    if (!form) return;
-    form.reset();
-    const idEl = $('#membershipId'); if (idEl) idEl.value = '';
-    const titleEl = $('#membershipFormTitle'); if (titleEl) titleEl.textContent = 'Nova članarina';
-    const startEl = $('#membershipStart'); if (startEl) startEl.value = todayStr();
-    const endEl = $('#membershipEnd'); if (endEl) endEl.value = addDaysStr(todayStr(), 30);
-    const planEl = $('#membershipPlan'); if (planEl) planEl.value = 'monthly';
-    const statusEl = $('#membershipStatus'); if (statusEl) statusEl.value = 'active';
-    const cancelEl = $('#membershipCancelBtn'); if (cancelEl) cancelEl.hidden = true;
-    showFormError('#membershipFormError', '');
-  }
-
-  function startEditMembership(id) {
-    const m = state.memberships.find((x) => x.id === id);
-    if (!m) return;
-    $('#membershipId').value = m.id;
-    renderAdminSection(); // osiguraj da select ima sve korisnike
-    $('#membershipUser').value = m.user_id;
-    $('#membershipPlan').value = m.plan || 'monthly';
-    $('#membershipStart').value = String(m.starts_at).slice(0, 10);
-    $('#membershipEnd').value = String(m.expires_at).slice(0, 10);
-    $('#membershipStatus').value = m.status === 'cancelled' ? 'cancelled' : 'active';
-    $('#membershipFormTitle').textContent = 'Izmena članarine';
-    $('#membershipCancelBtn').hidden = false;
-    showFormError('#membershipFormError', '');
-    const form = $('#membershipForm');
-    if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  async function onMembershipSubmit(event) {
-    event.preventDefault();
-    if (!isAdmin()) return;
-    showFormError('#membershipFormError', '');
-    const id = $('#membershipId').value || null;
-    const payload = {
-      user_id: $('#membershipUser').value,
-      plan: $('#membershipPlan').value || 'monthly',
-      starts_at: $('#membershipStart').value,
-      expires_at: $('#membershipEnd').value,
-      status: $('#membershipStatus').value === 'cancelled' ? 'cancelled' : 'active'
-    };
-    if (!payload.user_id) return showFormError('#membershipFormError', 'Izaberi korisnika.');
-    if (!payload.starts_at || !payload.expires_at) return showFormError('#membershipFormError', 'Unesi datum početka i isteka.');
-    if (payload.expires_at < payload.starts_at) return showFormError('#membershipFormError', 'Datum isteka ne može biti pre datuma početka.');
-
-    const submit = $('#membershipSubmitBtn');
-    setBusy(submit, true, 'Čuvanje…');
-    try {
-      await backend.saveMembership(payload, id);
-      resetMembershipForm();
-      await reloadData();
-      showToast(id ? 'Članarina je izmenjena.' : 'Članarina je sačuvana.');
-    } catch (err) {
-      showFormError('#membershipFormError', friendlyError(err));
-    } finally {
-      setBusy(submit, false, 'Sačuvaj članarinu');
-    }
-  }
-
-  async function onDeleteMembership(id) {
-    if (!isAdmin()) return;
-    const m = state.memberships.find((x) => x.id === id);
-    if (!m) return;
-    const p = findProfile(m.user_id);
-    const who = p ? (p.email || p.full_name) : 'korisnika';
-    if (!window.confirm('Obrisati članarinu za ' + who + '?')) return;
-    try {
-      await backend.deleteMembership(id);
-      if ($('#membershipId') && $('#membershipId').value === id) resetMembershipForm();
-      await reloadData();
-      showToast('Članarina je obrisana.');
-    } catch (err) {
-      showToast(friendlyError(err), true);
-    }
-  }
-
-  function onPlanChange() {
-    if ($('#membershipId').value) return;
-    const start = $('#membershipStart').value || todayStr();
-    const days = PLAN_DAYS[$('#membershipPlan').value] || 30;
-    $('#membershipStart').value = start;
-    $('#membershipEnd').value = addDaysStr(start, days);
-  }
 
   /* =========================================================
    * 8. DOGAĐAJI
@@ -1941,7 +1347,7 @@
           t.classList.toggle('is-active', active);
           t.setAttribute('aria-selected', String(active));
         });
-        const panels = { tips: '#adminTipsPanel', tiket: '#adminTicketPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel' };
+        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', messages: '#adminMessagesPanel' };
         Object.keys(panels).forEach((key) => {
           const panel = $(panels[key]);
           if (panel) panel.hidden = key !== name;
@@ -1954,24 +1360,6 @@
     if (tipForm) tipForm.addEventListener('submit', onTipSubmit);
     const tipCancel = $('#tipCancelBtn');
     if (tipCancel) tipCancel.addEventListener('click', resetTipForm);
-    const ticketForm = $('#ticketForm');
-    if (ticketForm) ticketForm.addEventListener('submit', onTicketSubmit);
-    const ticketCancel = $('#ticketCancelBtn');
-    if (ticketCancel) ticketCancel.addEventListener('click', resetTicketForm);
-    ['#ticketOdds1', '#ticketOdds2'].forEach((sel) => {
-      const input = $(sel);
-      if (input) input.addEventListener('input', updateTicketTotal);
-    });
-    const membershipForm = $('#membershipForm');
-    if (membershipForm) membershipForm.addEventListener('submit', onMembershipSubmit);
-    const membershipCancel = $('#membershipCancelBtn');
-    if (membershipCancel) membershipCancel.addEventListener('click', resetMembershipForm);
-    const membershipPlan = $('#membershipPlan');
-    if (membershipPlan) membershipPlan.addEventListener('change', onPlanChange);
-    const membershipStart = $('#membershipStart');
-    if (membershipStart) membershipStart.addEventListener('change', onPlanChange);
-    resetMembershipForm();
-    resetTicketForm();
 
     // Delegirani klikovi (dinamički elementi)
     document.addEventListener('click', (e) => {
@@ -1984,33 +1372,19 @@
       const logoutBtn = e.target.closest('[data-logout]');
       if (logoutBtn) { onLogout(); return; }
 
-      const planBtn = e.target.closest('[data-plan-cta]');
-      if (planBtn) { onPlanCta(planBtn.dataset.planCta); return; }
-
       const editTipBtn = e.target.closest('[data-edit-tip]');
       if (editTipBtn) { startEditTip(editTipBtn.dataset.editTip); return; }
 
       const deleteTipBtn = e.target.closest('[data-delete-tip]');
       if (deleteTipBtn) { onDeleteTip(deleteTipBtn.dataset.deleteTip); return; }
 
-      const editTicketBtn = e.target.closest('[data-edit-ticket]');
-      if (editTicketBtn) { startEditTicket(editTicketBtn.dataset.editTicket); return; }
-
-      const deleteTicketBtn = e.target.closest('[data-delete-ticket]');
-      if (deleteTicketBtn) { onDeleteTicket(deleteTicketBtn.dataset.deleteTicket); return; }
-
-      const editMemberBtn = e.target.closest('[data-edit-membership]');
-      if (editMemberBtn) { startEditMembership(editMemberBtn.dataset.editMembership); return; }
-
-      const deleteMemberBtn = e.target.closest('[data-delete-membership]');
-      if (deleteMemberBtn) { onDeleteMembership(deleteMemberBtn.dataset.deleteMembership); return; }
     });
   }
 
   /* =========================================================
    * 9. POKRETANJE
    * ========================================================= */
-  // Javni hook za dodatne module (kontakt i zahtevi za članstvo).
+  // Javni hook za dodatne module (kontakt).
   window.MGApp = {
     showToast: showToast,
     openAuth: openAuth,

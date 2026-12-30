@@ -1,7 +1,6 @@
-/* MILICA GELUK | Football Tips — kontakt forma, zahtevi za članstvo i admin poruke
+/* MILICA GELUK | Football Tips — kontakt forma i admin poruke
  *
  * Radi uz app.js i koristi isti Supabase projekat (anon/publishable ključ + sesija korisnika).
- * Ne menja postojeće tabele, tipove, članarine ni VIP logiku.
  */
 (function () {
   'use strict';
@@ -11,7 +10,6 @@
   const SUPABASE_ANON_KEY = String(CFG.SUPABASE_ANON_KEY || '').trim();
   const IS_SUPABASE = /^https?:\/\/[^\s]+$/i.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20;
   const SESSION_KEY = 'mg_supabase_session_v1';
-  const PLAN_NAMES = { weekly: 'Nedeljna', monthly: 'Mesečna' };
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -176,220 +174,7 @@
     });
   }
 
-  /* ---------- Uputstvo za uplatu ---------- */
 
-  function paymentInfoHtml() {
-    const paypal = String(CFG.PAYPAL_EMAIL || CFG.CONTACT_EMAIL || '').trim();
-    if (!EMAIL_RE.test(paypal)) return '';
-    const mailLink = '<a href="mailto:' + esc(paypal) + '">' + esc(paypal) + '</a>';
-    return (
-      '<div class="payment-box">' +
-        '<strong>Uplata članarine:</strong>' +
-        '<ol class="payment-steps">' +
-          '<li>Nedeljna (7 dana): 1.000 RSD. Mesečna (30 dana): 3.000 RSD.</li>' +
-          '<li>Iz inostranstva: uplata na PayPal ' + mailLink + ', pošalji kao Friends and family. U napomenu napiši svoje ime i plan.</li>' +
-          '<li class="payment-rs"><strong>Iz Srbije:</strong> uplata preko PayPal-a nije moguća, pa nas kontaktiraj za uplatu (email ' + mailLink + ' ili kontakt forma ispod). Javićemo ti kako da uplatiš.</li>' +
-          '<li>Posle uplate pošalji potvrdu na ' + mailLink + ' ili kroz kontakt formu, pa ćemo odobriti članstvo. Članstvo traje od dana odobrenja.</li>' +
-        '</ol>' +
-      '</div>'
-    );
-  }
-
-  function renderPaymentInfo() {
-    const el = $('#paymentInfo');
-    if (!el) return;
-    const html = paymentInfoHtml();
-    el.innerHTML = html;
-    el.hidden = !html;
-  }
-
-  function hidePaymentInfo() {
-    const el = $('#paymentInfo');
-    if (!el) return;
-    el.hidden = true;
-    el.innerHTML = '';
-  }
-
-  /* ---------- Ishodi VIP tipova (javna statistika i znakovi ishoda) ---------- */
-
-  function outcomeBadgeHtml(outcome) {
-    const key = String(outcome || 'na cekanju');
-    const map = {
-      dobitak: ['outcome-win', 'Dobitak'],
-      gubitak: ['outcome-loss', 'Gubitak'],
-      vraceno: ['outcome-void', 'Vraćeno'],
-      'na cekanju': ['outcome-pending', 'Na čekanju']
-    };
-    const item = map[key] || map['na cekanju'];
-    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
-  }
-
-  async function refreshVipStats() {
-    const el = $('#vipStats');
-    if (!IS_SUPABASE) return;
-    try {
-      const rows = await rest('rpc/public_vip_history', { method: 'POST', body: {} });
-      const list = Array.isArray(rows) ? rows : [];
-      let ticketList = [];
-      try {
-        const tRows = await rest('rpc/public_vip_ticket_history', { method: 'POST', body: {} });
-        ticketList = Array.isArray(tRows) ? tRows : [];
-      } catch (e) { ticketList = []; }
-      if (el) {
-        const wins = list.filter((r) => r.outcome === 'dobitak').length;
-        const losses = list.filter((r) => r.outcome === 'gubitak').length;
-        const resolved = wins + losses;
-        const pct = resolved ? Math.round((wins / resolved) * 100) : null;
-        const tWins = ticketList.filter((r) => r.outcome === 'dobitak').length;
-        const tLosses = ticketList.filter((r) => r.outcome === 'gubitak').length;
-        const tResolved = tWins + tLosses;
-        const tPct = tResolved ? Math.round((tWins / tResolved) * 100) : null;
-        el.innerHTML =
-          '<div class="vip-stats-line"><strong>Uspešnost VIP tipova:</strong> ' +
-            (resolved ? esc(pct) + '% (' + wins + ' dobitaka od ' + resolved + ' rešenih)' : 'Još nema rešenih VIP tipova.') +
-          '</div>' +
-          '<div class="vip-stats-line"><strong>Uspešnost VIP tiketa:</strong> ' +
-            (tResolved ? esc(tPct) + '% (' + tWins + ' dobitaka od ' + tResolved + ' rešenih)' : 'Još nema rešenih VIP tiketa.') +
-          '</div>' +
-          (list.length ? '<div class="vip-outcomes"><span>Ishodi VIP tipova:</span> ' + list.map((r) => outcomeBadgeHtml(r.outcome)).join(' ') + '</div>' : '');
-        const topEl = $('#vipStatsTop');
-        if (topEl) topEl.innerHTML = el.innerHTML;
-        el.hidden = false;
-      }
-    } catch (err) {
-      if (el) el.hidden = true;
-    }
-  }
-
-  /* ---------- Zahtev za članstvo (korisnik) ---------- */
-
-  async function refreshMyRequests() {
-    const box = $('#myRequestsBox');
-    if (!box) return;
-    const session = getSession();
-    if (!session || !IS_SUPABASE) {
-      box.hidden = true;
-      box.innerHTML = '';
-      return;
-    }
-    try {
-      const rows = await rest('membership_requests?select=*&user_id=eq.' + encodeURIComponent(session.user.id) + '&order=created_at.desc');
-      const list = Array.isArray(rows) ? rows : [];
-      if (!list.length) {
-        box.hidden = true;
-        box.innerHTML = '';
-        return;
-      }
-      box.hidden = false;
-      box.innerHTML = list.map((r) => {
-        const status = r.status === 'odobren' ? 'Odobren' : r.status === 'odbijen' ? 'Odbijen' : 'Na čekanju';
-        const cls = r.status === 'odobren' ? 'pill-active' : r.status === 'odbijen' ? 'pill-rejected' : 'pill-pending';
-        return (
-          '<div class="req-item">' +
-            '<div class="req-item-head">' +
-              '<strong>Zahtev za članstvo: ' + esc(PLAN_NAMES[r.plan] || r.plan) + '</strong>' +
-              '<span class="pill ' + cls + '">' + esc(status) + '</span>' +
-            '</div>' +
-            '<div class="req-item-sub">Poslat: ' + esc(fmtDateTime(r.created_at)) + '</div>' +
-          '</div>'
-        );
-      }).join('') + (list.some((r) => r.status === 'na cekanju') ? paymentInfoHtml() : '');
-    } catch (err) {
-      /* Bez prikaza greške da ne smeta ostatku sajta. */
-    }
-  }
-
-  async function handlePlanClick(planId) {
-    const planName = PLAN_NAMES[planId] || planId;
-    const session = getSession();
-    if (!session) {
-      toast('Prvo se prijavi ili registruj, pa pošalji zahtev za članstvo.');
-      if (window.MGApp && typeof window.MGApp.openAuth === 'function') window.MGApp.openAuth('login');
-      return;
-    }
-    if (!IS_SUPABASE) {
-      toast('Slanje zahteva trenutno nije moguće: baza nije povezana.', true);
-      return;
-    }
-    try {
-      const uid = encodeURIComponent(session.user.id);
-      const memberships = await rest('memberships?select=*&user_id=eq.' + uid);
-      const today = todayStr();
-      const active = Array.isArray(memberships) && memberships.find((m) => (
-        m.status === 'active' && String(m.starts_at).slice(0, 10) <= today && String(m.expires_at).slice(0, 10) >= today
-      ));
-      if (active) {
-        toast('Već imaš aktivno članstvo do ' + fmtDate(active.expires_at) + '.');
-        return;
-      }
-
-      const pending = await rest('membership_requests?select=*&user_id=eq.' + uid + '&status=eq.' + encodeURIComponent('na cekanju'));
-      if (Array.isArray(pending) && pending.some((r) => r.plan === planId)) {
-        toast('Već imaš zahtev za plan „' + planName + '“ na čekanju. Čekaj odobrenje.');
-        renderPaymentInfo();
-        await refreshMyRequests();
-        return;
-      }
-
-      const profileRows = await rest('profiles?select=*&id=eq.' + uid);
-      const profile = Array.isArray(profileRows) && profileRows[0] ? profileRows[0] : {};
-      const fullName = String(profile.full_name || '').trim();
-      const email = String(profile.email || session.user.email || '').trim();
-
-      try {
-        await rest('membership_requests', {
-          method: 'POST',
-          body: { user_id: session.user.id, email: email, full_name: fullName, plan: planId, status: 'na cekanju' }
-        });
-      } catch (err) {
-        if (err && (err.code === '23505' || err.status === 409)) {
-          toast('Već imaš zahtev za plan „' + planName + '“ na čekanju. Čekaj odobrenje.');
-          renderPaymentInfo();
-          await refreshMyRequests();
-          return;
-        }
-        throw err;
-      }
-      renderPaymentInfo();
-      toast('Zahtev je poslat. Čekaj odobrenje, javićemo ti se.');
-      await refreshMyRequests();
-    } catch (err) {
-      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
-      toast('Zahtev nije poslat. ' + reason, true);
-    }
-  }
-  window.handlePlanClick = handlePlanClick;
-
-  function initPlanRequests() {
-    // Hvatamo klik pre postojeće app.js obrade za plan dugmad.
-    document.addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-plan-cta]');
-      if (!btn) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-      handlePlanClick(btn.dataset.planCta);
-    }, true);
-  }
-
-  function watchSession() {
-    const header = $('#headerActions');
-    if (header && typeof MutationObserver !== 'undefined') {
-      const observer = new MutationObserver(() => {
-        if (!getSession()) hidePaymentInfo();
-        refreshVipStats();
-        refreshMyRequests();
-      });
-      observer.observe(header, { childList: true, subtree: true, characterData: true });
-    }
-    window.addEventListener('storage', (event) => {
-      if (!event || event.key === SESSION_KEY) {
-        if (!getSession()) hidePaymentInfo();
-        refreshVipStats();
-        refreshMyRequests();
-      }
-    });
-  }
 
   /* ---------- Admin: poruke ---------- */
 
@@ -442,60 +227,6 @@
     }
   }
 
-  /* ---------- Admin: zahtevi za članstvo ---------- */
-
-  async function loadAdminRequests() {
-    const list = $('#adminRequestsList');
-    const doneList = $('#adminDoneList');
-    const count = $('#adminRequestsCount');
-    const doneCount = $('#adminDoneCount');
-    if (!list) return;
-    const session = getSession();
-    if (!session) return;
-    list.innerHTML = '<p class="an-empty">Učitavanje…</p>';
-    if (doneList) doneList.innerHTML = '<p class="an-empty">Učitavanje…</p>';
-    try {
-      const rows = await rest('membership_requests?select=*&order=created_at.desc');
-      const all = Array.isArray(rows) ? rows : [];
-      const pending = all.filter((r) => r.status === 'na cekanju');
-      const done = all.filter((r) => r.status !== 'na cekanju');
-      if (count) count.textContent = srPlural(pending.length, 'zahtev na čekanju', 'zahteva na čekanju', 'zahteva na čekanju');
-      if (doneCount) doneCount.textContent = srPlural(done.length, 'rešen zahtev', 'rešena zahteva', 'rešenih zahteva');
-      const cardHtml = (r, isPending) => {
-        const status = r.status === 'odobren' ? 'Odobren' : r.status === 'odbijen' ? 'Odbijen' : 'Na čekanju';
-        const cls = r.status === 'odobren' ? 'pill-active' : r.status === 'odbijen' ? 'pill-rejected' : 'pill-pending';
-        const who = r.full_name ? r.full_name : 'Bez imena';
-        return (
-          '<article class="req-card' + (isPending ? '' : ' is-done') + '" data-request-id="' + esc(r.id) + '">' +
-            '<div class="req-card-head">' +
-              '<div><strong>' + esc(who) + '</strong> <span class="msg-email">&lt;' + esc(r.email || '—') + '&gt;</span></div>' +
-              '<span class="pill ' + cls + '">' + esc(status) + '</span>' +
-            '</div>' +
-            '<div class="req-meta">Plan: ' + esc(PLAN_NAMES[r.plan] || r.plan) + ' • Datum: ' + esc(fmtDateTime(r.created_at)) + '</div>' +
-            (isPending
-              ? '<div class="req-actions">' +
-                  '<button class="btn btn-primary btn-sm" type="button" data-approve-request="' + esc(r.id) + '">Odobri</button>' +
-                  '<button class="btn btn-danger btn-sm" type="button" data-reject-request="' + esc(r.id) + '">Odbij</button>' +
-                '</div>'
-              : '<div class="req-meta req-done-date">Rešeno: ' + esc(fmtDateTime(r.updated_at || r.created_at)) + '</div>') +
-          '</article>'
-        );
-      };
-      list.innerHTML = pending.length
-        ? pending.map((r) => cardHtml(r, true)).join('')
-        : '<p class="an-empty">Nema zahteva na čekanju.</p>';
-      if (doneList) {
-        doneList.innerHTML = done.length
-          ? done.map((r) => cardHtml(r, false)).join('')
-          : '<p class="an-empty">Još nema rešenih zahteva.</p>';
-      }
-    } catch (err) {
-      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
-      list.innerHTML = '<p class="an-empty">Zahteve nije moguće učitati. ' + esc(reason) + '</p>';
-      if (doneList) doneList.innerHTML = '<p class="an-empty">Zahteve nije moguće učitati.</p>';
-    }
-  }
-
   async function saveTipOutcome(id, button) {
     const select = document.querySelector('[data-outcome-select="' + id + '"]');
     if (!select) return;
@@ -511,7 +242,6 @@
       if (window.MGApp && typeof window.MGApp.reloadData === 'function') {
         try { await window.MGApp.reloadData(); } catch (e) { /* nije obavezno */ }
       }
-      await refreshVipStats();
     } catch (err) {
       const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
       toast('Ishod nije sačuvan. ' + reason, true);
@@ -519,63 +249,8 @@
     }
   }
 
-  async function saveTicketOutcome(id, button) {
-    const select = document.querySelector('[data-ticket-outcome-select="' + id + '"]');
-    if (!select) return;
-    const outcome = select.value;
-    const label = button ? button.textContent : '';
-    if (button) { button.disabled = true; button.textContent = 'Čuvam…'; }
-    try {
-      await rest('vip_tickets?id=eq.' + encodeURIComponent(id), {
-        method: 'PATCH',
-        body: { outcome: outcome, outcome_at: outcome === 'na cekanju' ? null : new Date().toISOString() }
-      });
-      toast('Ishod VIP tiketa je sačuvan.');
-      if (window.MGApp && typeof window.MGApp.reloadData === 'function') {
-        try { await window.MGApp.reloadData(); } catch (e) { /* nije obavezno */ }
-      }
-      await refreshVipStats();
-    } catch (err) {
-      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
-      toast('Ishod nije sačuvan. ' + reason, true);
-      if (button) { button.disabled = false; button.textContent = label || 'Sačuvaj'; }
-    }
-  }
 
-  async function approveRequest(id, button) {
-    const label = button ? button.textContent : '';
-    if (button) { button.disabled = true; button.textContent = 'Odobravam…'; }
-    try {
-      await rest('rpc/approve_membership_request', { method: 'POST', body: { req_id: id } });
-      toast('Zahtev je odobren. Članarina je napravljena.');
-      await loadAdminRequests();
-      if (window.MGApp && typeof window.MGApp.reloadData === 'function') {
-        try { await window.MGApp.reloadData(); } catch (e) { /* novo osvežavanje nije obavezno */ }
-      }
-      await loadAdminRequests();
-    } catch (err) {
-      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
-      toast('Zahtev nije odobren. ' + reason, true);
-      if (button) { button.disabled = false; button.textContent = label || 'Odobri'; }
-    }
-  }
 
-  async function rejectRequest(id, button) {
-    const label = button ? button.textContent : '';
-    if (button) { button.disabled = true; button.textContent = 'Odbijam…'; }
-    try {
-      await rest('membership_requests?id=eq.' + encodeURIComponent(id), {
-        method: 'PATCH',
-        body: { status: 'odbijen' }
-      });
-      toast('Zahtev je odbijen.');
-      await loadAdminRequests();
-    } catch (err) {
-      const reason = err && err.message ? err.message : 'Pokušaj ponovo.';
-      toast('Zahtev nije odbijen. ' + reason, true);
-      if (button) { button.disabled = false; button.textContent = label || 'Odbij'; }
-    }
-  }
 
   /* ---------- Admin: posete sajta ---------- */
 
@@ -628,14 +303,13 @@
     $$('.admin-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const name = tab.dataset.tab;
-        const panels = { tips: '#adminTipsPanel', tiket: '#adminTicketPanel', users: '#adminUsersPanel', members: '#adminMembersPanel', messages: '#adminMessagesPanel', requests: '#adminRequestsPanel', posete: '#adminVisitsPanel' };
+        const panels = { tips: '#adminTipsPanel', users: '#adminUsersPanel', messages: '#adminMessagesPanel', posete: '#adminVisitsPanel' };
         Object.keys(panels).forEach((key) => {
           const panel = $(panels[key]);
           if (panel) panel.hidden = key !== name;
         });
         stopVisitsTimer();
         if (name === 'messages') loadAdminMessages();
-        if (name === 'requests') loadAdminRequests();
         if (name === 'posete') {
           loadAdminVisits();
           visitsTimer = setInterval(() => {
@@ -653,36 +327,18 @@
     document.addEventListener('click', (event) => {
       const readBtn = event.target.closest('[data-mark-read]');
       if (readBtn) { markMessageRead(readBtn.dataset.markRead); return; }
-      const approveBtn = event.target.closest('[data-approve-request]');
-      if (approveBtn) { approveRequest(approveBtn.dataset.approveRequest, approveBtn); return; }
-      const rejectBtn = event.target.closest('[data-reject-request]');
-      if (rejectBtn) { rejectRequest(rejectBtn.dataset.rejectRequest, rejectBtn); return; }
       const saveOutcomeBtn = event.target.closest('[data-save-outcome]');
       if (saveOutcomeBtn) { saveTipOutcome(saveOutcomeBtn.dataset.saveOutcome, saveOutcomeBtn); return; }
-      const saveTicketOutcomeBtn = event.target.closest('[data-save-ticket-outcome]');
-      if (saveTicketOutcomeBtn) { saveTicketOutcome(saveTicketOutcomeBtn.dataset.saveTicketOutcome, saveTicketOutcomeBtn); return; }
     });
   }
 
   function init() {
     initContactForm();
-    hidePaymentInfo();
-    initPlanRequests();
     initAdminTabs();
     initAdminActions();
-    watchSession();
-    refreshVipStats();
-    refreshMyRequests();
-    const vipArea = $('#vipArea');
-    if (vipArea && typeof MutationObserver !== 'undefined') {
-      let vipTimer = null;
-      const vipObs = new MutationObserver(() => { clearTimeout(vipTimer); vipTimer = setTimeout(refreshVipStats, 150); });
-      vipObs.observe(vipArea, { childList: true });
-    }
   }
 
   window.loadAdminMessages = loadAdminMessages;
-  window.loadAdminRequests = loadAdminRequests;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

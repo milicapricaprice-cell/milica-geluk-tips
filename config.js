@@ -8,27 +8,6 @@ window.APP_CONFIG = {
   /* Javni kontakt email (prikazuje se u kontakt sekciji). */
   CONTACT_EMAIL: "milicapricaprice@gmail.com",
 
-  /* PayPal email za uplatu članstva (prikazuje se u uputstvu za uplatu). */
-  PAYPAL_EMAIL: "milicapricaprice@gmail.com",
-
-  /* Planovi članstva (prikazuju se na sajtu i u admin panelu). */
-  PLANS: [
-    {
-      id: "weekly",
-      name: "Nedeljna",
-      duration: "7 dana",
-      price: "1.000 RSD",
-      perks: []
-    },
-    {
-      id: "monthly",
-      name: "Mesečna",
-      duration: "30 dana",
-      price: "3.000 RSD",
-      featured: true,
-      perks: []
-    }
-  ]
 };
 
 
@@ -71,43 +50,6 @@ window.APP_CONFIG = {
     }
     var heroH1 = document.querySelector('.hero h1');
     if (heroH1) heroH1.remove();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-})();
-
-/* Preuredi VIP sekciju. */
-(function () {
-  function run() {
-    var vipSection = document.getElementById('vipklub');
-    if (vipSection) {
-      var container = vipSection.querySelector('.container');
-      var statsEl = document.getElementById('vipStats');
-      if (container) {
-        var wrap = document.createElement('div');
-        wrap.className = 'plans-grid';
-        wrap.style.marginBottom = '24px';
-        wrap.innerHTML =
-          '<article class="plan-card" data-plan-cta="weekly" style="cursor:pointer">' +
-            '<button class="btn btn-ghost" type="button" data-plan-cta="weekly">7 dana/1000 din</button>' +
-          '</article>' +
-          '<article class="plan-card is-featured" data-plan-cta="monthly" style="cursor:pointer">' +
-            '<span class="plan-flag">Najpopularnije</span>' +
-            '<button class="btn btn-gold" type="button" data-plan-cta="monthly">30 dana/2000 din</button>' +
-          '</article>';
-        if (statsEl && statsEl.parentNode === container) {
-          container.insertBefore(wrap, statsEl);
-        } else {
-          container.insertBefore(wrap, container.firstChild ? container.firstChild.nextSibling : null);
-        }
-        wrap.querySelectorAll('article[data-plan-cta]').forEach(function (card) {
-          card.addEventListener('click', function (e) {
-            e.preventDefault();
-            if (window.handlePlanClick) window.handlePlanClick(card.getAttribute('data-plan-cta'));
-          });
-        });
-      }
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
