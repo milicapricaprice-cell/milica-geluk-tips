@@ -1,14 +1,98 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-30T21:29:04.126Z",
+  "updated_at": "2026-12-31T06:43:44.766Z",
   "timezone": "Europe/Belgrade",
   "news": [
     {
-      "title": "Picked ahead of Welbeck and Estevao - who is Chelsea teenager Ezenwata?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm755dweyy73o?at_medium=RSS&at_campaign=rss",
+      "title": "Who am I? Plus today's other quizzes",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cwn77gzr7g45o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T20:08:01.000Z",
-      "summary": "With Joao Pedro only fit enough for the bench against Ipswich, who is Chizaram Ezenwata, the 18-year-old Chelsea boss Xabi Alonso has turned to?"
+      "published_at": "2026-12-31T06:29:03.000Z",
+      "summary": "Test your ball knowledge against today's Who Am I?, Five in Five and Brainteaser."
+    },
+    {
+      "title": "Quickfire Quiz 279: Can you answer 10 questions in 90 seconds?",
+      "link": "https://www.fourfourtwo.com/quiz/quickfire-quiz-279",
+      "source": "FourFourTwo",
+      "published_at": "2026-12-31T06:00:00.000Z",
+      "summary": "Tackle these 10 football trivia questions about Zion Suzuki, Hall of Famers, fictional stadiums and more!"
+    },
+    {
+      "title": "A sliding doors moment - so will the real Liverpool now stand up?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmp331yd7r5lo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T00:58:09.000Z",
+      "summary": "Tyrone Mings' red card helps Liverpool to an improbable 5-2 comeback win at Aston Villa - but concerns remain over their persistent flaws."
+    },
+    {
+      "title": "Kilmarnock 2-1 Falkirk",
+      "link": "https://www.skysports.com/watch/video/13628809/kilmarnock-2-1-falkirk-scottish-premiership-highlights",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-31T00:21:00.000Z",
+      "summary": "Watch Premiership highlights from Scottish Premiership match between Kilmarnock and Falkirk"
+    },
+    {
+      "title": "Aberdeen 1-1 Motherwell",
+      "link": "https://www.skysports.com/watch/video/13628804/aberdeen-1-1-motherwell-scottish-premiership-highlights",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-31T00:10:00.000Z",
+      "summary": "Watch the highlights from the Scottish Premiership match between Aberdeen and Motherwell."
+    },
+    {
+      "title": "Who has made Troy's Premier League team of the week?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmq55wzx0vgyo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T00:09:06.000Z",
+      "summary": "After every round of Premier League matches this season, Troy Deeney gives us his team of the week. Do you agree with his choices?"
+    },
+    {
+      "title": "Why Man Utd's January agenda hangs on Rashford's future",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c65yy5xl4k5qo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T00:08:49.000Z",
+      "summary": "Marcus Rashford's recent form has changed the mood around him - and whether he stays at Manchester United will dictate their January strategy."
+    },
+    {
+      "title": "Coventry can't afford defensive errors - Warnock",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cwr7788rl9llo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T00:08:36.000Z",
+      "summary": "Match of the Day pundit Stephen Warnock highlights \"error after error\" in the Coventry City defence as Frank Lampard's side suffer a 3-1 home defeat to Brentford in the Premier League."
+    },
+    {
+      "title": "Goalkeeper howler or referee being unclear - unpicking Dundee's bizarre red card",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c8dxxnqx9d0xo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T00:06:24.000Z",
+      "summary": "Dundee goalkeeper Owen Goodman was sent off in bizarre circumstances at Ibrox on Wednesday, but was he a victim of miscommunication?"
+    },
+    {
+      "title": "Papers: Arsenal encouraged by Leipzig to wait until summer for Nusa",
+      "link": "https://www.skysports.com/football/news/12040/13628797/arsenal-encouraged-by-rb-leipzig-to-wait-until-summer-transfer-window-for-antonio-nusa-paper-talk",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-30T23:20:00.000Z",
+      "summary": "The top stories and transfer rumours from Thursday's newspapers..."
+    },
+    {
+      "title": "Chelsea rampage past managerless Ipswich",
+      "link": "https://www.skysports.com/football/ipswich-town-vs-chelsea/report/559620",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-30T22:15:00.000Z",
+      "summary": "Chelsea rounded off an improved December with a thumping 4-0 win over Ipswich."
+    },
+    {
+      "title": "Motherwell hold off Aberdeen after Fadinger red card to earn a point",
+      "link": "https://www.skysports.com/football/aberdeen-vs-motherwell/report/558453",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-30T21:35:00.000Z",
+      "summary": "Aberdeen failed to make their extra man count as Motherwell held on to claim a battling point in a scrappy 1-1 Scottish Premiership draw at Pittodrie."
+    },
+    {
+      "title": "Reus saves last-gasp penalty as Hearts hold on for point at St Johnstone",
+      "link": "https://www.skysports.com/football/st-johnstone-vs-hearts/report/558458",
+      "source": "Sky Sports (Football)",
+      "published_at": "2026-12-30T21:35:00.000Z",
+      "summary": "Hearts goalkeeper Beau Reus made a late penalty save to deny St Johnstone's Josh Campbell in a 0-0 draw at McDiarmid Park."
     },
     {
       "title": "Como chief: ‘Big clubs chased Fabregas but he chose to stay’",
@@ -25,25 +109,11 @@
       "summary": "Besiktas are closing in on a deal for Amir Rrahmani, with the fee for the..."
     },
     {
-      "title": "Man Utd to battle Bayern for Matanovic - Thursday's gossip",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cv2dd4dz25ypo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T19:11:08.000Z",
-      "summary": "Manchester United are set to compete with Bayern Munich to sign striker Igor Matanovic, Nottingham Forest are in talks with wingback Maxi Araujo and Borussia Dortmund are interested in signing Jeremie Frimpong on loan from Liverpool."
-    },
-    {
       "title": "Official: Genoa sign Lucca from Napoli",
       "link": "https://football-italia.net/official-genoa-sign-lucca-from-napoli/",
       "source": "Football Italia",
       "published_at": "2026-12-30T19:10:36.000Z",
       "summary": "Genoa have completed the loan signing of striker Lorenzo Lucca from Napoli, with an option..."
-    },
-    {
-      "title": "Nyoni halves Liverpool's deficit against 10-man Villa LIVE!",
-      "link": "https://www.skysports.com/football/aston-villa-vs-liverpool/live/559614",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:45:00.000Z",
-      "summary": ""
     },
     {
       "title": "Former Napoli midfielder defends Allegri: ‘Betrayed by his key players’",
@@ -53,53 +123,11 @@
       "summary": "Former Napoli midfielder Massimo Mauro believes Massimiliano Allegri has been let down by his most..."
     },
     {
-      "title": "Duran restores Celtc's lead vs Dundee Utd, Rangers three up vs 10-man Dundee LIVE!",
-      "link": "https://www.skysports.com/football/live-blog/12040/13628098/scottish-premiership-live-rangers-and-celtic-in-action-as-part-of-full-midweek-card",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:25:00.000Z",
-      "summary": ""
-    },
-    {
-      "title": "Burn sent off for Newcastle after Forest comeback to level up LIVE!",
-      "link": "https://www.skysports.com/football/newcastle-united-vs-nottingham-forest/live/559622",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:16:00.000Z",
-      "summary": ""
-    },
-    {
       "title": "Official: Hermoso signs new Roma deal until 2028",
       "link": "https://football-italia.net/official-hermoso-signs-new-roma-deal/",
       "source": "Football Italia",
       "published_at": "2026-12-30T18:05:37.000Z",
       "summary": "Roma have announced that Mario Hermoso has signed a new contract that keeps him at..."
-    },
-    {
-      "title": "Devine 'just couldn't give anymore' at Glens",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cj200xrx0rxgo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T18:04:42.000Z",
-      "summary": "Former Glentoran manager Declan Devine says he \"hit a brick wall\" and was struggling to cope with the physical demands of the job before his departure from the east Belfast club."
-    },
-    {
-      "title": "Another set piece, another Caicedo goal as Blues double lead at Ipswich LIVE!",
-      "link": "https://www.skysports.com/football/ipswich-town-vs-chelsea/live/559620",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:00:00.000Z",
-      "summary": ""
-    },
-    {
-      "title": "Brentford beat 10-man Coventry LIVE!",
-      "link": "https://www.skysports.com/football/coventry-city-vs-brentford/live/559615",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:00:00.000Z",
-      "summary": ""
-    },
-    {
-      "title": "Man Utd beat Sunderland to move further clear of relegation zone LIVE!",
-      "link": "https://www.skysports.com/football/manchester-united-vs-sunderland/live/559621",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-30T18:00:00.000Z",
-      "summary": ""
     },
     {
       "title": "Vanoli hints at Mastantuono exit amid Napoli links: ‘Nobody comes before Fiorentina’",
@@ -130,20 +158,6 @@
       "summary": "Here's how to watch Crystal Palace vs Bournemouth online from anywhere, as the Eagles look to climb out of the Premier League relegation zone."
     },
     {
-      "title": "Manager ins and outs - 2026-27",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cd94713djgyo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T17:07:32.000Z",
-      "summary": "BBC Sport tracks all the manager ins and outs in the Premier League, Scottish Premiership, Women's Super League, English Football League and National League."
-    },
-    {
-      "title": "Bristol City appoint Oxford's Ramsey as head coach",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmx203le9gzqo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T17:00:58.000Z",
-      "summary": "Bristol City appoint Oxford United boss Aaron Ramsey as their new manager."
-    },
-    {
       "title": "How to watch Coventry City vs Brentford: Live streams",
       "link": "https://www.fourfourtwo.com/competition/watch-coventry-city-vs-brentford-premier-league-2026-27",
       "source": "FourFourTwo",
@@ -156,360 +170,112 @@
       "source": "FourFourTwo",
       "published_at": "2026-12-30T17:00:00.000Z",
       "summary": "Having played under some of European and South American football’s best coaches, the former West Ham United winger reveals who left the biggest mark on his career"
-    },
-    {
-      "title": "Watch Newcastle United vs Nottingham Forest: Live streams",
-      "link": "https://www.fourfourtwo.com/competition/watch-newcastle-united-vs-nottingham-forest-premier-league-2026-27",
-      "source": "FourFourTwo",
-      "published_at": "2026-12-30T16:50:00.000Z",
-      "summary": "Here's how to watch Newcastle United vs Nottingham Forest online from anywhere, as two Premier League sides play their final game of 2026 at St James' Park."
-    },
-    {
-      "title": "Is Ramsey right for Bristol City & biggest moment of 2026",
-      "link": "https://www.bbc.co.uk/sounds/play/p0pwp7q4?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-30T16:07:00.000Z",
-      "summary": "What was the greatest EFL story of the year?"
     }
   ],
   "availability": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "timezone": "Europe/Belgrade",
     "injuries_available": true,
     "suspensions_available": true,
     "postponed_available": true,
-    "total_injuries": 82,
+    "total_injuries": 7,
     "total_suspensions": 0,
-    "total_postponed": 3,
+    "total_postponed": 1,
     "injuries": [
       {
-        "key": "1593731|38831|injury|Missing Fixture",
-        "player": "B. Kaltack",
-        "team": "Perth Glory",
+        "key": "1593732|2757|injury|Missing Fixture",
+        "player": "A. Nabbout",
+        "team": "Melbourne City",
         "league": "A-League",
-        "fixture_id": 1593731,
-        "fixture_date": "2026-12-30T09:40:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Knee Injury"
-      },
-      {
-        "key": "1593731|631671|injury|Missing Fixture",
-        "player": "E. Shaw",
-        "team": "Brisbane Roar",
-        "league": "A-League",
-        "fixture_id": 1593731,
-        "fixture_date": "2026-12-30T09:40:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Leg Injury"
-      },
-      {
-        "key": "1593731|216806|injury|Missing Fixture",
-        "player": "J. Kucharski",
-        "team": "Perth Glory",
-        "league": "A-League",
-        "fixture_id": 1593731,
-        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Hamstring Injury"
       },
       {
-        "key": "1593731|384488|injury|Missing Fixture",
-        "player": "M. Dench",
-        "team": "Perth Glory",
+        "key": "1593732|660304|injury|Missing Fixture",
+        "player": "D. Scarlett",
+        "team": "Central Coast Mariners",
         "league": "A-League",
-        "fixture_id": 1593731,
-        "fixture_date": "2026-12-30T09:40:00+01:00",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593732|266203|injury|Missing Fixture",
+        "player": "J. Gordon",
+        "team": "Central Coast Mariners",
+        "league": "A-League",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593732|432708|injury|Missing Fixture",
+        "player": "M. Memeti",
+        "team": "Melbourne City",
+        "league": "A-League",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Foot Injury"
       },
       {
-        "key": "1593731|94352|injury|Missing Fixture",
-        "player": "S. Sutton",
-        "team": "Perth Glory",
+        "key": "1593732|427388|injury|Missing Fixture",
+        "player": "Q. MacNicol",
+        "team": "Melbourne City",
         "league": "A-League",
-        "fixture_id": 1593731,
-        "fixture_date": "2026-12-30T09:40:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Knee Injury"
-      },
-      {
-        "key": "1557544|19446|injury|Missing Fixture",
-        "player": "A. Browne",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Ankle Injury"
-      },
-      {
-        "key": "1557538|44871|injury|Missing Fixture",
-        "player": "A. Hickey",
-        "team": "Brentford",
-        "league": "Premier League",
-        "fixture_id": 1557538,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Hamstring Injury"
-      },
-      {
-        "key": "1557539|361485|injury|Missing Fixture",
-        "player": "A. Toth",
-        "team": "Bournemouth",
-        "league": "Premier League",
-        "fixture_id": 1557539,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Hamstring Injury"
-      },
-      {
-        "key": "1557544|38750|injury|Missing Fixture",
-        "player": "B. Brobbey",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Thigh Injury"
       },
       {
-        "key": "1557539|2933|injury|Questionable",
-        "player": "B. Chilwell",
-        "team": "Crystal Palace",
-        "league": "Premier League",
-        "fixture_id": 1557539,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "key": "1593732|581492|injury|Missing Fixture",
+        "player": "R. Kalms",
+        "team": "Melbourne City",
+        "league": "A-League",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
         "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Calf Injury"
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Knee Injury"
       },
       {
-        "key": "1557541|21566|injury|Missing Fixture",
-        "player": "B. Lecomte",
-        "team": "Fulham",
-        "league": "Premier League",
-        "fixture_id": 1557541,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
+        "key": "1593732|229|injury|Missing Fixture",
+        "player": "T. Sainsbury",
+        "team": "Central Coast Mariners",
+        "league": "A-League",
+        "fixture_id": 1593732,
+        "fixture_date": "2026-12-31T09:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Achilles Tendon Injury"
-      },
-      {
-        "key": "1557541|1460|injury|Questionable",
-        "player": "B. Saka",
-        "team": "Arsenal",
-        "league": "Premier League",
-        "fixture_id": 1557541,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Thigh Injury"
-      },
-      {
-        "key": "1557544|115589|injury|Missing Fixture",
-        "player": "B. Sesko",
-        "team": "Manchester United",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Leg Injury"
-      },
-      {
-        "key": "1557544|356041|injury|Missing Fixture",
-        "player": "C. Baleba",
-        "team": "Manchester United",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Hamstring Injury"
-      },
-      {
-        "key": "1557539|3339|injury|Questionable",
-        "player": "C. Doucoure",
-        "team": "Crystal Palace",
-        "league": "Premier League",
-        "fixture_id": 1557539,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Injury"
-      },
-      {
-        "key": "1557539|278898|injury|Missing Fixture",
-        "player": "C. Riad",
-        "team": "Crystal Palace",
-        "league": "Premier League",
-        "fixture_id": 1557539,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Knee Injury - ACL"
-      },
-      {
-        "key": "1557544|339201|injury|Questionable",
-        "player": "C. Rigg",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Injury"
-      },
-      {
-        "key": "1557544|336659|injury|Missing Fixture",
-        "player": "C. Talbi",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Muscle Injury"
-      },
-      {
-        "key": "1557538|2939|injury|Missing Fixture",
-        "player": "C. Wilson",
-        "team": "Brentford",
-        "league": "Premier League",
-        "fixture_id": 1557538,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Foot Injury"
-      },
-      {
-        "key": "1557545|18931|injury|Missing Fixture",
-        "player": "C. Wood",
-        "team": "Nottingham Forest",
-        "league": "Premier League",
-        "fixture_id": 1557545,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Muscle Injury"
-      },
-      {
-        "key": "1557545|13736|injury|Questionable",
-        "player": "D. Munoz",
-        "team": "Nottingham Forest",
-        "league": "Premier League",
-        "fixture_id": 1557545,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Knee Injury"
-      },
-      {
-        "key": "1557545|329640|injury|Missing Fixture",
-        "player": "E. Jaouen",
-        "team": "Newcastle",
-        "league": "Premier League",
-        "fixture_id": 1557545,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Muscle Injury"
-      },
-      {
-        "key": "1557544|20638|injury|Questionable",
-        "player": "E. Le Fee",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Questionable",
-        "availability_raw": "Questionable",
-        "reason": "Muscle Injury"
-      },
-      {
-        "key": "1557544|1464|injury|Missing Fixture",
-        "player": "G. Xhaka",
-        "team": "Sunderland",
-        "league": "Premier League",
-        "fixture_id": 1557544,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Calf Injury"
-      },
-      {
-        "key": "1557539|453906|injury|Missing Fixture",
-        "player": "H. Ahanor",
-        "team": "Crystal Palace",
-        "league": "Premier League",
-        "fixture_id": 1557539,
-        "fixture_date": "2026-12-30T20:30:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Hamstring Injury"
       }
     ],
     "suspensions": [],
     "postponed": [
       {
-        "key": "fixture-1630700",
-        "id": 1630700,
-        "home": "Chirundu Utd",
-        "away": "Mufulira Wanderers",
-        "league": "Super League",
-        "date": "2026-12-30T14:00:00+01:00",
-        "status": "PST"
-      },
-      {
-        "key": "fixture-1659605",
-        "id": 1659605,
-        "home": "Ponte Preta",
-        "away": "Uniao Barbarense",
-        "league": "Friendlies Clubs",
-        "date": "2026-12-30T14:00:00+01:00",
-        "status": "CANC"
-      },
-      {
-        "key": "fixture-1667544",
-        "id": 1667544,
-        "home": "Al Ahli Obied",
-        "away": "Haidob En Nahud",
-        "league": "Sudani Premier League",
-        "date": "2026-12-30T14:00:00+01:00",
+        "key": "fixture-1611492",
+        "id": 1611492,
+        "home": "CS Constantine",
+        "away": "MC Alger",
+        "league": "Ligue 1",
+        "date": "2026-12-31T17:00:00+01:00",
         "status": "PST"
       }
     ],
@@ -527,7 +293,7 @@
         "name": "BBC Sport (Football)",
         "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
         "status": "ok",
-        "items": 69
+        "items": 71
       },
       {
         "name": "The Guardian (Football)",
@@ -540,7 +306,7 @@
         "name": "Sky Sports (Football)",
         "url": "https://www.skysports.com/rss/12040",
         "status": "ok",
-        "items": 14
+        "items": 12
       },
       {
         "name": "FourFourTwo",
@@ -558,6 +324,104 @@
     "availability": "API-Football v3 (/injuries i /fixtures po datumu, Europe/Belgrade)"
   },
   "history": [
+    {
+      "date": "2026-12-31",
+      "captured_at": "2026-12-31T06:43:44.766Z",
+      "new_availability": [
+        {
+          "player": "A. Nabbout",
+          "team": "Melbourne City",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "D. Scarlett",
+          "team": "Central Coast Mariners",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "J. Gordon",
+          "team": "Central Coast Mariners",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "M. Memeti",
+          "team": "Melbourne City",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Foot Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "Q. MacNicol",
+          "team": "Melbourne City",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Thigh Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "R. Kalms",
+          "team": "Melbourne City",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Knee Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        },
+        {
+          "player": "T. Sainsbury",
+          "team": "Central Coast Mariners",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Achilles Tendon Injury",
+          "fixture_date": "2026-12-31T09:00:00+01:00"
+        }
+      ],
+      "headlines": [
+        {
+          "title": "Who am I? Plus today's other quizzes",
+          "source": "BBC Sport (Football)",
+          "link": "https://www.bbc.co.uk/sport/football/articles/cwn77gzr7g45o?at_medium=RSS&at_campaign=rss"
+        },
+        {
+          "title": "Quickfire Quiz 279: Can you answer 10 questions in 90 seconds?",
+          "source": "FourFourTwo",
+          "link": "https://www.fourfourtwo.com/quiz/quickfire-quiz-279"
+        },
+        {
+          "title": "A sliding doors moment - so will the real Liverpool now stand up?",
+          "source": "BBC Sport (Football)",
+          "link": "https://www.bbc.co.uk/sport/football/articles/cmp331yd7r5lo?at_medium=RSS&at_campaign=rss"
+        }
+      ],
+      "injuries_count": 7,
+      "suspensions_count": 0,
+      "postponed_count": 1,
+      "postponed": [
+        {
+          "home": "CS Constantine",
+          "away": "MC Alger",
+          "league": "Ligue 1",
+          "date": "2026-12-31T17:00:00+01:00",
+          "status": "PST"
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "captured_at": "2026-12-30T21:29:04.126Z",
@@ -859,7 +723,14 @@
       "1557545|329640|injury|Missing Fixture": "2026-12-30",
       "1557544|20638|injury|Questionable": "2026-12-30",
       "1557544|1464|injury|Missing Fixture": "2026-12-30",
-      "1557539|453906|injury|Missing Fixture": "2026-12-30"
+      "1557539|453906|injury|Missing Fixture": "2026-12-30",
+      "1593732|2757|injury|Missing Fixture": "2026-12-31",
+      "1593732|660304|injury|Missing Fixture": "2026-12-31",
+      "1593732|266203|injury|Missing Fixture": "2026-12-31",
+      "1593732|432708|injury|Missing Fixture": "2026-12-31",
+      "1593732|427388|injury|Missing Fixture": "2026-12-31",
+      "1593732|581492|injury|Missing Fixture": "2026-12-31",
+      "1593732|229|injury|Missing Fixture": "2026-12-31"
     },
     "postponed": {
       "fixture-1630700": {
@@ -872,6 +743,10 @@
       },
       "fixture-1667544": {
         "first_seen": "2026-12-30",
+        "status": "PST"
+      },
+      "fixture-1611492": {
+        "first_seen": "2026-12-31",
         "status": "PST"
       }
     }
