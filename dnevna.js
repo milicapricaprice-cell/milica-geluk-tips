@@ -754,14 +754,17 @@
 
   /* ---------- Prikaz ---------- */
 
-  function outcomeBadge(outcome) {
+  function outcomeBadge(outcome, score) {
     const map = {
       dobitak: ['outcome-win', 'Dobitak'],
       gubitak: ['outcome-loss', 'Gubitak'],
       vraceno: ['outcome-void', 'Vraćeno']
     };
     const item = map[outcome] || ['outcome-pending', 'Na čekanju'];
-    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+    const badge = '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+    if (!score) return badge;
+    return '<span class="outcome-result">' + badge +
+      '<span class="outcome-score">' + esc(String(score)) + '</span></span>';
   }
 
   function tipCountText(n) {
@@ -867,7 +870,7 @@
     }).join('');
   }
 
-  function historyRowHtml(tag, isLudi, mainText, legs, outcome, legOutcomes, share) {
+  function historyRowHtml(tag, isLudi, mainText, legs, outcome, legOutcomes, share, score) {
     const detail = legs && legs.length
       ? '<div class="auto-history-legs">' + historyLegsHtml(legs, legOutcomes) + '</div>'
       : '';
@@ -880,7 +883,7 @@
           '<span class="auto-history-tag' + (isLudi ? ' is-ludi' : '') + '">' + esc(tag) + '</span>' +
           '<span>' + esc(mainText) + '</span>' + detail +
         '</div>' +
-        '<div class="auto-history-side">' + outcomeBadge(outcome) + shareBtn + '</div>' +
+        '<div class="auto-history-side">' + outcomeBadge(outcome, score) + shareBtn + '</div>' +
       '</div>'
     );
   }
@@ -907,7 +910,7 @@
       ].filter(Boolean).join('\n\n'));
       rows.push(historyRowHtml('Dnevni tip', false,
         m.home + ' – ' + m.away + ': ' + o.single_tip.label + ' @ ' + Number(o.single_tip.odds).toFixed(2),
-        null, out.single, null, singleShare));
+        null, out.single, null, singleShare, out.singleScore));
     }
     if (!rows.length) return '';
     return (
