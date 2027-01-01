@@ -162,6 +162,7 @@
     profile: null,        // { id, email, full_name, role, ... }
     freeTips: [],
     mojiTips: [],
+    tipScores: {},
     adminTips: [],
     profiles: [],
     unreadMessages: 0,
@@ -623,7 +624,17 @@
     };
   }
 
+  async function refreshTipScores() {
+    try {
+      const res = await fetch('./moji-rezultati.json?v=1', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data === 'object') state.tipScores = data;
+    } catch (e) { /* bez rezultata */ }
+  }
+
   async function refreshTips() {
+    await refreshTipScores();
     const results = await Promise.all([
       backend.fetchFreeTips().catch(() => []),
       backend.fetchMojiTips().catch(() => [])
@@ -807,7 +818,7 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect>' +
     '<path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
 
-  function outcomeBadgeHtml(outcome) {
+  function outcomeBadgeHtml(outcome, score) {
     const key = String(outcome || 'na cekanju');
     const map = {
       dobitak: ['outcome-win', 'Dobitak'],
@@ -816,7 +827,10 @@
       'na cekanju': ['outcome-pending', 'Na čekanju']
     };
     const item = map[key] || map['na cekanju'];
-    return '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+    const badge = '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
+    if (!score) return badge;
+    return '<span class="outcome-result">' + badge +
+      '<span class="outcome-score">(' + esc(String(score)) + ')</span></span>';
   }
 
   function cleanAnalysisText(value) {
@@ -967,7 +981,7 @@
           '<span>' + esc(tip.match) + ': ' + esc(tip.selection) + esc(odds) + '</span>' +
           detail +
         '</div>' +
-        '<div class="auto-history-side">' + outcomeBadgeHtml(outcome) +
+        '<div class="auto-history-side">' + outcomeBadgeHtml(outcome, outcome !== 'na cekanju' && state.tipScores ? state.tipScores[tip.id] : '') +
           (id ? '<button type="button" class="share-btn" data-share-id="' + esc(id) + '" onclick="window.shareAnalysisText(this.dataset.shareId, this)">' + SHARE_ICON + ' Podeli</button>' : '') +
         '</div>' +
       '</div>'

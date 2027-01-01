@@ -764,7 +764,7 @@
     const badge = '<span class="outcome-badge ' + item[0] + '">' + item[1] + '</span>';
     if (!score) return badge;
     return '<span class="outcome-result">' + badge +
-      '<span class="outcome-score">' + esc(String(score)) + '</span></span>';
+      '<span class="outcome-score">(' + esc(String(score)) + ')</span></span>';
   }
 
   function tipCountText(n) {
@@ -910,7 +910,7 @@
       ].filter(Boolean).join('\n\n'));
       rows.push(historyRowHtml('Dnevni tip', false,
         m.home + ' – ' + m.away + ': ' + o.single_tip.label + ' @ ' + Number(o.single_tip.odds).toFixed(2),
-        null, out.single, null, singleShare, out.singleScore));
+        null, out.single, null, singleShare, out.single === 'na cekanju' ? '' : out.singleScore));
     }
     if (!rows.length) return '';
     return (
@@ -1118,14 +1118,25 @@
     return legsOutcomeFromLegs(resolveLegOutcomes(legs, index, isLudi));
   }
 
+  function scoreText(r) {
+    if (!r) return '';
+    const h = r.ft_home, a = r.ft_away;
+    if (h === '' || a === '' || h == null || a == null) return '';
+    return String(h) + ':' + String(a);
+  }
+
   function computeOutcomes(offer, index, backfillOnly) {
     const outcomes = Object.assign({}, offer.outcomes || {});
-    if (offer.single_tip && !backfillOnly) {
+    if (offer.single_tip) {
       const r = findResult(index, offer.single_tip.match);
       if (r) {
-        const v = marketResult(offer.single_tip.market, r);
-        outcomes.single = v === true ? 'dobitak' : v === false ? 'gubitak' : 'vraceno';
-      } else if (!outcomes.single || outcomes.single === 'na cekanju') {
+        if (!backfillOnly) {
+          const v = marketResult(offer.single_tip.market, r);
+          outcomes.single = v === true ? 'dobitak' : v === false ? 'gubitak' : 'vraceno';
+        }
+        const sc = scoreText(r);
+        if (sc) outcomes.singleScore = sc;
+      } else if (!backfillOnly && (!outcomes.single || outcomes.single === 'na cekanju')) {
         outcomes.single = 'na cekanju';
       }
     }
@@ -1207,7 +1218,8 @@
       const out = o.outcomes || {};
       const missingLegs = (o.standard_ticket && !Array.isArray(out.ticketLegs)) ||
         (o.ludi_ticket && !Array.isArray(out.ludiLegs));
-      return !o.resolved || missingLegs;
+      const missingScore = Boolean(o.single_tip && out.single && out.single !== 'na cekanju' && !out.singleScore);
+      return !o.resolved || missingLegs || missingScore;
     });
     if (!pending.length) return offers;
     let settled;
