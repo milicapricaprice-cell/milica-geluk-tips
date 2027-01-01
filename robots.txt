@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://milicapricaprice-cell.github.io/milica-geluk-tips/sitemap.xml
