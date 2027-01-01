@@ -1,8 +1,50 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-31T19:57:37.899Z",
+  "updated_at": "2027-01-01T07:10:01.128Z",
   "timezone": "Europe/Belgrade",
   "news": [
+    {
+      "title": "When are F1 teams launching 2027 cars and liveries?",
+      "link": "https://www.skysports.com/f1/news/12040/13625328/f1-2027-car-and-livery-launch-dates-and-schedule-for-new-formula-1-season-including-f1-the-show-in-milan",
+      "source": "Sky Sports (Football)",
+      "published_at": "2027-01-01T07:00:00.000Z",
+      "summary": "Keep up with all the latest confirmed dates for Formula 1 pre-season when teams will reveal their new cars and liveries for the 2027 campaign."
+    },
+    {
+      "title": "One thing every Premier League club desperately needs this January",
+      "link": "https://www.fourfourtwo.com/team/one-thing-every-premier-league-club-desperately-needs-this-january",
+      "source": "FourFourTwo",
+      "published_at": "2027-01-01T07:00:00.000Z",
+      "summary": "Christmas might be over, but could there be more gifts to come for teams in England's top tier?"
+    },
+    {
+      "title": "Quickfire Quiz 280: Can you answer 10 questions in 90 seconds?",
+      "link": "https://www.fourfourtwo.com/quiz/quickfire-quiz-280",
+      "source": "FourFourTwo",
+      "published_at": "2027-01-01T06:00:00.000Z",
+      "summary": "Tackle these 10 football trivia questions about garments, grounds, brothers and more!"
+    },
+    {
+      "title": "Arsenal to rival Chelsea for Scott - Friday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c65yygw78387o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T20:39:11.000Z",
+      "summary": "Arsenal to rival Chelsea for Alex Scott, RB Leipzig up asking price for Antonio Nusa and Bayern Munich officially inform Liverpool of Rio Ngumoha interest, plus more."
+    },
+    {
+      "title": "Everton to open talks with Espanyol striker Fernandez",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ckm225d7mn31o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T20:03:49.000Z",
+      "summary": "Espanyol have granted Everton permission to speak with striker Roberto Fernandez about a transfer in January."
+    },
+    {
+      "title": "Black football pioneer Stacey dies aged 82",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9144x2p6jllo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T19:48:17.000Z",
+      "summary": "Steve Stacey, became the first footballer of African-American heritage to play in the English football league, when he appeared for Wrexham in 1966."
+    },
     {
       "title": "The men's footballers who could be on the move in January",
       "link": "https://www.bbc.co.uk/sport/football/articles/cmrllk63201no?at_medium=RSS&at_campaign=rss",
@@ -16,6 +58,13 @@
       "source": "Football Italia",
       "published_at": "2026-12-31T19:00:00.000Z",
       "summary": "Como will not sell Jacobo Ramón in January despite interest from Arsenal and Chelsea, but..."
+    },
+    {
+      "title": "Football Daily",
+      "link": "https://www.bbc.co.uk/sounds/play/m0035ynj?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport (Football)",
+      "published_at": "2026-12-31T17:26:00.000Z",
+      "summary": "Rick & Lloyd ask an ex-player, a journalist, and a tactics analyst for their predictions."
     },
     {
       "title": "Everton aiming to have new owners by summer 2027",
@@ -53,25 +102,11 @@
       "summary": "Lazio have turned down a €40m offer from the Premier League for Gustav Isaksen, with..."
     },
     {
-      "title": "Real Madrid agree to sign Gabriel, 16, on three-year deal",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cjy566g6ggvro?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-31T16:28:02.000Z",
-      "summary": "Real Madrid agree to sign Manchester United's highly rated forward JJ Gabriel on a three-year contract."
-    },
-    {
       "title": "Real Madrid agree deal with Man Utd to sign 16-year-old JJ Gabriel",
       "link": "https://www.skysports.com/football/news/12040/13628940/jj-gabriel-transfer-news-real-madrid-agree-deal-with-manchester-united-to-sign-16-year-old-starlet",
       "source": "Sky Sports (Football)",
       "published_at": "2026-12-31T16:14:00.000Z",
       "summary": "Real Madrid have agreed a deal with Manchester United to sign 16-year-old JJ Gabriel."
-    },
-    {
-      "title": "Jersey sign homegrown ex-Bournemouth striker Pitman",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm4gg2qyxv12o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-31T16:07:04.000Z",
-      "summary": "Jersey Bulls sign veteran striker Brett Pitman on a short-term basis."
     },
     {
       "title": "‘If I’d come into your dressing room after the 1999 Champions League final at Camp Nou to apologise for disallowing Ole Gunnar Solskjaer’s goal, you would have reacted furiously’ Pierluigi Collina and Peter Schmeichel…",
@@ -86,20 +121,6 @@
       "source": "Football Italia",
       "published_at": "2026-12-31T16:00:00.000Z",
       "summary": "Miralem Pjanic has explained how a group of senior players taught him the meaning of..."
-    },
-    {
-      "title": "New boss Ramsey excited by quality in Bristol City ranks",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cq622g7znjrjo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-31T15:53:48.000Z",
-      "summary": "New Bristol City head coach Aaron Ramsey on City's quality, reconnecting with fans and getting stuck into his challenge."
-    },
-    {
-      "title": "Sutton's predictions v singer-songwriter & Spurs fan Nippa",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport (Football)",
-      "published_at": "2026-12-31T15:32:45.000Z",
-      "summary": "BBC Sport football expert Chris Sutton takes on singer-songwriter and Spurs fan Nippa, plus the BBC readers and AI, with his predictions for the midweek Premier League fixtures."
     },
     {
       "title": "Rangers vs Celtic: Manager thoughts, RefCam, key stats, score predictor & more!",
@@ -144,160 +165,340 @@
       "summary": "Gianluigi Donnarumma has been heavily linked with a summer transfer to Inter over the last..."
     },
     {
-      "title": "“It was less a game of football, and more a religious experience” Pat Nevin and Gordon Strachan on Scotland’s unforgettable Hampden Park night against Denmark",
-      "link": "https://www.fourfourtwo.com/person/player/it-was-less-a-game-of-football-and-more-a-religious-experience-pat-nevin-and-gordon-strachan-on-scotlands-unforgettable-hampden-park-night-against-denmark",
-      "source": "FourFourTwo",
-      "published_at": "2026-12-31T13:00:00.000Z",
-      "summary": "Former Scotland boss Gordon Strachan and ex-winger-turned-pundit Pat Nevin reflect on the emotion of a historic night at Hampden Park"
-    },
-    {
-      "title": "Referee for Old Firm revealed as RefCam set for Premiership debut",
-      "link": "https://www.skysports.com/football/live-blog/12040/13176154/scottish-premiership-news-transfers-rumours-gossip-and-more",
-      "source": "Sky Sports (Football)",
-      "published_at": "2026-12-31T12:42:00.000Z",
-      "summary": ""
-    },
-    {
       "title": "Milan identify Man Utd winger Amad Diallo as Endrick alternative",
       "link": "https://football-italia.net/milan-identify-man-utd-winger-amad-diallo/",
       "source": "Football Italia",
       "published_at": "2026-12-31T12:30:00.000Z",
       "summary": "Milan have identified Manchester United winger Amad Diallo as their main alternative to Endrick should..."
-    },
-    {
-      "title": "\"We’re six months into the project now\" Harvey Barnes keeping faith despite Newcastle United home slump",
-      "link": "https://www.fourfourtwo.com/person/player/were-six-months-into-the-project-now-harvey-barnes-keeping-faith-despite-newcastle-united-home-slump",
-      "source": "FourFourTwo",
-      "published_at": "2026-12-31T11:00:00.000Z",
-      "summary": "After stepping out of Anthony Gordon’s shadow, Harvey Barnes is thriving under Matthias Jaissle - even if Newcastle’s home form remains a mystery."
     }
   ],
   "availability": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "timezone": "Europe/Belgrade",
     "injuries_available": true,
     "suspensions_available": true,
     "postponed_available": true,
-    "total_injuries": 7,
-    "total_suspensions": 0,
-    "total_postponed": 3,
+    "total_injuries": 149,
+    "total_suspensions": 1,
+    "total_postponed": 0,
     "injuries": [
       {
-        "key": "1593732|2757|injury|Missing Fixture",
-        "player": "A. Nabbout",
-        "team": "Melbourne City",
+        "key": "1593733|6821|injury|Missing Fixture",
+        "player": "A. Calver",
+        "team": "Auckland",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
-        "reason": "Hamstring Injury"
+        "reason": "Ankle Injury"
       },
       {
-        "key": "1593732|660304|injury|Missing Fixture",
-        "player": "D. Scarlett",
-        "team": "Central Coast Mariners",
+        "key": "1593733|635134|injury|Missing Fixture",
+        "player": "B. Burkitt",
+        "team": "Adelaide United",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
-        "category": "injury",
-        "type_raw": "Missing Fixture",
-        "availability_raw": "Missing Fixture",
-        "reason": "Injury"
-      },
-      {
-        "key": "1593732|266203|injury|Missing Fixture",
-        "player": "J. Gordon",
-        "team": "Central Coast Mariners",
-        "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Injury"
       },
       {
-        "key": "1593732|432708|injury|Missing Fixture",
-        "player": "M. Memeti",
-        "team": "Melbourne City",
+        "key": "1593733|6932|injury|Missing Fixture",
+        "player": "C. Elliot",
+        "team": "Auckland",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
-        "reason": "Foot Injury"
+        "reason": "Rib Injury"
       },
       {
-        "key": "1593732|427388|injury|Missing Fixture",
-        "player": "Q. MacNicol",
-        "team": "Melbourne City",
+        "key": "1593733|422927|injury|Missing Fixture",
+        "player": "F. Talladira",
+        "team": "Adelaide United",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
-        "reason": "Thigh Injury"
+        "reason": "Injury"
       },
       {
-        "key": "1593732|581492|injury|Missing Fixture",
-        "player": "R. Kalms",
-        "team": "Melbourne City",
+        "key": "1593733|349019|injury|Missing Fixture",
+        "player": "J. Najdovski",
+        "team": "Adelaide United",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
         "reason": "Knee Injury"
       },
       {
-        "key": "1593732|229|injury|Missing Fixture",
-        "player": "T. Sainsbury",
-        "team": "Central Coast Mariners",
+        "key": "1593733|94344|injury|Missing Fixture",
+        "player": "N. Pijnaker",
+        "team": "Auckland",
         "league": "A-League",
-        "fixture_id": 1593732,
-        "fixture_date": "2026-12-31T09:00:00+01:00",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
         "category": "injury",
         "type_raw": "Missing Fixture",
         "availability_raw": "Missing Fixture",
-        "reason": "Achilles Tendon Injury"
-      }
-    ],
-    "suspensions": [],
-    "postponed": [
-      {
-        "key": "fixture-1668350",
-        "id": 1668350,
-        "home": "Hay Al Wadi",
-        "away": "Al Ahli Khartoum",
-        "league": "Sudani Premier League",
-        "date": "2026-12-31T14:00:00+01:00",
-        "status": "PST"
+        "reason": "Muscle Injury"
       },
       {
-        "key": "fixture-1611492",
-        "id": 1611492,
-        "home": "CS Constantine",
-        "away": "MC Alger",
-        "league": "Ligue 1",
-        "date": "2026-12-31T17:00:00+01:00",
-        "status": "PST"
+        "key": "1593733|477950|injury|Missing Fixture",
+        "player": "R. White",
+        "team": "Adelaide United",
+        "league": "A-League",
+        "fixture_id": 1593733,
+        "fixture_date": "2027-01-01T05:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
       },
       {
-        "key": "fixture-1600858",
-        "id": 1600858,
-        "home": "JKT Tanzania",
-        "away": "Mashujaa",
-        "league": "Ligi kuu Bara",
-        "date": "2026-12-31T18:15:00+01:00",
-        "status": "PST"
+        "key": "1593734|307348|injury|Missing Fixture",
+        "player": "A. Pantazopoulos",
+        "team": "Western Sydney Wanderers",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1593734|422452|injury|Missing Fixture",
+        "player": "D. Bosnjak",
+        "team": "Macarthur",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593734|639635|injury|Missing Fixture",
+        "player": "J. Hilton",
+        "team": "Macarthur",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593734|392801|injury|Missing Fixture",
+        "player": "M. Toure",
+        "team": "Macarthur",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593734|436945|injury|Missing Fixture",
+        "player": "S. Krslovic",
+        "team": "Macarthur",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1593734|406400|injury|Missing Fixture",
+        "player": "W. McKay",
+        "team": "Macarthur",
+        "league": "A-League",
+        "fixture_id": 1593734,
+        "fixture_date": "2027-01-01T09:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Injury"
+      },
+      {
+        "key": "1564507|380276|injury|Missing Fixture",
+        "player": "C. Ashia",
+        "team": "Huddersfield",
+        "league": "League One",
+        "fixture_id": 1564507,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Groin Injury"
+      },
+      {
+        "key": "1563379|20352|injury|Missing Fixture",
+        "player": "C. Kelman",
+        "team": "Charlton",
+        "league": "Championship",
+        "fixture_id": 1563379,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1564509|69680|injury|Missing Fixture",
+        "player": "D. Costelloe",
+        "team": "Wigan",
+        "league": "League One",
+        "fixture_id": 1564509,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Groin Injury"
+      },
+      {
+        "key": "1563374|37760|injury|Missing Fixture",
+        "player": "D. Murkin",
+        "team": "Derby",
+        "league": "Championship",
+        "fixture_id": 1563374,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1564501|19447|injury|Missing Fixture",
+        "player": "J. Earl",
+        "team": "Blackpool",
+        "league": "League One",
+        "fixture_id": 1564501,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Foot Injury"
+      },
+      {
+        "key": "1564510|19985|injury|Missing Fixture",
+        "player": "J. Grimmer",
+        "team": "Wycombe",
+        "league": "League One",
+        "fixture_id": 1564510,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Calf Injury"
+      },
+      {
+        "key": "1564504|327609|injury|Missing Fixture",
+        "player": "Jamie Carson McDonnell",
+        "team": "Oxford United",
+        "league": "League One",
+        "fixture_id": 1564504,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1564509|284475|injury|Missing Fixture",
+        "player": "L. Harris",
+        "team": "Wigan",
+        "league": "League One",
+        "fixture_id": 1564509,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1564510|152969|injury|Missing Fixture",
+        "player": "L. Thomas",
+        "team": "Leicester",
+        "league": "League One",
+        "fixture_id": 1564510,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Leg Injury"
+      },
+      {
+        "key": "1564499|19972|injury|Missing Fixture",
+        "player": "M. Stevens",
+        "team": "AFC Wimbledon",
+        "league": "League One",
+        "fixture_id": 1564499,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
+      },
+      {
+        "key": "1564504|47899|injury|Missing Fixture",
+        "player": "O. Dovin",
+        "team": "Leyton Orient",
+        "league": "League One",
+        "fixture_id": 1564504,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Shoulder Injury"
+      },
+      {
+        "key": "1563375|47223|injury|Missing Fixture",
+        "player": "Pol Valentín",
+        "team": "Preston",
+        "league": "Championship",
+        "fixture_id": 1563375,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "injury",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Hamstring Injury"
       }
     ],
-    "note": "Nema evidentiranih suspenzija u podacima za datum."
+    "suspensions": [
+      {
+        "key": "1564509|20411|suspension|Missing Fixture",
+        "player": "A. Sarcevic",
+        "team": "Bradford",
+        "league": "League One",
+        "fixture_id": 1564509,
+        "fixture_date": "2027-01-01T16:00:00+01:00",
+        "category": "suspension",
+        "type_raw": "Missing Fixture",
+        "availability_raw": "Missing Fixture",
+        "reason": "Suspended"
+      }
+    ],
+    "postponed": [],
+    "note": ""
   },
   "api_football": {
     "enabled": true,
@@ -311,7 +512,7 @@
         "name": "BBC Sport (Football)",
         "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
         "status": "ok",
-        "items": 82
+        "items": 85
       },
       {
         "name": "The Guardian (Football)",
@@ -324,7 +525,7 @@
         "name": "Sky Sports (Football)",
         "url": "https://www.skysports.com/rss/12040",
         "status": "ok",
-        "items": 14
+        "items": 15
       },
       {
         "name": "FourFourTwo",
@@ -342,6 +543,266 @@
     "availability": "API-Football v3 (/injuries i /fixtures po datumu, Europe/Belgrade)"
   },
   "history": [
+    {
+      "date": "2027-01-01",
+      "captured_at": "2027-01-01T07:10:01.128Z",
+      "new_availability": [
+        {
+          "player": "A. Sarcevic",
+          "team": "Bradford",
+          "league": "League One",
+          "category": "suspension",
+          "type_raw": "Missing Fixture",
+          "reason": "Suspended",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "A. Calver",
+          "team": "Auckland",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Ankle Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "B. Burkitt",
+          "team": "Adelaide United",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "C. Elliot",
+          "team": "Auckland",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Rib Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "F. Talladira",
+          "team": "Adelaide United",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "J. Najdovski",
+          "team": "Adelaide United",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Knee Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "N. Pijnaker",
+          "team": "Auckland",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Muscle Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "R. White",
+          "team": "Adelaide United",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T05:00:00+01:00"
+        },
+        {
+          "player": "A. Pantazopoulos",
+          "team": "Western Sydney Wanderers",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "D. Bosnjak",
+          "team": "Macarthur",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "J. Hilton",
+          "team": "Macarthur",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "M. Toure",
+          "team": "Macarthur",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "S. Krslovic",
+          "team": "Macarthur",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "W. McKay",
+          "team": "Macarthur",
+          "league": "A-League",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Injury",
+          "fixture_date": "2027-01-01T09:00:00+01:00"
+        },
+        {
+          "player": "C. Ashia",
+          "team": "Huddersfield",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Groin Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "C. Kelman",
+          "team": "Charlton",
+          "league": "Championship",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "D. Costelloe",
+          "team": "Wigan",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Groin Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "D. Murkin",
+          "team": "Derby",
+          "league": "Championship",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "J. Earl",
+          "team": "Blackpool",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Foot Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "J. Grimmer",
+          "team": "Wycombe",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Calf Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "Jamie Carson McDonnell",
+          "team": "Oxford United",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "L. Harris",
+          "team": "Wigan",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "L. Thomas",
+          "team": "Leicester",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Leg Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "M. Stevens",
+          "team": "AFC Wimbledon",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "O. Dovin",
+          "team": "Leyton Orient",
+          "league": "League One",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Shoulder Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        },
+        {
+          "player": "Pol Valentín",
+          "team": "Preston",
+          "league": "Championship",
+          "category": "injury",
+          "type_raw": "Missing Fixture",
+          "reason": "Hamstring Injury",
+          "fixture_date": "2027-01-01T16:00:00+01:00"
+        }
+      ],
+      "headlines": [
+        {
+          "title": "When are F1 teams launching 2027 cars and liveries?",
+          "source": "Sky Sports (Football)",
+          "link": "https://www.skysports.com/f1/news/12040/13625328/f1-2027-car-and-livery-launch-dates-and-schedule-for-new-formula-1-season-including-f1-the-show-in-milan"
+        },
+        {
+          "title": "One thing every Premier League club desperately needs this January",
+          "source": "FourFourTwo",
+          "link": "https://www.fourfourtwo.com/team/one-thing-every-premier-league-club-desperately-needs-this-january"
+        },
+        {
+          "title": "Quickfire Quiz 280: Can you answer 10 questions in 90 seconds?",
+          "source": "FourFourTwo",
+          "link": "https://www.fourfourtwo.com/quiz/quickfire-quiz-280"
+        }
+      ],
+      "injuries_count": 149,
+      "suspensions_count": 1,
+      "postponed_count": 0
+    },
     {
       "date": "2026-12-31",
       "captured_at": "2026-12-31T19:57:37.899Z",
@@ -755,7 +1216,33 @@
       "1593732|432708|injury|Missing Fixture": "2026-12-31",
       "1593732|427388|injury|Missing Fixture": "2026-12-31",
       "1593732|581492|injury|Missing Fixture": "2026-12-31",
-      "1593732|229|injury|Missing Fixture": "2026-12-31"
+      "1593732|229|injury|Missing Fixture": "2026-12-31",
+      "1564509|20411|suspension|Missing Fixture": "2027-01-01",
+      "1593733|6821|injury|Missing Fixture": "2027-01-01",
+      "1593733|635134|injury|Missing Fixture": "2027-01-01",
+      "1593733|6932|injury|Missing Fixture": "2027-01-01",
+      "1593733|422927|injury|Missing Fixture": "2027-01-01",
+      "1593733|349019|injury|Missing Fixture": "2027-01-01",
+      "1593733|94344|injury|Missing Fixture": "2027-01-01",
+      "1593733|477950|injury|Missing Fixture": "2027-01-01",
+      "1593734|307348|injury|Missing Fixture": "2027-01-01",
+      "1593734|422452|injury|Missing Fixture": "2027-01-01",
+      "1593734|639635|injury|Missing Fixture": "2027-01-01",
+      "1593734|392801|injury|Missing Fixture": "2027-01-01",
+      "1593734|436945|injury|Missing Fixture": "2027-01-01",
+      "1593734|406400|injury|Missing Fixture": "2027-01-01",
+      "1564507|380276|injury|Missing Fixture": "2027-01-01",
+      "1563379|20352|injury|Missing Fixture": "2027-01-01",
+      "1564509|69680|injury|Missing Fixture": "2027-01-01",
+      "1563374|37760|injury|Missing Fixture": "2027-01-01",
+      "1564501|19447|injury|Missing Fixture": "2027-01-01",
+      "1564510|19985|injury|Missing Fixture": "2027-01-01",
+      "1564504|327609|injury|Missing Fixture": "2027-01-01",
+      "1564509|284475|injury|Missing Fixture": "2027-01-01",
+      "1564510|152969|injury|Missing Fixture": "2027-01-01",
+      "1564499|19972|injury|Missing Fixture": "2027-01-01",
+      "1564504|47899|injury|Missing Fixture": "2027-01-01",
+      "1563375|47223|injury|Missing Fixture": "2027-01-01"
     },
     "postponed": {
       "fixture-1630700": {
