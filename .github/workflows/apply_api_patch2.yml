@@ -1,0 +1,62 @@
+name: Primeni API-Football izmenu 2 (privremeno)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Primeni izmenu
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          w = pathlib.Path('.github/workflows/apply_api_patch.yml').read_text(encoding='utf-8')
+          lines = w.split(chr(10))
+          start = next(i for i, l in enumerate(lines) if l.strip() == "python3 - <<'PY'")
+          end = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == 'PY')
+          body = [l[10:] if l.startswith(' ' * 10) else l for l in lines[start + 1:end]]
+          script = chr(10).join(body)
+          nl = chr(10)
+          old_loop = nl.join([
+              "for old, new in reps:",
+              "    assert s.count(old) == 1, 'nije nadjeno tacno jednom: ' + old[:60]",
+              "    s = s.replace(old, new, 1)"
+          ])
+          new_loop = nl.join([
+              "def _ind(t):",
+              "    return chr(10).join(('  ' + l if l and not l[0].isspace() else l) for l in t.split(chr(10)))",
+              "for old, new in reps:",
+              "    old = _ind(old)",
+              "    new = _ind(new)",
+              "    assert s.count(old) == 1, 'nije nadjeno tacno jednom: ' + old[:60]",
+              "    s = s.replace(old, new, 1)"
+          ])
+          assert script.count(old_loop) == 1, 'loop nije nadjen'
+          script = script.replace(old_loop, new_loop, 1)
+          exec(compile(script, 'apply_api_patch', 'exec'), {})
+          PY
+          node --check dnevna.js
+          node --check scripts/rezultati-api.mjs
+
+      - name: Commit i objava
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dnevna.js index.html
+          git rm .github/workflows/apply_api_patch.yml .github/workflows/apply_api_patch2.yml
+          git commit -m "dnevna.js čita rezultati-api.json kao rezervni izvor rezultata"
+          git pull --rebase origin main || true
+          git push
+          gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
