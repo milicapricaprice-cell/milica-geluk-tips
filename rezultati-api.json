@@ -1,13 +1,27 @@
 {
-  "updated": "2027-01-01T20:31:25.735Z",
+  "updated": "2027-01-02T01:22:17.936Z",
   "source": "API-Football",
   "results": {
+    "data/ALG_1_ligue-1|rouisset|oran|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
     "data/CRC_1_primera-division|cartagines|saprissa|2026-12-31": {
       "ft_home": 1,
       "ft_away": 1,
       "ht_home": 0,
       "ht_away": 1,
       "status": "FT"
+    },
+    "data/CYP_1_first-division|apoel|anorthosis|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
     },
     "data/ENG_2_championship|birmingham city|portsmouth|2027-01-01": {
       "ft_home": 2,
@@ -72,6 +86,41 @@
       "ht_away": null,
       "status": "PST"
     },
+    "data/ENG_5_national-league|sutton united|harrogate town|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
+    "data/ENG_5_national-league|woking|scunthorpe united|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
+    "data/ENG_6_national-league-south|hampton and richmond|tonbridge|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
+    "data/ENG_7_isthmian-league-premier|enfield town|wingate and finchley|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
+    "data/ENG_7_southern-league-premier-south|chertsey|hanworth|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
+    },
     "data/IRQ_1_stars-league|al karkh|zakho|2026-12-31": {
       "ft_home": 1,
       "ft_away": 2,
@@ -92,6 +141,13 @@
       "ht_home": 0,
       "ht_away": 1,
       "status": "FT"
+    },
+    "data/SCO_1_premiership|motherwell|st johnstone|2027-01-02": {
+      "ft_home": null,
+      "ft_away": null,
+      "ht_home": null,
+      "ht_away": null,
+      "status": "NS"
     },
     "data/TAN_1_ligi-kuu-bara|jkt tanzania|mashujaa|2026-12-31": {
       "ft_home": null,
