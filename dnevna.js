@@ -1533,6 +1533,9 @@
         removedKeys[r.key] = true;
         removedExact[r.key + '|' + String(r.market || '')] = true;
       });
+      // Stari tip za danas ne sme ponovo da bude izabran.
+      removedKeys[oldKey] = true;
+      removedExact[oldKey + '|' + oldMarket] = true;
 
       let models = [];
       try { models = await loadModelsForDate(dateStr); } catch (err) { models = []; }
