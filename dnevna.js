@@ -15,6 +15,9 @@
 
   const BASE = 'https://raw.githubusercontent.com/oladeeayo/open-matchday/master/';
   const API_RESULTS_URL = './rezultati-api.json';
+  // GELUK sajt (drugi projekat) — javni podaci o njegovim dnevnim tipovima.
+  const GELUK_SUPA_URL = 'https://eglkpdgqryvchfkpswpt.supabase.co';
+  const GELUK_SUPA_KEY = 'sb_publishable_L3Hw821n42dZTnAECJgcQQ_WD4NmLhE';
   const VOID_STATUS = { PST: 1, CANC: 1, ABD: 1, AWD: 1, WO: 1, INTR: 1 };
   const CONCURRENCY = 14;
   const DAYS_AHEAD = 3;
@@ -446,37 +449,40 @@
 
   /* ---------- Izbor: jedan tip, tiket 5-10, Ludi tiket ---------- */
 
-  function pickSingleTip(models) {
+  function rankedSingleTips(models) {
     const withData = models.filter((m) => m.homeStats && m.awayStats);
-    const evaluate = (list) => {
-      let best = null;
+    const rank = (list, filterFn, scoreFn) => {
+      const out = [];
       list.forEach((m) => {
         m.picks.forEach((p) => {
-          if (p.prob >= 0.50 && p.prob <= 0.70) {
-            const score = p.prob + (m.homeStats && m.awayStats ? 0.03 : 0);
-            if (!best || score > best.score) best = { model: m, pick: p, score };
-          }
+          if (!filterFn(p)) return;
+          out.push({ model: m, pick: p, score: scoreFn(m, p) });
         });
       });
-      return best;
+      return out.map((c, i) => ({ c, i }))
+        .sort((a, b) => (b.c.score - a.c.score) || (a.i - b.i))
+        .map((x) => x.c);
     };
-    let best = evaluate(withData);
-    if (!best) best = evaluate(models);
-    if (!best) {
-      models.forEach((m) => {
-        m.picks.forEach((p) => {
-          if (p.odds >= 1.4 && (!best || p.prob > best.pick.prob)) best = { model: m, pick: p, score: p.prob };
-        });
-      });
+    return [
+      rank(withData, (p) => p.prob >= 0.50 && p.prob <= 0.70, (m, p) => p.prob + 0.03),
+      rank(models, (p) => p.prob >= 0.50 && p.prob <= 0.70, (m, p) => p.prob + (m.homeStats && m.awayStats ? 0.03 : 0)),
+      rank(models, (p) => p.odds >= 1.4, (m, p) => p.prob),
+      rank(models, () => true, (m, p) => p.prob)
+    ];
+  }
+
+  // Isti izbor kao do sada (najbolji kandidat). Ako je dat filter, uzima
+  // prvog kandidata koji nije isključen; ako nijedan nije pogodan, vraća null.
+  function pickSingleTip(models, isExcluded) {
+    const tiers = rankedSingleTips(models);
+    for (let t = 0; t < tiers.length; t++) {
+      const list = tiers[t];
+      if (!list.length) continue;
+      if (!isExcluded) return list[0];
+      const hit = list.find((c) => !isExcluded(c.model, c.pick));
+      if (hit) return hit;
     }
-    if (!best) {
-      models.forEach((m) => {
-        m.picks.forEach((p) => {
-          if (!best || p.prob > best.pick.prob) best = { model: m, pick: p, score: p.prob };
-        });
-      });
-    }
-    return best;
+    return null;
   }
 
   /* Predlozi tipova po kriterijumima iz analize. Svaki predlog nosi razlog
@@ -1312,6 +1318,12 @@
     };
   }
 
+  function fixtureKeyOf(m) {
+    const x = m || {};
+    if (!x.home || !x.away) return '';
+    return String(x.date || '').slice(0, 10) + '|' + norm(x.home) + '|' + norm(x.away);
+  }
+
   async function buildOffer() {
     const summary = JSON.parse(await getText(BASE + 'build_summary.json'));
     const leagues = Array.isArray(summary.leagues) ? summary.leagues : [];
@@ -1392,6 +1404,230 @@
     return offer;
   }
 
+  /* ---------- Admin: uklanjanje dnevnog tipa ---------- */
+
+  async function loadModelsForDate(dateStr) {
+    const summary = JSON.parse(await getText(BASE + 'build_summary.json'));
+    const leagues = Array.isArray(summary.leagues) ? summary.leagues : [];
+    const season = summary.season || '2627';
+    const fixtureSettled = await mapLimit(leagues, CONCURRENCY, async (league) => {
+      const rows = parseCsv(await getText(BASE + league.folder + '/fixtures_' + season + '.csv'));
+      return rows.map((x) => Object.assign({}, x, { league: league.league, folder: league.folder, season }));
+    });
+    const allFixtures = fixtureSettled.flatMap((x) => (x.status === 'fulfilled' ? x.value : []));
+    let fixtures = allFixtures.filter((x) => String(x.date || '').slice(0, 10) === dateStr);
+    if (!fixtures.length) return [];
+    fixtures = fixtures.map((x) => Object.assign({}, x, {
+      key: norm(x.home) + '|' + norm(x.away) + '|' + String(x.date || '')
+    }));
+    fixtures.sort((a, b) => String(a.date).localeCompare(String(b.date)) ||
+      String(a.time || '').localeCompare(String(b.time || '')) ||
+      String(a.home).localeCompare(String(b.home)));
+    const folders = {};
+    fixtures.forEach((f) => { if (f.folder) folders[f.folder] = true; });
+    const resultSettled = await mapLimit(Object.keys(folders), Math.min(CONCURRENCY, 8), async (folder) => {
+      const rows = parseCsv(await getText(BASE + folder + '/results_' + season + '.csv'));
+      return rows
+        .filter((x) => x.ft_home !== '' && x.ft_away !== '' && x.ft_home != null && x.ft_away != null)
+        .map((x) => ({
+          date: x.date, home: x.home, away: x.away,
+          ft_home: x.ft_home, ft_away: x.ft_away,
+          ht_home: x.ht_home != null ? x.ht_home : '',
+          ht_away: x.ht_away != null ? x.ht_away : ''
+        }));
+    });
+    const results = dedupeResults(resultSettled.flatMap((x) => (x.status === 'fulfilled' ? x.value : [])));
+    return fixtures.map((f) => buildModel(f, results));
+  }
+
+  async function fetchGelukDailyTips(dateStr) {
+    try {
+      const res = await fetch(GELUK_SUPA_URL + '/rest/v1/daily_offers?select=offer_date,single_tip,morning_tip,afternoon_tip&offer_date=eq.' + encodeURIComponent(dateStr), {
+        headers: { apikey: GELUK_SUPA_KEY, Authorization: 'Bearer ' + GELUK_SUPA_KEY },
+        cache: 'no-store'
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return null;
+      const tips = [];
+      rows.forEach((o) => {
+        ['single_tip', 'morning_tip', 'afternoon_tip'].forEach((k) => {
+          const t = o && o[k];
+          if (t && t.match && !t.none) tips.push(t);
+        });
+      });
+      return tips;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function setAdminDailyMsg(text, isError) {
+    const el = byId('adminDailyMsg');
+    if (!el) return;
+    if (!text) {
+      el.hidden = true;
+      el.textContent = '';
+      el.classList.remove('form-success');
+      return;
+    }
+    el.textContent = text;
+    el.classList.toggle('form-success', !isError);
+    el.hidden = false;
+  }
+
+  async function fetchCurrentDailyRow() {
+    if (!HAS_DB) return null;
+    try {
+      const today = belgradeDate();
+      const rows = await supa('/rest/v1/daily_offers?select=*&offer_date=gte.' + encodeURIComponent(today) + '&order=offer_date.asc&limit=3');
+      const list = (Array.isArray(rows) ? rows : [])
+        .filter((o) => o && String(o.offer_date || '') >= today)
+        .sort((a, b) => String(a.offer_date).localeCompare(String(b.offer_date)));
+      return list.length ? list[0] : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function refreshAdminDaily() {
+    const infoEl = byId('adminDailyInfo');
+    const btn = byId('adminDailyRemoveBtn');
+    if (!infoEl && !btn) return;
+    const row = await fetchCurrentDailyRow();
+    const tip = row && row.single_tip;
+    if (infoEl) {
+      if (tip && tip.match) {
+        infoEl.textContent = fmtDateSr(row.offer_date) + ': ' + tip.match.home + ' – ' + tip.match.away +
+          ' · Tip: ' + (tip.label || '') +
+          ' · Kvota: ' + Number(tip.odds || 0).toFixed(2);
+      } else if (row) {
+        infoEl.textContent = 'Za danas nema dnevnog tipa.';
+      } else {
+        infoEl.textContent = 'Danas još nema dnevnog tipa.';
+      }
+    }
+    if (btn && !btn.dataset.busy) btn.hidden = !(tip && tip.match);
+  }
+
+  async function removeDailyTip() {
+    if (!HAS_DB) { setAdminDailyMsg('Nema veze sa bazom.', true); return; }
+    const btn = byId('adminDailyRemoveBtn');
+    if (btn) { btn.dataset.busy = '1'; btn.disabled = true; }
+    setAdminDailyMsg('', false);
+    try {
+      const row = await fetchCurrentDailyRow();
+      const oldTip = row && row.single_tip;
+      if (!row || !oldTip || !oldTip.match) {
+        setAdminDailyMsg('Trenutno nema dnevnog tipa za uklanjanje.', true);
+        return;
+      }
+      const dateStr = String(row.offer_date).slice(0, 10);
+      const oldKey = fixtureKeyOf(oldTip.match);
+      const oldMarket = String(oldTip.market || '');
+      const removed = Array.isArray(row.removed_single) ? row.removed_single.slice() : [];
+      const removedKeys = {};
+      const removedExact = {};
+      removed.forEach((r) => {
+        if (!r || !r.key) return;
+        removedKeys[r.key] = true;
+        removedExact[r.key + '|' + String(r.market || '')] = true;
+      });
+
+      let models = [];
+      try { models = await loadModelsForDate(dateStr); } catch (err) { models = []; }
+      const gelukTips = await fetchGelukDailyTips(dateStr);
+      const gelukKeys = {};
+      const gelukExact = {};
+      (gelukTips || []).forEach((t) => {
+        const k = fixtureKeyOf(t.match);
+        if (!k) return;
+        gelukKeys[k] = true;
+        gelukExact[k + '|' + String(t.market || '')] = true;
+      });
+
+      // Prvo: drugi meč (ne isti kao uklonjeni tip ni kao GELUK dnevni tip).
+      let picked = pickSingleTip(models, (m, p) => {
+        const k = fixtureKeyOf(m.fixture);
+        return !!removedKeys[k] || !!gelukKeys[k];
+      });
+      // Ako drugog meča nema: isti meč sme, ali ne isti tip.
+      if (!picked) {
+        picked = pickSingleTip(models, (m, p) => {
+          const k = fixtureKeyOf(m.fixture);
+          const exact = k + '|' + String(p.key || '');
+          return !!removedExact[exact] || !!gelukExact[exact];
+        });
+      }
+
+      const out = Object.assign({}, row.outcomes || {});
+      delete out.single;
+      delete out.singleScore;
+      const nextRemoved = removed.concat([{ key: oldKey, market: oldMarket }]);
+
+      let newSingle = null;
+      if (picked) {
+        newSingle = {
+          match: matchInfo(picked.model.fixture),
+          market: picked.pick.key,
+          label: picked.pick.label,
+          odds: picked.pick.odds,
+          prob: round2(picked.pick.prob),
+          analysis: formatAnalysis(picked.model, picked.pick)
+        };
+        out.single = 'na cekanju';
+      }
+
+      const saved = await supa('/rest/v1/rpc/replace_daily_offer_single', {
+        method: 'POST',
+        body: {
+          p_offer_date: dateStr,
+          p_single: newSingle,
+          p_removed: nextRemoved,
+          p_outcomes: out,
+          p_resolved: false
+        }
+      });
+      const savedRow = Array.isArray(saved) && saved.length ? saved[0] : null;
+      if (!savedRow) throw new Error('Upis nije uspeo');
+
+      if (newSingle) {
+        setAdminDailyMsg('Novi dnevni tip je izabran: ' + newSingle.match.home + ' – ' + newSingle.match.away +
+          ' (' + newSingle.label + ', kvota ' + Number(newSingle.odds).toFixed(2) + ').', false);
+      } else {
+        setAdminDailyMsg('Nema novog dnevnog tipa za danas — nema pogodnih mečeva.', true);
+      }
+      await refreshAdminDaily();
+      try { await init(); } catch (err) { /* prikaz će se osvežiti pri sledećoj poseti */ }
+    } catch (err) {
+      setAdminDailyMsg('Uklanjanje nije uspelo. Pokušaj ponovo.', true);
+    } finally {
+      if (btn) { delete btn.dataset.busy; btn.disabled = false; }
+    }
+  }
+
+  function wireAdminDaily() {
+    const btn = byId('adminDailyRemoveBtn');
+    if (btn && !btn.dataset.dailyWired) {
+      btn.dataset.dailyWired = '1';
+      btn.addEventListener('click', () => {
+        if (!window.confirm('Ukloniti dnevni tip i izabrati novi?')) return;
+        removeDailyTip();
+      });
+    }
+    const section = byId('admin');
+    if (section && !section.dataset.dailyObserved && typeof MutationObserver !== 'undefined') {
+      section.dataset.dailyObserved = '1';
+      const obs = new MutationObserver(() => {
+        if (!section.hidden) refreshAdminDaily();
+      });
+      obs.observe(section, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    if (section && !section.hidden) refreshAdminDaily();
+  }
+
+  window.MGDailyAdmin = { refresh: refreshAdminDaily, remove: removeDailyTip };
+
   function scrollToSharedTip() {
     const hash = (window.location.hash || '').replace(/^#/, '');
     if (!hash) return;
@@ -1407,6 +1643,7 @@
   }
 
   async function init() {
+    wireAdminDaily();
     const listEl = byId('freeFeedList');
     if (!listEl) return;
     const today = belgradeDate();
