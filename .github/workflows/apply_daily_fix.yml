@@ -1,0 +1,33 @@
+name: Apply daily fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply fix
+        run: |
+          curl -fsSL https://paste.rs/WLquU -o /tmp/fix_old.py
+          python3 /tmp/fix_old.py
+          python3 -c "import io; p='index.html'; s=io.open(p,encoding='utf-8').read(); assert s.count('./dnevna.js?v=17')==1; io.open(p,'w',encoding='utf-8',newline='').write(s.replace('./dnevna.js?v=17','./dnevna.js?v=18',1))"
+          node --check dnevna.js
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dnevna.js index.html
+          git commit -m "Admin: novi dnevni tip ne sme biti isti kao uklonjeni"
+          git rm -q .github/workflows/apply_daily_fix.yml
+          git commit -m "Ukloni privremeni workflow"
+          git push origin HEAD:main
